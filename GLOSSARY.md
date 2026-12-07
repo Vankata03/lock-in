@@ -1,0 +1,51 @@
+# Glossary
+
+## Player
+
+The one person the helper serves: an EUNE ADC player around Platinum 2. Every recommendation is made for the Player, not for a generic user.
+
+## Champion Pool
+
+The 4–5 ADC champions the Player is willing to pick in a given game. Draft recommendations choose from the Champion Pool rather than from every champion.
+
+## Draft Advice
+
+Pick and ban suggestions given during champion select. They are re-ranked every time a champion is picked or banned, by either team. Draft Advice covers only the Player's own pick and bans, never picks for teammates.
+
+## Build Advice
+
+Rune, summoner spell and item suggestions. Build Advice is given twice: once in champion select, for the runes, summoner spells and starting plan, and again in game, when items are re-ranked against what the enemy team has actually built.
+
+## Matchup Delta
+
+How much better or worse a champion does against a particular opponent than the champion does on average. It is a difference from the champion's own average, not a raw win rate.
+
+## Confidence
+
+A label on every recommendation that says how far its number can be trusted, based on sample size. A recommendation with low Confidence is still shown, but marked as low confidence.
+
+## Buy Moment
+
+A point in a game when the Player can actually spend gold: dead, in base, or holding enough gold for a meaningful purchase. An enemy finishing an item also counts. Build Advice is re-ranked only at Buy Moments.
+
+## Blindability
+
+How safe a champion is to pick before the enemy laner is known. A champion has high Blindability when its win rate changes little from one matchup to another.
+
+## Pool Comfort
+
+How well the Player plays each champion in the Champion Pool, taken from the Player's own recent games. Pool Comfort affects Draft Advice only, never Build Advice.
+
+## Patch-Changed
+
+Describes a champion, item or rune whose stats changed between the patch the data comes from and the live patch. A recommendation that involves anything Patch-Changed gets lower Confidence.
+
+## WPA (Win Probability Added)
+
+How much an item or rune changes a team's chance of winning, measured as the win rate after the purchase minus the win probability the team already had just before it. WPA measures what the item *adds*, so it is not raw win rate. Raw win rate is inflated when players who are already ahead are the ones who buy the item.
+
+_Avoid_: item win rate, item score (when WPA is meant)
+
+## Pre-Buy Win Probability
+
+The team's estimated chance of winning at the moment just before an item is bought. It is the baseline that WPA is measured against.
