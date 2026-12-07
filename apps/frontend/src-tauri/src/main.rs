@@ -5,6 +5,8 @@
 #[cfg(target_os = "windows")]
 use std::os::windows::process::CommandExt;
 
+mod coachless;
+
 use reqwest::Client;
 use serde::Serialize;
 use serde_json::Value;
@@ -186,11 +188,16 @@ fn main() {
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(state)
+        .manage(coachless::CoachlessState::new())
         .invoke_handler(tauri::generate_handler![
             get_champ_select_session,
             get_current_summoner,
             get_grid_champions,
-            get_pickable_champion_ids
+            get_pickable_champion_ids,
+            coachless::coachless_status,
+            coachless::coachless_login,
+            coachless::coachless_logout,
+            coachless::coachless_request
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

@@ -20,6 +20,8 @@ import { useDraftAnalysis } from "./DraftAnalysisContext";
 import { useDataset } from "./DatasetContext";
 import { useDraftView } from "./DraftViewContext";
 
+const LOLALYTICS_BUILDS_ENABLED = false;
+
 export function createBuildContext() {
     const { allyTeam, opponentTeam } = useDraft();
     const { dataset, dataset30Days } = useDataset();
@@ -141,6 +143,9 @@ export function createBuildContext() {
         refetchOnReconnect: false,
         retry: 1,
         get enabled() {
+            // Fork: the LoLalytics endpoint this uses (ax.lolalytics.com/mega ep=champion)
+            // returns 404 since late 2026, so skip the doomed retries entirely.
+            if (!LOLALYTICS_BUILDS_ENABLED) return false;
             return buildPick() != null && currentDraftView().type === "builds";
         },
     }));

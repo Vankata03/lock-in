@@ -177,9 +177,8 @@ const App: Component = () => {
         [
             { label: "Draft", value: "draft" },
             { label: "Draft Analysis", value: "analysis" },
-            ...(config.enableBetaFeatures
-                ? ([{ label: "Builds", value: "builds" }] as const)
-                : []),
+            // Fork: builds hold the Coachless WPA panel, so always show them.
+            { label: "Builds", value: "builds" },
         ] as const;
 
     return (

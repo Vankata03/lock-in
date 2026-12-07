@@ -21,6 +21,7 @@ import {
     DialogTrigger,
 } from "../common/Dialog";
 import { FAQDialog } from "./FAQDialog";
+import { CoachlessAccount } from "../CoachlessAccount";
 
 export default function SettingsDialog() {
     const { isDesktop } = useMedia();
@@ -203,6 +204,10 @@ export default function SettingsDialog() {
                             }
                         />
                     </div>
+                </div>
+                <div>
+                    <h3 class="text-3xl uppercase">Coachless</h3>
+                    <CoachlessAccount />
                 </div>
             </Show>
 
