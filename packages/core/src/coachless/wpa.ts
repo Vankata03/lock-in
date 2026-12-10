@@ -19,11 +19,12 @@ import {
 export type Confidence = "low" | "medium" | "high";
 
 /**
- * Sample-size bands. The standard error of a win rate is about 0.5/sqrt(n):
- * n=300 gives ±2.9 points, n=1500 gives ±1.3 points. WPA values are usually
- * a few points at most, so below 300 the sign itself is unreliable.
+ * Sample-size bands. The standard error of a win rate is about 0.5/sqrt(n),
+ * so the 95% margin is about ±1/sqrt(n) points: n=1000 gives ±3.1, n=5000
+ * gives ±1.4, n=20000 gives ±0.7. Most WPA values are within ±1.5 points, so
+ * below 1000 games even the sign is a guess.
  */
-export const CONFIDENCE_THRESHOLDS = { medium: 300, high: 1500 } as const;
+export const CONFIDENCE_THRESHOLDS = { medium: 1000, high: 5000 } as const;
 
 export function confidenceOf(occurrence: number): Confidence {
     if (occurrence >= CONFIDENCE_THRESHOLDS.high) return "high";
@@ -111,7 +112,12 @@ export function buildCommonFilters(input: FilterInput): CoachlessCommonFilters {
 }
 
 export type ItemStage =
-    "starter" | "first" | "second" | "boots" | "third" | "late";
+    | "starter"
+    | "first"
+    | "second"
+    | "boots"
+    | "third"
+    | "late";
 
 const ITEM_STAGES: {
     stage: ItemStage;
@@ -140,10 +146,82 @@ const ITEM_STAGES: {
     },
 ];
 
+/**
+ * Choices the player has made so far, earliest first. Later item stages are
+ * rated given these choices, the way the Coachless site does.
+ */
+export type BuildPath = {
+    keystone?: number;
+    starter?: number;
+    first?: number;
+    second?: number;
+};
+
+export type PathKey = keyof BuildPath;
+
+const ITEM_PATH_ORDER: PathKey[] = ["starter", "first", "second"];
+
+/**
+ * Picks (or un-picks, when already chosen) one step of the build path.
+ * Changing an item step clears the item steps after it, since those were
+ * rated given the old choice. The keystone never clears item steps.
+ */
+export function selectInPath(
+    path: BuildPath,
+    key: PathKey,
+    id: number,
+): BuildPath {
+    const next: BuildPath = { ...path };
+    if (path[key] === id) delete next[key];
+    else next[key] = id;
+    const i = ITEM_PATH_ORDER.indexOf(key);
+    if (i !== -1) {
+        for (const later of ITEM_PATH_ORDER.slice(i + 1)) delete next[later];
+    }
+    return next;
+}
+
+export type StageConditions = {
+    keystone: number | null;
+    starterId: number | null;
+    firstLegendaryId: number | null;
+    secondLegendaryId: number | null;
+};
+
+/**
+ * Which earlier choices a stage is conditioned on. A stage never depends on
+ * itself or on anything chosen after it; boots depend on the 1st item only.
+ */
+export function stageConditions(
+    stage: ItemStage,
+    path: BuildPath,
+): StageConditions {
+    const after = (s: ItemStage) =>
+        ITEM_STAGE_ORDER.indexOf(stage) > ITEM_STAGE_ORDER.indexOf(s);
+    return {
+        keystone: path.keystone ?? null,
+        starterId: after("starter") ? (path.starter ?? null) : null,
+        firstLegendaryId: after("first") ? (path.first ?? null) : null,
+        secondLegendaryId:
+            after("second") && stage !== "boots" ? (path.second ?? null) : null,
+    };
+}
+
+/** Order used for conditioning. Boots sit after the 1st item. */
+const ITEM_STAGE_ORDER: ItemStage[] = [
+    "starter",
+    "first",
+    "boots",
+    "second",
+    "third",
+    "late",
+];
+
 function itemRequest(
     filters: CoachlessCommonFilters,
     spec: (typeof ITEM_STAGES)[number],
     role: Role,
+    conditions: StageConditions,
 ): CoachlessItemStatsRequest {
     // Support players' first item is the support item line.
     const itemType =
@@ -154,11 +232,8 @@ function itemRequest(
         commonFilters: filters,
         ...(spec.itemSlots ? { itemSlots: spec.itemSlots } : {}),
         itemType,
-        keystone: null,
-        starterId: null,
+        ...conditions,
         firstPurchaseId: null,
-        firstLegendaryId: null,
-        secondLegendaryId: null,
         loadFirstEpicPurchase: false,
         includeSupportItems: spec.includeSupportItems ?? false,
     };
@@ -203,22 +278,22 @@ export type BuildWpa = {
     summonerSpells: RankedWpa[];
 };
 
-/**
- * Fetches item WPA for every build stage plus keystone and summoner spell WPA,
- * for one champion in one role, conditioned on the enemy champions known so far.
- * Eight requests; callers should cache the result per patch and input.
- */
-export async function fetchBuildWpa(
+/** Picks the patch to use: the previous one on free accounts. */
+export async function fetchPatch(
     request: CoachlessRequest,
-    input: Omit<FilterInput, "patch"> & { subscribed: boolean },
-): Promise<BuildWpa | undefined> {
+    subscribed: boolean,
+): Promise<SelectedPatch | undefined> {
     const patches = (await request(CoachlessPath.patches)) as CoachlessPatch[];
-    const patch = selectPatch(patches, input.subscribed);
-    if (!patch) return undefined;
+    return selectPatch(patches, subscribed);
+}
 
-    const filters = buildCommonFilters({ ...input, patch: patch.filter });
-
-    const [keystoneWire, spellWire, ...stageWire] = await Promise.all([
+/** Keystone and summoner spell WPA for one champion and role. */
+export async function fetchRunesAndSpells(
+    request: CoachlessRequest,
+    input: FilterInput,
+): Promise<Pick<BuildWpa, "keystones" | "summonerSpells">> {
+    const filters = buildCommonFilters(input);
+    const [keystoneWire, spellWire] = await Promise.all([
         request(CoachlessPath.keystones, { commonFilters: filters }) as Promise<
             CoachlessRuneStatWire[]
         >,
@@ -226,24 +301,65 @@ export async function fetchBuildWpa(
             commonFilters: filters,
             pairedSpell: null,
         }) as Promise<CoachlessSpellStatWire[]>,
-        ...ITEM_STAGES.map(
-            (spec) =>
-                request(
-                    CoachlessPath.itemStats,
-                    itemRequest(filters, spec, input.role),
-                ) as Promise<CoachlessItemStatWire[]>,
+    ]);
+    return {
+        keystones: rankByWpa(fromRuneWire(keystoneWire ?? [])),
+        summonerSpells: rankByWpa(fromSpellWire(spellWire ?? [])),
+    };
+}
+
+/** Item WPA for one build stage, given the earlier choices in `path`. */
+export async function fetchStageItems(
+    request: CoachlessRequest,
+    input: FilterInput & { stage: ItemStage; path: BuildPath },
+): Promise<RankedWpa[]> {
+    const spec = ITEM_STAGES.find((s) => s.stage === input.stage)!;
+    const wire = (await request(
+        CoachlessPath.itemStats,
+        itemRequest(
+            buildCommonFilters(input),
+            spec,
+            input.role,
+            stageConditions(input.stage, input.path),
+        ),
+    )) as CoachlessItemStatWire[];
+    return rankByWpa(fromItemWire(wire ?? []));
+}
+
+export const ITEM_STAGES_IN_ORDER: ItemStage[] = ITEM_STAGES.map(
+    (s) => s.stage,
+);
+
+/**
+ * Fetches item WPA for every build stage plus keystone and summoner spell WPA,
+ * for one champion in one role. Eight requests after the patch list.
+ */
+export async function fetchBuildWpa(
+    request: CoachlessRequest,
+    input: Omit<FilterInput, "patch"> & {
+        subscribed: boolean;
+        path?: BuildPath;
+    },
+): Promise<BuildWpa | undefined> {
+    const patch = await fetchPatch(request, input.subscribed);
+    if (!patch) return undefined;
+    const filterInput = { ...input, patch: patch.filter };
+
+    const [runesAndSpells, ...stageItems] = await Promise.all([
+        fetchRunesAndSpells(request, filterInput),
+        ...ITEM_STAGES.map((spec) =>
+            fetchStageItems(request, {
+                ...filterInput,
+                stage: spec.stage,
+                path: input.path ?? {},
+            }),
         ),
     ]);
 
     const items = {} as ItemWpaByStage;
     ITEM_STAGES.forEach((spec, i) => {
-        items[spec.stage] = rankByWpa(fromItemWire(stageWire[i] ?? []));
+        items[spec.stage] = stageItems[i] ?? [];
     });
 
-    return {
-        patch,
-        items,
-        keystones: rankByWpa(fromRuneWire(keystoneWire ?? [])),
-        summonerSpells: rankByWpa(fromSpellWire(spellWire ?? [])),
-    };
+    return { patch, items, ...runesAndSpells };
 }

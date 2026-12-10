@@ -1,3 +1,4 @@
+import { ChampSelectAutoFocus } from "./components/ChampSelectAutoFocus";
 import { Icon } from "solid-heroicons";
 import {
     Component,
@@ -18,7 +19,8 @@ import { MobileTeamStrip } from "./components/draft/MobileTeamStrip";
 import { cog_6Tooth } from "solid-heroicons/solid";
 import AnalysisView from "./components/views/analysis/AnalysisView";
 import { LolClientStatusBadge } from "./components/draft/LolClientStatusBadge";
-import { useLolClient } from "./contexts/LolClientContext";
+import { PickOrderStrip } from "./components/draft/PickOrderStrip";
+import { ClientState, useLolClient } from "./contexts/LolClientContext";
 import { FilterMenu } from "./components/draft/FilterMenu";
 import { formatDistance } from "date-fns";
 import { ViewTabs } from "./components/common/ViewTabs";
@@ -49,10 +51,12 @@ const App: Component = () => {
     const { dataset, isLoaded, isError } = useDataset();
     const { analysisPick, setAnalysisPick, showAnalysisPick } =
         useDraftAnalysis();
-    const { startLolClientIntegration, stopLolClientIntegration } =
+    const { startLolClientIntegration, stopLolClientIntegration, clientState } =
         useLolClient();
     const { isDesktop, isMobileLayout } = useMedia();
-    const { selection } = useDraft();
+    const { selection, allyTeam, opponentTeam } = useDraft();
+    const draftEmpty = () =>
+        [...allyTeam, ...opponentTeam].every((p) => !p.championKey);
     const isBanning = () => selection.type === "ban";
 
     createEffect(() => {
@@ -123,8 +127,34 @@ const App: Component = () => {
                                 <Match
                                     when={currentDraftView().type == "draft"}
                                 >
-                                    <div class="py-3 lg:py-5 px-4 xl:px-8 h-full overflow-y-hidden flex flex-col">
+                                    <div class="py-3 lg:py-5 px-4 xl:px-8 h-full overflow-y-hidden flex flex-col w-full max-w-[90rem] mx-auto">
                                         <MobileTeamStrip />
+                                        <PickOrderStrip />
+                                        <Show
+                                            when={
+                                                draftEmpty() &&
+                                                clientState() !==
+                                                    ClientState.InChampSelect
+                                            }
+                                        >
+                                            <p class="font-body text-xs text-neutral-400 mb-3 -mt-1">
+                                                Click a champion to put it in
+                                                the highlighted slot, then open{" "}
+                                                <button
+                                                    class="text-amber-300 hover:underline underline-offset-2"
+                                                    onClick={() =>
+                                                        setCurrentDraftView({
+                                                            type: "builds",
+                                                        })
+                                                    }
+                                                >
+                                                    Builds
+                                                </button>{" "}
+                                                for its runes and items. With
+                                                the League client open, champion
+                                                select fills in by itself.
+                                            </p>
+                                        </Show>
                                         <div class="mb-4 flex gap-4">
                                             <Search />
                                             <div class="hidden lg:flex">
@@ -157,7 +187,9 @@ const App: Component = () => {
                                     }
                                 >
                                     <div class="py-5 px-4 xl:px-8 h-full overflow-y-auto">
-                                        <AnalysisView />
+                                        <div class="max-w-[90rem] mx-auto">
+                                            <AnalysisView />
+                                        </div>
                                     </div>
                                 </Match>
                                 <Match
@@ -189,17 +221,33 @@ const App: Component = () => {
             }}
         >
             <UpdateDialog />
+            <ChampSelectAutoFocus />
             <Dialog open={showFAQ()} onOpenChange={setShowFAQ}>
                 <FAQDialog />
             </Dialog>
-            <header class="bg-primary px-1 py-0 border-b border-neutral-700 flex justify-between">
-                <h1 class="text-4xl sm:text-5xl mr-2 ml-1 mt-1 mb-[0.4rem] font-semibold tracking-wide">
-                    DRAFTGAP
+            <header class="bg-primary h-14 pl-4 pr-2 border-b border-neutral-800 flex items-center justify-between gap-4 shrink-0">
+                <h1 class="flex items-center gap-2.5 select-none">
+                    <span
+                        class="grid place-items-center w-8 h-8 rounded-md bg-gradient-to-br from-amber-300 to-amber-600 text-neutral-950 text-sm font-bold shadow-[0_0_18px_-4px_rgba(251,191,36,0.6)]"
+                        aria-hidden="true"
+                    >
+                        W
+                    </span>
+                    <span class="text-2xl font-semibold tracking-wide leading-none">
+                        WPA <span class="text-amber-300">Helper</span>
+                    </span>
                 </h1>
-                <div class="flex items-center gap-4">
-                    <div class="text-xs text-neutral-400 hidden md:flex flex-col text-right uppercase">
-                        <span>Patch {formatPatch(dataset()?.version)}</span>
-                        <span>Last updated {timeAgo()}</span>
+                <div class="flex items-center gap-3">
+                    <div
+                        class="font-body text-xs text-neutral-400 hidden md:flex items-center gap-2"
+                        title={`Draft data updated ${timeAgo()}`}
+                    >
+                        <span class="rounded-full border border-neutral-700 px-2.5 py-0.5 text-neutral-200">
+                            Patch {formatPatch(dataset()?.version)}
+                        </span>
+                        <span class="hidden lg:inline">
+                            Updated {timeAgo()}
+                        </span>
                     </div>
                     <Dialog
                         open={showDownloadModal()}
@@ -224,7 +272,10 @@ const App: Component = () => {
                                     "px-1 py-2",
                                 )}
                             >
-                                <Icon path={cog_6Tooth} class="w-7" />
+                                <Icon
+                                    path={cog_6Tooth}
+                                    class="w-6 text-neutral-300"
+                                />
                             </DialogTrigger>
                             <SettingsDialog />
                         </Dialog>
@@ -241,7 +292,8 @@ const App: Component = () => {
                     <main
                         class="h-full grid overflow-hidden"
                         style={{
-                            "grid-template-columns": "1fr 4fr 1fr",
+                            "grid-template-columns":
+                                "clamp(11rem, 19vw, 17rem) minmax(0, 1fr) clamp(11rem, 19vw, 17rem)",
                             "grid-template-rows": "100%",
                         }}
                     >
@@ -260,11 +312,16 @@ const App: Component = () => {
                     <For each={viewTabs()}>
                         {(tab) => (
                             <button
-                                class="flex-1 py-3 uppercase font-semibold text-neutral-500"
-                                classList={{
-                                    "text-neutral-50!":
-                                        currentDraftView().type === tab.value,
-                                }}
+                                class={cn(
+                                    "relative flex-1 py-3 uppercase font-semibold text-neutral-500 transition-colors hover:text-neutral-300 after:absolute after:inset-x-6 after:top-0 after:h-0.5 after:rounded-full after:bg-transparent",
+                                    currentDraftView().type === tab.value &&
+                                        "text-neutral-50 hover:text-neutral-50 after:bg-amber-300",
+                                )}
+                                aria-current={
+                                    currentDraftView().type === tab.value
+                                        ? "page"
+                                        : undefined
+                                }
                                 onClick={() =>
                                     setCurrentDraftView({ type: tab.value })
                                 }

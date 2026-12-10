@@ -18,12 +18,15 @@ export const BuildView: Component = () => {
                 <CoachlessWpaStats />
                 <Switch>
                     <Match when={query.isLoading}>
-                        <div class="text-neutral-400 text-center">Loading LoLalytics build data...</div>
+                        <div class="text-neutral-400 text-center">
+                            Loading LoLalytics build data...
+                        </div>
                     </Match>
                     <Match when={query.isError}>
                         <div class="text-neutral-500 text-sm text-center">
-                            LoLalytics build data unavailable (upstream DraftGap endpoint no longer
-                            works). Coachless WPA above is unaffected.
+                            LoLalytics build data unavailable (upstream DraftGap
+                            endpoint no longer works). Coachless WPA above is
+                            unaffected.
                         </div>
                     </Match>
                     <Match when={query.isSuccess && buildAnalysisResult}>

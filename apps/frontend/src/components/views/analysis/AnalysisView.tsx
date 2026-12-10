@@ -26,15 +26,15 @@ export default function AnalysisView() {
     };
 
     return (
-        <div>
+        <div class="@container">
             <DraftSummaryCards team="ally" />
             <DraftSummaryCards team="opponent" class="mb-12 mt-6" />
 
             <div
-                class="flex-col md:flex-row flex gap-4 mb-8 overflow-hidden"
+                class="flex-col @[72rem]:flex-row flex gap-4 mb-8 overflow-hidden"
                 id="total-result"
             >
-                <div class="md:w-1/2">
+                <div class="@[72rem]:w-1/2">
                     <h3
                         class="text-3xl mb-1 uppercase ml-4"
                         // @ts-ignore
@@ -68,7 +68,7 @@ export default function AnalysisView() {
                         }
                     />
                 </div>
-                <div class="md:w-1/2">
+                <div class="@[72rem]:w-1/2">
                     <h3
                         class="text-3xl mb-1 uppercase ml-4"
                         // @ts-ignore
@@ -106,10 +106,10 @@ export default function AnalysisView() {
 
             <Show when={!config.ignoreChampionWinrates}>
                 <div
-                    class="flex-col flex sm:flex-row gap-4 mb-8"
+                    class="flex-col flex @[40rem]:flex-row gap-4 mb-8"
                     id="champions-result"
                 >
-                    <div class="sm:w-1/2">
+                    <div class="@[40rem]:w-1/2">
                         <h3
                             class="text-3xl uppercase mb-1 ml-4"
                             // @ts-ignore
@@ -131,7 +131,7 @@ export default function AnalysisView() {
                             }
                         />
                     </div>
-                    <div class="sm:w-1/2">
+                    <div class="@[40rem]:w-1/2">
                         <h3
                             class="text-3xl uppercase mb-1 ml-4"
                             // @ts-ignore
@@ -210,8 +210,11 @@ export default function AnalysisView() {
                 }
             />
 
-            <div class="flex-col md:flex-row flex gap-4 mb-8" id="duo-result">
-                <div class="md:w-1/2">
+            <div
+                class="flex-col @[56rem]:flex-row flex gap-4 mb-8"
+                id="duo-result"
+            >
+                <div class="@[56rem]:w-1/2">
                     <h3
                         class="text-3xl uppercase ml-4"
                         // @ts-ignore
@@ -245,7 +248,7 @@ export default function AnalysisView() {
                         }
                     />
                 </div>
-                <div class="md:w-1/2">
+                <div class="@[56rem]:w-1/2">
                     <h3
                         class="text-3xl uppercase ml-4"
                         // @ts-ignore

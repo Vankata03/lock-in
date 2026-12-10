@@ -16,7 +16,7 @@ export const ViewTabs = <T,>(props: Props<T>) => {
     return (
         <div
             class={cn(
-                "bg-primary w-full border-b border-neutral-700",
+                "bg-primary w-full border-b border-neutral-800",
                 props.class,
             )}
         >
@@ -24,9 +24,9 @@ export const ViewTabs = <T,>(props: Props<T>) => {
                 {(tab) => (
                     <button
                         class={cn(
-                            "px-4 py-3 text-neutral-500 uppercase font-semibold hover:text-neutral-400",
+                            "relative px-4 py-3 text-neutral-500 uppercase font-semibold tracking-wide transition-colors hover:text-neutral-300 after:absolute after:inset-x-3 after:-bottom-px after:h-0.5 after:rounded-full after:bg-transparent after:transition-colors",
                             {
-                                "text-neutral-50 hover:text-neutral-50":
+                                "text-neutral-50 hover:text-neutral-50 after:bg-amber-300":
                                     props.equals
                                         ? props.equals(
                                               tab.value,

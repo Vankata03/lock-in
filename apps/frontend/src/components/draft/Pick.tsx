@@ -133,16 +133,27 @@ export function Pick(props: Props) {
                 as="div"
                 class="group/pick flex-1 relative border-t border-neutral-700 hover:bg-neutral-800/50 transition-colors duration-150 ease-in-out"
                 classList={{
-                    "bg-white/5!": isSelected(),
+                    "bg-amber-300/[0.06]!": isSelected(),
                 }}
                 onClick={() => select(props.team, props.index)}
                 onMouseOver={onMouseOver}
                 onMouseOut={onMouseOut}
             >
                 <Show when={!champion()}>
-                    <span class="absolute top-2 left-3 uppercase text-2xl leading-none text-neutral-500">
+                    <span
+                        class="absolute top-2 uppercase text-2xl leading-none text-neutral-600"
+                        classList={{
+                            "left-3": true,
+                            "text-neutral-300!": isSelected(),
+                        }}
+                    >
                         PICK {props.index + 1}
                     </span>
+                    <Show when={isSelected()}>
+                        <span class="absolute bottom-2.5 left-3 font-body text-[11px] text-amber-200/80">
+                            Choose a champion from the list
+                        </span>
+                    </Show>
                 </Show>
 
                 <Show when={champion()}>
@@ -150,7 +161,8 @@ export function Pick(props: Props) {
                         <div
                             class="absolute top-0 bottom-0 left-0 h-full w-full"
                             classList={{
-                                "animate-pulse": pick().hover,
+                                "animate-pulse saturate-[.35] opacity-70":
+                                    pick().hover,
                             }}
                             style={{
                                 "background-image": `linear-gradient(to bottom, rgba(25, 25, 25, 0.8) 0%, rgba(0, 0, 0, 0) 50%, rgba(25, 25, 25, 0.8) 100%),
@@ -167,6 +179,14 @@ export function Pick(props: Props) {
                         <span class="absolute top-2 left-3 uppercase text-2xl leading-none drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
                             {championName(champion()!, config)}
                         </span>
+                        <Show when={pick().hover}>
+                            <span
+                                class="absolute top-8 left-3 font-body text-[10px] uppercase tracking-wider rounded bg-black/60 px-1.5 py-0.5 text-neutral-300"
+                                title="Hovered in champion select, not locked in yet"
+                            >
+                                Hovering
+                            </span>
+                        </Show>
 
                         <div
                             class="absolute bottom-0 left-0 right-0 flex justify-end overflow-x-auto pt-1 overflow-y-hidden"
@@ -241,6 +261,9 @@ export function Pick(props: Props) {
                                                     probability,
                                                     1,
                                                 )}
+                                                <span class="text-[0.7em] opacity-70">
+                                                    %
+                                                </span>
                                             </div>
                                         </Show>
                                         <Icon
@@ -270,7 +293,7 @@ export function Pick(props: Props) {
 
                 <Show when={isSelected()}>
                     <div
-                        class="absolute top-0 bottom-0 w-[2px] bg-white pointer-events-none"
+                        class="absolute top-0 bottom-0 w-[3px] bg-amber-300 shadow-[0_0_12px_rgba(251,191,36,0.6)] pointer-events-none"
                         classList={{
                             "left-0": props.team === "ally",
                             "right-0": props.team === "opponent",

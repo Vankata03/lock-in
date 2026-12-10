@@ -1,4 +1,5 @@
-import { Component, Match, Switch } from "solid-js";
+import { Component, JSX, Match, Switch } from "solid-js";
+import { cn } from "../../utils/style";
 import { ClientState, useLolClient } from "../../contexts/LolClientContext";
 import { Badge } from "../common/Badge";
 import { useMedia } from "../../hooks/useMedia";
@@ -33,27 +34,24 @@ export const LolClientStatusBadge: Component<Props> = (props) => {
                 </Badge>
             </Match>
             <Match when={clientState() === ClientState.Disabled}>
-                <Badge theme="secondary">Disabled</Badge>
+                <StatusPill tone="off">Client sync off</StatusPill>
             </Match>
             <Match when={clientState() === ClientState.MainMenu}>
-                <Badge theme="primary">Connected</Badge>
+                <StatusPill tone="ok">Client connected</StatusPill>
             </Match>
             <Match when={clientState() === ClientState.InChampSelect}>
-                <Badge theme="primary">Champ Select</Badge>
+                <StatusPill tone="live">In champ select</StatusPill>
             </Match>
             <Match when={clientState() === ClientState.NotFound}>
                 <Dialog>
                     <DialogTrigger>
-                        <Badge
-                            theme="secondary"
-                            class="transition hover:bg-neutral-700"
-                        >
-                            Not Connected
+                        <StatusPill tone="warn" interactive>
+                            Client not found
                             <Icon
                                 path={questionMarkCircle}
-                                class="w-5 inline text-neutral-400 ml-1 -mr-2"
+                                class="w-4 text-neutral-500"
                             />
-                        </Badge>
+                        </StatusPill>
                     </DialogTrigger>
 
                     <DialogContent>
@@ -63,7 +61,7 @@ export const LolClientStatusBadge: Component<Props> = (props) => {
                         <p class="font-body">
                             Could not find the League of Legends client. Make
                             sure it's running and you're logged in. If that
-                            doesn't work, try starting DraftGap as
+                            doesn't work, try starting WPA Helper as
                             administrator.
                         </p>
                         <p class="font-body">
@@ -82,3 +80,29 @@ export const LolClientStatusBadge: Component<Props> = (props) => {
         </Switch>
     );
 };
+
+const DOT = {
+    ok: "bg-emerald-400",
+    live: "bg-amber-300 animate-pulse",
+    warn: "bg-rose-400",
+    off: "bg-neutral-500",
+} as const;
+
+const StatusPill: Component<{
+    tone: keyof typeof DOT;
+    interactive?: boolean;
+    children: JSX.Element;
+}> = (props) => (
+    <span
+        class={cn(
+            "font-body text-xs font-medium inline-flex items-center gap-2 rounded-full border px-3 py-1 whitespace-nowrap",
+            props.tone === "live"
+                ? "border-amber-400/40 bg-amber-400/10 text-amber-100"
+                : "border-neutral-700 bg-neutral-800/70 text-neutral-200",
+            props.interactive && "transition hover:bg-neutral-700",
+        )}
+    >
+        <span class={cn("w-2 h-2 rounded-full", DOT[props.tone])} />
+        {props.children}
+    </span>
+);

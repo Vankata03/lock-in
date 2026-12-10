@@ -23,6 +23,7 @@ import { useUser } from "../../contexts/UserContext";
 import { useDraftSuggestions } from "../../contexts/DraftSuggestionsContext";
 import { useDataset } from "../../contexts/DatasetContext";
 import { useDraftFilters } from "../../contexts/DraftFiltersContext";
+import { useLolClient } from "../../contexts/LolClientContext";
 import { informationCircle } from "solid-heroicons/solid-mini";
 import { Dialog } from "../common/Dialog";
 import { ChampionDraftAnalysisDialog } from "../dialogs/ChampionDraftAnalysisDialog";
@@ -76,6 +77,20 @@ export default function DraftTable() {
         useDraftFilters();
     const { allySuggestions, opponentSuggestions } = useDraftSuggestions();
     const { isFavourite, setFavourite, config } = useUser();
+    const { pickOrder } = useLolClient();
+
+    // In a live draft, the player's pool goes first while their own
+    // unlocked slot is selected, even if the setting is off.
+    const pinFavourites = () => {
+        if (config.showFavouritesAtTop) return true;
+        const me = pickOrder().myPick;
+        return (
+            me !== undefined &&
+            !me.completed &&
+            selection.team === "ally" &&
+            selection.index === me.slotIndex
+        );
+    };
 
     const suggestions = () =>
         selection.team === "opponent"
@@ -112,7 +127,7 @@ export default function DraftTable() {
             );
         }
 
-        if (config.showFavouritesAtTop) {
+        if (pinFavourites()) {
             // Sort is normally in place, but then tanstack table does not see the update.
             filtered = [...filtered].sort((a, b) => {
                 const aFav = isFavourite(a.championKey, a.role);

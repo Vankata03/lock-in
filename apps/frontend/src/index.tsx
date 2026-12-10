@@ -30,10 +30,68 @@ setupAnalytics();
 const queryClient = new QueryClient();
 
 // IndexedDB instead of localStorage, the datasets are too large for it.
+// The cache is stored in parts and a part is only rewritten when it changed:
+// otherwise every Coachless fetch would re-save the multi-megabyte datasets.
+const PARTS = [
+    { key: "query-cache", match: (k: unknown) => k === "dataset" },
+    {
+        key: "query-cache-coachless",
+        match: (k: unknown) =>
+            typeof k === "string" && k.startsWith("coachless-"),
+        // Query keys can hold Solid store proxies, which IndexedDB can't
+        // clone. These entries are small, so a JSON copy is cheap.
+        plain: true,
+    },
+] as const;
+const TOUCHED_KEY = "query-cache-touched";
+const lastSaved = new Map<string, string>();
+
 const persister = {
-    persistClient: (client: PersistedClient) => set("query-cache", client),
-    restoreClient: () => get<PersistedClient>("query-cache"),
-    removeClient: () => del("query-cache"),
+    persistClient: async (client: PersistedClient) => {
+        const writes: Promise<void>[] = [set(TOUCHED_KEY, client.timestamp)];
+        for (const part of PARTS) {
+            const queries = client.clientState.queries.filter((q) =>
+                part.match(q.queryKey[0]),
+            );
+            const signature = queries
+                .map((q) => `${q.queryHash}@${q.state.dataUpdatedAt}`)
+                .join("|");
+            if (lastSaved.get(part.key) === signature) continue;
+            const value = {
+                ...client,
+                clientState: { mutations: [], queries },
+            };
+            writes.push(
+                set(
+                    part.key,
+                    "plain" in part ? JSON.parse(JSON.stringify(value)) : value,
+                ).then(() => {
+                    lastSaved.set(part.key, signature);
+                }),
+            );
+        }
+        await Promise.all(writes);
+    },
+    restoreClient: async (): Promise<PersistedClient | undefined> => {
+        const [touched, ...parts] = await Promise.all([
+            get<number>(TOUCHED_KEY),
+            ...PARTS.map((p) => get<PersistedClient>(p.key)),
+        ]);
+        const present = parts.filter((p): p is PersistedClient => !!p);
+        if (present.length === 0) return undefined;
+        return {
+            ...present[0]!,
+            timestamp: touched ?? present[0]!.timestamp,
+            clientState: {
+                mutations: [],
+                queries: present.flatMap((p) => p.clientState.queries),
+            },
+        };
+    },
+    removeClient: async () => {
+        lastSaved.clear();
+        await Promise.all([del(TOUCHED_KEY), ...PARTS.map((p) => del(p.key))]);
+    },
 };
 
 render(
@@ -44,8 +102,8 @@ render(
                 persister,
                 dehydrateOptions: {
                     shouldDehydrateQuery: (query) =>
-                        query.queryKey[0] === "dataset" &&
-                        query.state.status === "success",
+                        query.state.status === "success" &&
+                        PARTS.some((p) => p.match(query.queryKey[0])),
                 },
             }}
         >

@@ -1,6 +1,7 @@
 import {
     batch,
     createContext,
+    createMemo,
     createSignal,
     JSX,
     onCleanup,
@@ -14,6 +15,10 @@ import {
     getPickableChampionIds,
 } from "../api/lcu-api";
 import { getRoleFromString, Role } from "@draftgap/core/src/models/Role";
+import {
+    getFollowTarget,
+    getPickOrder,
+} from "@draftgap/core/src/draft/pick-order";
 import { Team } from "@draftgap/core/src/models/Team";
 import {
     LolChampSelectChampSelectPlayerSelection,
@@ -27,6 +32,7 @@ import {
 import { getPickedChampionKey, useDraft } from "./DraftContext";
 import { useMedia } from "../hooks/useMedia";
 import { useUser } from "./UserContext";
+import { useDraftFilters } from "./DraftFiltersContext";
 import { LolalyticsRole } from "../../../dataset/src/lolalytics/roles";
 
 const createChampSelectSession = (): LolChampSelectChampSelectSession => ({
@@ -98,6 +104,7 @@ export const createLolClientContext = () => {
         selectNextPick,
     } = useDraft();
     const { isFavourite, setFavourite } = useUser();
+    const { setRoleFilter } = useDraftFilters();
 
     const [clientState, setClientState] = createSignal<ClientState>(
         ClientState.NotFound,
@@ -132,6 +139,7 @@ export const createLolClientContext = () => {
         });
 
     let lastSelectedBanActionId: number | undefined;
+    let lastFollowKey: string | undefined;
 
     const updateChampSelectSession = (
         session: LolChampSelectChampSelectSession,
@@ -258,37 +266,56 @@ export const createLolClientContext = () => {
                 draftChanged = true;
             }
 
+            // While the local player still has to pick, the view follows the
+            // live draft: their own slot during planning and bans, then each
+            // pick turn as it starts. It moves only when the followed slot
+            // changes, so a slot the player clicks stays selected until the
+            // next turn. Once they lock in, the view stops moving.
+            const order = getPickOrder(session);
+            const target = getFollowTarget(order);
+            const allBansDone = !session.actions
+                .flat()
+                .some((a) => a.type === "ban" && !a.completed);
+
             if (currentBan) {
                 if (currentBan.id !== lastSelectedBanActionId) {
                     lastSelectedBanActionId = currentBan.id;
+                    lastFollowKey = undefined;
                     select("ally", undefined, {
                         type: "ban",
                         resetFilters: false,
                     });
                 }
-            } else if (
-                selection.type === "ban" &&
-                !session.actions
-                    .flat()
-                    .some((a) => a.type === "ban" && !a.completed)
-            ) {
+            } else if (target) {
+                const key = `${target.team}:${target.slotIndex}`;
+                const leavingBans = selection.type === "ban" && allBansDone;
+                if (key !== lastFollowKey || leavingBans) {
+                    lastFollowKey = key;
+                    select(target.team, target.slotIndex, {
+                        resetFilters: false,
+                    });
+                    // Ally slots show their lane; enemy lanes are unknown.
+                    const position =
+                        target.team === "ally"
+                            ? session.myTeam[target.slotIndex]?.assignedPosition
+                            : undefined;
+                    setRoleFilter(position ? getRole(position) : undefined);
+                }
+            } else if (order.myPick) {
+                // Locked in: leave the view alone (Builds opens on lock-in).
+            } else if (selection.type === "ban" && allBansDone) {
                 // All bans are placed, move from banning to picking
                 selectNextPick("ally", { resetFilters: false });
             } else if (nextPick && draftChanged) {
-                // Set next pick if draft has changed
+                // No own pick (spectating, some custom games): upstream behaviour.
                 const nextPickTeamSelection = nextPick.isAllyAction
                     ? session.myTeam
                     : session.theirTeam;
                 const index = nextPickTeamSelection.findIndex(
                     (s) => s.cellId === nextPick.actorCellId,
                 );
-
-                // Only update next pick if ally
-                // Irritating to have it update when opponent picks
                 if (nextPick.isAllyAction) {
-                    select(nextPick.isAllyAction ? "ally" : "opponent", index, {
-                        resetFilters: false,
-                    });
+                    select("ally", index, { resetFilters: false });
                 }
             }
 
@@ -391,6 +418,7 @@ export const createLolClientContext = () => {
                             // checkImportFavourites();
                             resetAll();
                             lastSelectedBanActionId = undefined;
+                            lastFollowKey = undefined;
                         }
 
                         updateChampSelectSession(
@@ -425,6 +453,8 @@ export const createLolClientContext = () => {
         setClientState(ClientState.Disabled);
     };
 
+    const pickOrder = createMemo(() => getPickOrder(champSelectSession));
+
     onCleanup(() => {
         stopLolClientIntegration();
         setClientState(ClientState.NotFound);
@@ -433,6 +463,7 @@ export const createLolClientContext = () => {
     return {
         clientState,
         champSelectSession,
+        pickOrder,
         startLolClientIntegration,
         stopLolClientIntegration,
         clientError,

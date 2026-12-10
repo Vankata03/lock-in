@@ -5,9 +5,10 @@ import { CoachlessStatus, getCoachlessStatus, onCoachlessAuthChanged } from "../
 export function useCoachlessStatus() {
     const [status, { mutate }] = createResource<CoachlessStatus>(getCoachlessStatus);
 
-    onMount(async () => {
-        const unlisten = await onCoachlessAuthChanged((s) => mutate(s));
-        onCleanup(unlisten);
+    onMount(() => {
+        // Register cleanup synchronously: after an await there is no owner.
+        const unlisten = onCoachlessAuthChanged((s) => mutate(s));
+        onCleanup(() => void unlisten.then((stop) => stop()));
     });
 
     return status;

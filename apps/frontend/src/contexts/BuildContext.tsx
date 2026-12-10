@@ -38,18 +38,22 @@ export function createBuildContext() {
         const teamPicks = pick?.team === "ally" ? allyTeam : opponentTeam;
         const teamComp =
             pick?.team === "ally" ? allyTeamComp() : opponentTeamComp();
+        // The pick can be set before the dataset has loaded (app opened
+        // during champion select), so every lookup here is optional.
+        const championKey = pick
+            ? teamPicks[pick.index]?.championKey
+            : undefined;
         gtag("event", "set_build_pick", {
             event_category: "build",
             team: pick?.team,
             index: pick?.index,
-            champion_key: pick ? teamPicks[pick!.index].championKey : undefined,
-            champion_name: pick
-                ? dataset()!.championData[teamPicks[pick!.index].championKey!]
-                      .name
+            champion_key: championKey,
+            champion_name: championKey
+                ? dataset()?.championData[championKey]?.name
                 : undefined,
-            role: pick
-                ? [...teamComp!.entries()].find(
-                      ([, key]) => key === teamPicks[pick!.index].championKey,
+            role: championKey
+                ? [...(teamComp?.entries() ?? [])].find(
+                      ([, key]) => key === championKey,
                   )?.[0]
                 : undefined,
         });

@@ -148,6 +148,67 @@ async fn get_lcu_response(
     Ok(json)
 }
 
+/// Paths the frontend may write to. Kept narrow on purpose: spells, item sets, rune pages.
+const LCU_WRITE_PREFIXES: [&str; 3] = [
+    "lol-champ-select/v1/session/my-selection",
+    "lol-item-sets/v1/item-sets/",
+    "lol-perks/v1/pages",
+];
+
+/// Generic LCU request for the allowed write paths (and GETs on them).
+#[tauri::command]
+async fn lcu_request(
+    state: tauri::State<'_, AppState>,
+    method: String,
+    path: String,
+    body: Option<Value>,
+) -> Result<Value, String> {
+    if !LCU_WRITE_PREFIXES.iter().any(|p| path.starts_with(p)) || path.contains("..") {
+        return Err(format!("LCU path not allowed: {path}"));
+    }
+    let method = reqwest::Method::from_bytes(method.to_uppercase().as_bytes())
+        .map_err(|_| format!("Bad method {method}"))?;
+
+    let mut lcu_data_mutex = state.lcu_data.lock().await;
+    if lcu_data_mutex.is_none() {
+        let new_lcu_data =
+            get_league_lcu_data().map_err(|e| "Could not get lcu data: ".to_owned() + &e)?;
+        *lcu_data_mutex = Some(new_lcu_data);
+    }
+    let lcu_data = lcu_data_mutex.as_ref().unwrap();
+
+    let mut req = state
+        .client
+        .request(method, format!("https://127.0.0.1:{}/{}", lcu_data.port, path))
+        .basic_auth(&lcu_data.username, Some(&lcu_data.password));
+    if let Some(b) = &body {
+        req = req.json(b);
+    }
+    let res = match req.send().await {
+        Ok(res) => res,
+        Err(e) => {
+            *lcu_data_mutex = None;
+            return Err(format!("Could not reach League client: {e}"));
+        }
+    };
+    let status = res.status();
+    let text = res.text().await.unwrap_or_default();
+    if !status.is_success() {
+        let snippet: String = text.chars().take(300).collect();
+        return Err(format!("League client returned {status}: {snippet}"));
+    }
+    if text.trim().is_empty() {
+        return Ok(Value::Null);
+    }
+    serde_json::from_str(&text).map_err(|e| format!("League client response is not JSON: {e}"))
+}
+
+/// "None", "Lobby", "Matchmaking", "ChampSelect", "InProgress", "EndOfGame", ...
+#[tauri::command]
+async fn get_gameflow_phase(state: tauri::State<'_, AppState>) -> Result<Value, String> {
+    get_lcu_response(&state, "lol-gameflow/v1/gameflow-phase").await
+}
+
 #[tauri::command]
 async fn get_champ_select_session(
     state: tauri::State<'_, AppState>,
@@ -194,6 +255,8 @@ fn main() {
             get_current_summoner,
             get_grid_champions,
             get_pickable_champion_ids,
+            lcu_request,
+            get_gameflow_phase,
             coachless::coachless_status,
             coachless::coachless_login,
             coachless::coachless_logout,

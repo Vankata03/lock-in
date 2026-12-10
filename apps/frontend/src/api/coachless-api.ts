@@ -23,7 +23,9 @@ export function logoutCoachless() {
 }
 
 export function onCoachlessAuthChanged(cb: (status: CoachlessStatus) => void) {
-    return listen<CoachlessStatus>("coachless-auth-changed", (e) => cb(e.payload));
+    return listen<CoachlessStatus>("coachless-auth-changed", (e) =>
+        cb(e.payload),
+    );
 }
 
 export const coachlessRequest: CoachlessRequest = (path, body) =>

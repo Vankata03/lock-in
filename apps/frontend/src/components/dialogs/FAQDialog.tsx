@@ -7,12 +7,38 @@ export function FAQDialog() {
                 <DialogTitle>FAQ</DialogTitle>
             </DialogHeader>
             <div>
-                <h2 class="text-2xl uppercase">What is DraftGap?</h2>
+                <h2 class="text-2xl uppercase">What is WPA Helper?</h2>
                 <p class="font-body">
-                    DraftGap is a tool to help you pick the best champion for
-                    each situation. In the table, you can see all possible
-                    champions to pick, and their winrates when picked in this
-                    teamcomp.
+                    WPA Helper helps you draft and build. The Draft tab ranks
+                    every champion you could pick by the win rate of the
+                    resulting team. The Builds tab shows the runes, summoner
+                    spells and items that add the most win probability for your
+                    champion, and can send them to the League client in one
+                    click.
+                </p>
+            </div>
+
+            <div>
+                <h2 class="text-2xl uppercase">What is WPA?</h2>
+                <p class="font-body">
+                    Win probability added: how much a pick changes the chance to
+                    win, in percentage points, compared with the chance the team
+                    already had just before it. +1.20 means about 1.2 points
+                    more wins. It is not a raw win rate, which rewards items
+                    that players who are already ahead tend to buy. WPA data
+                    comes from Coachless. Options with fewer than 1,000 games
+                    are faded, because their numbers are not reliable.
+                </p>
+            </div>
+
+            <div>
+                <h2 class="text-2xl uppercase">
+                    Where does the draft data come from?
+                </h2>
+                <p class="font-body">
+                    The draft analysis is DraftGap's, built on LoLalytics data.
+                    In the table, you can see all possible champions to pick,
+                    and their winrates when picked in this teamcomp.
                 </p>
             </div>
 

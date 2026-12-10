@@ -56,8 +56,8 @@ export function TeamSidebar(props: IProps) {
                     as="div"
                     class="peer/header flex-1 flex justify-center items-center bg-[#141414]"
                 >
-                    <span
-                        class="text-[2.5rem] text-center leading-tight"
+                    <div
+                        class="flex flex-col items-center text-center"
                         // @ts-ignore
                         use:tooltip={{
                             content: (
@@ -65,19 +65,29 @@ export function TeamSidebar(props: IProps) {
                             ),
                         }}
                     >
-                        {props.team.toUpperCase()}
-                        <br />
+                        <span
+                            class={
+                                props.team === "ally"
+                                    ? "font-body text-xs font-semibold uppercase tracking-[0.2em] text-blue-400"
+                                    : "font-body text-xs font-semibold uppercase tracking-[0.2em] text-rose-400"
+                            }
+                        >
+                            {props.team === "ally" ? "Your team" : "Enemy team"}
+                        </span>
                         <CountUp
                             value={rating() ? ratingToWinrate(rating()!) : 0.5}
-                            formatFn={(value) => (value * 100).toFixed(2)}
+                            formatFn={(value) => `${(value * 100).toFixed(1)}%`}
                             class={`${getRatingClass(
                                 rating() ?? 0,
-                            )} transition-colors duration-500`}
+                            )} text-[2.75rem] leading-tight transition-colors duration-500`}
                             style={{
                                 "font-variant-numeric": "tabular-nums",
                             }}
                         />
-                    </span>
+                        <span class="font-body text-[11px] text-neutral-500 -mt-1">
+                            estimated win chance
+                        </span>
+                    </div>
                 </ContextMenuTrigger>
                 <TeamOptionsContextMenuContent team={props.team} />
             </ContextMenu>

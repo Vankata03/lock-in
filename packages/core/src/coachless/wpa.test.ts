@@ -7,7 +7,9 @@ import {
     fetchBuildWpa,
     rankByWpa,
     reliableFirst,
+    selectInPath,
     selectPatch,
+    stageConditions,
 } from "./wpa";
 
 const patches = [
@@ -42,18 +44,18 @@ describe("selectPatch", () => {
 describe("rankByWpa", () => {
     test("sorts by WPA, drops tiny samples, labels confidence", () => {
         const ranked = rankByWpa([
-            { id: 1, wpa: 0.01, occurrence: 2000 },
+            { id: 1, wpa: 0.01, occurrence: 6000 },
             { id: 2, wpa: 0.05, occurrence: 10 },
-            { id: 3, wpa: 0.02, occurrence: 400 },
+            { id: 3, wpa: 0.02, occurrence: 1200 },
         ]);
         expect(ranked.map((r) => r.id)).toEqual([3, 1]);
         expect(ranked.map((r) => r.confidence)).toEqual(["medium", "high"]);
     });
 
     test("confidence bands", () => {
-        expect(confidenceOf(299)).toBe("low");
-        expect(confidenceOf(300)).toBe("medium");
-        expect(confidenceOf(1500)).toBe("high");
+        expect(confidenceOf(999)).toBe("low");
+        expect(confidenceOf(1000)).toBe("medium");
+        expect(confidenceOf(5000)).toBe("high");
     });
 });
 
@@ -128,5 +130,71 @@ describe("reliableFirst", () => {
             { id: 4, confidence: "medium" as const },
         ];
         expect(reliableFirst(rows).map((r) => r.id)).toEqual([2, 4, 1, 3]);
+    });
+});
+
+describe("stageConditions", () => {
+    const path = { keystone: 8008, starter: 1055, first: 3031, second: 3094 };
+
+    test("each stage only depends on earlier choices", () => {
+        expect(stageConditions("starter", path)).toEqual({
+            keystone: 8008,
+            starterId: null,
+            firstLegendaryId: null,
+            secondLegendaryId: null,
+        });
+        expect(stageConditions("first", path).firstLegendaryId).toBeNull();
+        expect(stageConditions("second", path)).toEqual({
+            keystone: 8008,
+            starterId: 1055,
+            firstLegendaryId: 3031,
+            secondLegendaryId: null,
+        });
+        expect(stageConditions("third", path).secondLegendaryId).toBe(3094);
+        expect(stageConditions("late", path).secondLegendaryId).toBe(3094);
+    });
+
+    test("boots depend on the 1st item, not the 2nd", () => {
+        const c = stageConditions("boots", path);
+        expect(c.firstLegendaryId).toBe(3031);
+        expect(c.secondLegendaryId).toBeNull();
+    });
+
+    test("empty path means no conditions", () => {
+        expect(stageConditions("late", {})).toEqual({
+            keystone: null,
+            starterId: null,
+            firstLegendaryId: null,
+            secondLegendaryId: null,
+        });
+    });
+});
+
+describe("selectInPath", () => {
+    test("choosing an item clears later item choices, keeps keystone", () => {
+        const path = {
+            keystone: 8008,
+            starter: 1055,
+            first: 3031,
+            second: 3094,
+        };
+        expect(selectInPath(path, "first", 6672)).toEqual({
+            keystone: 8008,
+            starter: 1055,
+            first: 6672,
+        });
+    });
+
+    test("clicking the chosen item again un-picks it and later items", () => {
+        expect(
+            selectInPath({ first: 3031, second: 3094 }, "first", 3031),
+        ).toEqual({});
+    });
+
+    test("changing the keystone keeps item choices", () => {
+        expect(selectInPath({ keystone: 1, first: 2 }, "keystone", 3)).toEqual({
+            keystone: 3,
+            first: 2,
+        });
     });
 });
