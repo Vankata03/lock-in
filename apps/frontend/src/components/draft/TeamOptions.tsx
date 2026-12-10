@@ -28,11 +28,11 @@ export function TeamOptions(props: Props) {
                 <DropdownMenuTrigger>
                     <button
                         class={cn(
-                            buttonVariants({ variant: "transparent" }),
-                            "px-1 py-2",
+                            buttonVariants({ variant: "transparent", size: "icon" }),
+                            "h-8 w-8",
                         )}
                     >
-                        <Icon path={ellipsisVertical} class="h-7" />
+                        <Icon path={ellipsisVertical} class="h-5" />
                     </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>

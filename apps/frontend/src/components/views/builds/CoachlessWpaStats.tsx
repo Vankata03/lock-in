@@ -142,7 +142,7 @@ const CoachlessWpaPanel: Component = () => {
                             ★
                         </div>
                         <div>
-                            <h2 class="text-2xl uppercase font-semibold">
+                            <h2 class="text-lg font-semibold tracking-tight">
                                 Connect Coachless to see builds
                             </h2>
                             <p class="font-body text-sm text-neutral-400 mt-2 max-w-lg">
@@ -777,7 +777,7 @@ const SectionHeader: Component<{
             {props.step}
         </span>
         <div>
-            <h3 class="text-xl uppercase font-semibold leading-tight">
+            <h3 class="text-base font-semibold tracking-tight leading-tight">
                 {props.title}
             </h3>
             <p class="font-body text-xs text-neutral-400 mt-0.5">
@@ -794,7 +794,7 @@ const EnemyProfileBar: Component<{
 }> = (props) => {
     const pct = (v: number) => Math.round(v * 100);
     return (
-        <div class="font-body text-xs flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-neutral-800 bg-primary px-4 py-3">
+        <div class="font-body text-xs flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-white/[0.06] bg-primary px-4 py-3">
             <span class="text-neutral-400 uppercase tracking-wider text-[10px]">
                 Enemy team
             </span>
@@ -922,14 +922,14 @@ const WpaCard: Component<{
         <div
             id={props.id}
             class={cn(
-                "rounded-lg border border-neutral-800 bg-primary flex flex-col overflow-hidden transition-opacity scroll-mt-4",
+                "rounded-[14px] border border-white/[0.06] bg-primary flex flex-col overflow-hidden transition-opacity scroll-mt-4",
                 props.stale && "opacity-50",
             )}
             aria-busy={props.stale}
         >
             <div class="grid grid-cols-[1fr_3.5rem_3.5rem] items-center gap-2 px-3 py-2.5 border-b border-neutral-800 bg-white/[0.02]">
                 <div class="min-w-0">
-                    <h3 class="text-[15px] uppercase font-semibold leading-none tracking-wide">
+                    <h3 class="text-[15px] font-semibold leading-none tracking-tight">
                         {props.title}
                     </h3>
                     <Show when={props.subtitle}>
@@ -1118,7 +1118,7 @@ const BuildPathBar: Component<{
     const lookup = (key: PathKey) =>
         key === "keystone" ? props.rune : props.item;
     return (
-        <div class="flex flex-wrap items-center gap-2 font-body text-sm rounded-md border border-neutral-800 bg-primary px-3 py-2 min-h-11">
+        <div class="flex flex-wrap items-center gap-2 font-body text-sm rounded-md border border-white/[0.06] bg-primary px-3 py-2 min-h-11">
             <span class="text-neutral-400">Locked in</span>
             <Show
                 when={steps().length > 0}

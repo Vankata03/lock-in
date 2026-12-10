@@ -47,7 +47,7 @@ export function ChampionDraftAnalysisDialog(props: Props) {
 
     return (
         <DialogContent class="max-w-3xl">
-            <div class="h-24 bg-[#101010] -m-6 mb-0" />
+            <div class="h-24 -m-6 mb-0 bg-[radial-gradient(40rem_10rem_at_30%_0%,rgba(244,198,94,0.12),transparent_70%)] border-b border-white/[0.05]" />
             <div class="flex gap-4 -mt-[78px] items-center">
                 <div class="rounded-full border-primary border-8">
                     <ChampionIcon
@@ -58,7 +58,7 @@ export function ChampionDraftAnalysisDialog(props: Props) {
                 </div>
                 <div class="flex flex-col justify-center">
                     <DialogTitle>{name()}</DialogTitle>
-                    <span class="text-xl text-neutral-300 uppercase mb-[16px]">
+                    <span class="text-base font-semibold tracking-tight text-neutral-300 mb-[16px]">
                         {props.team} {displayNameByRole[role()!]}
                     </span>
                 </div>
@@ -87,7 +87,7 @@ export function ChampionDraftAnalysisDialog(props: Props) {
                 class="overflow-x-hidden -m-1 p-1"
             >
                 <h3
-                    class="text-3xl uppercase ml-4"
+                    class="text-lg font-semibold tracking-tight ml-1"
                     // @ts-ignore
                     use:tooltip={{
                         content: <>Winrates of all {name()} matchups</>,
@@ -96,7 +96,7 @@ export function ChampionDraftAnalysisDialog(props: Props) {
                     Matchups
                 </h3>
                 <p
-                    class="text-neutral-500 uppercase mb-1 ml-4"
+                    class="text-neutral-500 mb-1 ml-1 text-sm"
                     // @ts-ignore
                     use:tooltip={{
                         content: (
@@ -143,7 +143,7 @@ export function ChampionDraftAnalysisDialog(props: Props) {
 
             <div id="duo-champion-result" class="overflow-x-hidden -m-1 p-1">
                 <h3
-                    class="text-3xl uppercase mb-1 ml-4"
+                    class="text-lg font-semibold tracking-tight mb-1 ml-1"
                     // @ts-ignore
                     use:tooltip={{
                         content: <>Winrates of all {name()} duos</>,

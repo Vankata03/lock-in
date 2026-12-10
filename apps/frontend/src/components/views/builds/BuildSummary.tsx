@@ -80,7 +80,7 @@ export const BuildSummary: Component<{
                                 {displayNameByRole[props.role!]}
                             </Show>
                         </div>
-                        <h2 class="text-3xl font-semibold uppercase leading-tight truncate">
+                        <h2 class="text-lg font-semibold tracking-tight leading-tight truncate">
                             {props.championName}
                         </h2>
                     </div>
@@ -185,7 +185,7 @@ const SlotGroup: Component<{
             props.grow && "flex-1",
         )}
     >
-        <div class="font-body text-[10px] uppercase tracking-[0.14em] text-neutral-500 mb-1.5 px-1">
+        <div class="font-body text-[10px] tracking-[0.14em] text-neutral-500 mb-1.5 px-1 text-sm">
             {props.label}
         </div>
         <div class="flex items-start gap-2">{props.children}</div>

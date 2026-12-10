@@ -34,7 +34,7 @@ export const ItemStats: Component = () => {
                 <For each={ZERO_TO_FOUR}>
                     {(i) => (
                         <div>
-                            <p class="text-md uppercase font-semibold mb-1 ml-3">
+                            <p class="text-sm font-semibold mb-1 ml-3">
                                 Item {i + 1}
                             </p>
                             <VerticalEntityStats

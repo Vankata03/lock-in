@@ -23,7 +23,7 @@ function DialogOverlay(props: ComponentProps<typeof DialogPrimitives.Overlay>) {
         <DialogPrimitives.Overlay
             {...props}
             class={cn(
-                "fixed inset-0 bg-black/40 transition-colors",
+                "fixed inset-0 bg-black/60 backdrop-blur-sm transition-colors",
                 props.class,
             )}
         />
@@ -41,14 +41,14 @@ export function DialogContent(
             <DialogPrimitives.Content
                 {...props}
                 class={cn(
-                    "fixed z-50 grid w-full gap-4 rounded-lg bg-primary p-6 shadow-lg max-w-lg sm:rounded-lg border border-white/10 max-h-[calc(100%-4rem)] overflow-y-auto animate-dialog-leave ui-expanded:animate-dialog-enter",
+                    "fixed z-50 grid w-full gap-5 rounded-2xl bg-primary p-6 max-w-lg border border-white/[0.08] shadow-[0_24px_80px_-20px_rgba(0,0,0,0.9)] max-h-[calc(100%-4rem)] overflow-y-auto animate-dialog-leave ui-expanded:animate-dialog-enter",
                     props.class,
                 )}
             >
                 {props.children}
                 <Show when={props.canClose ?? true}>
-                    <DialogPrimitives.CloseButton class="absolute right-4 top-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 disabled:pointer-events-none">
-                        <Icon path={xMark} class="h-[24px] text-neutral-400" />
+                    <DialogPrimitives.CloseButton class="absolute right-4 top-4 grid place-items-center h-8 w-8 rounded-lg text-neutral-400 transition hover:bg-white/[0.07] hover:text-neutral-100 disabled:pointer-events-none">
+                        <Icon path={xMark} class="h-5" />
                     </DialogPrimitives.CloseButton>
                 </Show>
             </DialogPrimitives.Content>
@@ -91,7 +91,7 @@ export function DialogTitle(
         <DialogPrimitives.Title
             {...props}
             class={cn(
-                "text-4xl uppercase font-medium leading-none",
+                "text-xl font-semibold tracking-tight leading-tight text-neutral-50",
                 props.class,
             )}
         >

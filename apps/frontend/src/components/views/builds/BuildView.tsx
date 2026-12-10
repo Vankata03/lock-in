@@ -32,7 +32,7 @@ export const BuildView: Component = () => {
                     <Match when={query.isSuccess && buildAnalysisResult}>
                         <div class="flex flex-col gap-20">
                             <div class="flex flex-col gap-8">
-                                <h2 class="uppercase text-2xl font-semibold leading-none text-center">
+                                <h2 class="text-lg font-semibold tracking-tight leading-none text-center">
                                     Pre-game
                                 </h2>
                                 {/* <RecommendedBuild /> */}
@@ -40,7 +40,7 @@ export const BuildView: Component = () => {
                                 <SummonerSpellsStats />
                             </div>
                             <div class="flex flex-col gap-8">
-                                <h2 class="uppercase text-2xl font-semibold leading-none text-center">
+                                <h2 class="text-lg font-semibold tracking-tight leading-none text-center">
                                     In-game
                                 </h2>
                                 <StarterItemStats />

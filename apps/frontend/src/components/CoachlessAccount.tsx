@@ -8,7 +8,7 @@ export const CoachlessAccount: Component = () => {
 
     return (
         <div class="flex space-x-16 items-center justify-between mt-2">
-            <span class="text-lg uppercase">
+            <span class="text-sm text-neutral-200">
                 <Switch fallback="Coachless account">
                     <Match when={status.error}>
                         <span class="text-red-500 normal-case text-base">
@@ -22,7 +22,7 @@ export const CoachlessAccount: Component = () => {
                 </Switch>
             </span>
             <button
-                class="rounded-md bg-neutral-700 hover:bg-neutral-600 px-3 py-1.5 shrink-0"
+                class="rounded-lg h-8 px-3 text-sm font-medium bg-white/[0.06] ring-1 ring-inset ring-white/[0.08] hover:bg-white/[0.1] transition shrink-0"
                 onClick={() => (status()?.loggedIn ? logoutCoachless() : openCoachlessLogin())}
             >
                 {status()?.loggedIn ? "Log out" : "Log in"}

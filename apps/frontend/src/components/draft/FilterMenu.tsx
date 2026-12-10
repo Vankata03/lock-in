@@ -19,16 +19,20 @@ export function FilterMenu() {
     return (
         <Popover>
             <PopoverTrigger
-                class={cn(buttonVariants({ variant: "transparent" }), "px-1")}
+                class={cn(
+                    buttonVariants({ variant: "secondary", size: "icon" }),
+                    "h-10 w-10 rounded-xl",
+                )}
+                aria-label="Filters"
             >
-                <Icon path={funnel} class="w-6 text-neutral-300" />
+                <Icon path={funnel} class="w-4" />
             </PopoverTrigger>
             <PopoverContent>
-                <span class="text-2xl uppercase block mb-1 leading-none">
+                <span class="text-sm font-semibold block mb-0.5 text-neutral-50">
                     Filters
                 </span>
-                <span class="text-lg uppercase block">
-                    Minimum game count (7d)
+                <span class="text-xs block mb-2.5 text-neutral-400">
+                    Minimum game count (last 7 days)
                 </span>
                 <ButtonGroup
                     options={minGameCountOptions}

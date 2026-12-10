@@ -19,7 +19,7 @@ export const WinrateDecompositionDialog: Component<Props> = (props) => {
                 <DialogTitle>Winrate Decomposition</DialogTitle>
             </DialogHeader>
             <div
-                class={`grid overflow-hidden rounded-lg bg-primary grid-cols-2 sm:grid-cols-3`}
+                class={`grid overflow-hidden card grid-cols-2 sm:grid-cols-3`}
             >
                 <SummaryCard
                     class="py-2!"

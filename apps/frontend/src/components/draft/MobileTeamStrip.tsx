@@ -59,9 +59,9 @@ function MobilePickSlot(props: { team: Team; index: number }) {
                     <DropdownMenuTrigger
                         as="div"
                         role="button"
-                        class="relative w-full aspect-square rounded-sm overflow-hidden border border-neutral-700 bg-neutral-900 flex items-center justify-center"
+                        class="relative w-full aspect-square rounded-lg overflow-hidden ring-1 ring-inset ring-white/[0.07] bg-white/[0.03] flex items-center justify-center"
                         classList={{
-                            "border-white!": isSelected(),
+                            "ring-2! ring-amber-300/80!": isSelected(),
                         }}
                         onClick={() => {
                             if (!getPickedChampionKey(pick()))
@@ -71,7 +71,7 @@ function MobilePickSlot(props: { team: Team; index: number }) {
                         <Show
                             when={champion()}
                             fallback={
-                                <span class="text-neutral-600 text-lg">
+                                <span class="text-neutral-600 text-sm font-medium">
                                     {props.index + 1}
                                 </span>
                             }
@@ -125,15 +125,17 @@ function MobileTeamRow(props: { team: Team }) {
             <ContextMenu>
                 <ContextMenuTrigger
                     as="div"
-                    class="flex flex-col w-12 shrink-0 leading-tight uppercase"
+                    class="flex flex-col w-12 shrink-0 leading-tight"
                 >
-                    <span class="text-xs text-neutral-400">{props.team}</span>
+                    <span class="text-[11px] font-medium text-neutral-400">
+                        {props.team === "ally" ? "Ally" : "Enemy"}
+                    </span>
                     <CountUp
                         value={rating() ? ratingToWinrate(rating()!) : 0.5}
                         formatFn={(value) => (value * 100).toFixed(1)}
                         class={`${getRatingClass(
                             rating() ?? 0,
-                        )} text-lg transition-colors duration-500`}
+                        )} text-base font-semibold transition-colors duration-500`}
                         style={{
                             "font-variant-numeric": "tabular-nums",
                         }}

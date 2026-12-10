@@ -7,7 +7,7 @@ export function FAQDialog() {
                 <DialogTitle>FAQ</DialogTitle>
             </DialogHeader>
             <div>
-                <h2 class="text-2xl uppercase">What is WPA Helper?</h2>
+                <h2 class="text-lg font-semibold tracking-tight">What is WPA Helper?</h2>
                 <p class="font-body">
                     WPA Helper helps you draft and build. The Draft tab ranks
                     every champion you could pick by the win rate of the
@@ -19,7 +19,7 @@ export function FAQDialog() {
             </div>
 
             <div>
-                <h2 class="text-2xl uppercase">What is WPA?</h2>
+                <h2 class="text-lg font-semibold tracking-tight">What is WPA?</h2>
                 <p class="font-body">
                     Win probability added: how much a pick changes the chance to
                     win, in percentage points, compared with the chance the team
@@ -32,7 +32,7 @@ export function FAQDialog() {
             </div>
 
             <div>
-                <h2 class="text-2xl uppercase">
+                <h2 class="text-lg font-semibold tracking-tight">
                     Where does the draft data come from?
                 </h2>
                 <p class="font-body">
@@ -43,7 +43,7 @@ export function FAQDialog() {
             </div>
 
             <div>
-                <h2 class="text-2xl uppercase">How does this work?</h2>
+                <h2 class="text-lg font-semibold tracking-tight">How does this work?</h2>
                 <p class="font-body">
                     DraftGap analyzes a couple of statistics, the base winrates
                     of champions, the winrates of duo's within each team and
@@ -71,7 +71,7 @@ export function FAQDialog() {
             </div>
 
             <div>
-                <h2 class="text-2xl uppercase">
+                <h2 class="text-lg font-semibold tracking-tight">
                     Does DraftGap have any shortcomings?
                 </h2>
                 <p class="font-body">
@@ -92,7 +92,7 @@ export function FAQDialog() {
             </div>
 
             <div>
-                <h2 class="text-2xl uppercase">Where is the data from?</h2>
+                <h2 class="text-lg font-semibold tracking-tight">Where is the data from?</h2>
                 <p class="font-body">
                     The data used are the current Emerald+{" "}
                     <a
@@ -108,7 +108,7 @@ export function FAQDialog() {
             </div>
 
             <div>
-                <h2 class="text-2xl uppercase">
+                <h2 class="text-lg font-semibold tracking-tight">
                     Why can I not filter data based on rank?
                 </h2>
                 <p class="font-body">
@@ -123,7 +123,7 @@ export function FAQDialog() {
             </div>
 
             <div>
-                <h2 class="text-2xl uppercase" id="faq-risk-level">
+                <h2 class="text-lg font-semibold tracking-tight" id="faq-risk-level">
                     How does the risk level work?
                 </h2>
                 <p class="font-body">

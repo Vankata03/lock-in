@@ -28,7 +28,7 @@ export default function AnalysisView() {
     return (
         <div class="@container">
             <DraftSummaryCards team="ally" />
-            <DraftSummaryCards team="opponent" class="mb-12 mt-6" />
+            <DraftSummaryCards team="opponent" class="mb-10 mt-3" />
 
             <div
                 class="flex-col @[72rem]:flex-row flex gap-4 mb-8 overflow-hidden"
@@ -36,7 +36,7 @@ export default function AnalysisView() {
             >
                 <div class="@[72rem]:w-1/2">
                     <h3
-                        class="text-3xl mb-1 uppercase ml-4"
+                        class="text-lg font-semibold tracking-tight mb-1 ml-1"
                         // @ts-ignore
                         use:tooltip={{
                             content: (
@@ -70,7 +70,7 @@ export default function AnalysisView() {
                 </div>
                 <div class="@[72rem]:w-1/2">
                     <h3
-                        class="text-3xl mb-1 uppercase ml-4"
+                        class="text-lg font-semibold tracking-tight mb-1 ml-1"
                         // @ts-ignore
                         use:tooltip={{
                             content: (
@@ -111,7 +111,7 @@ export default function AnalysisView() {
                 >
                     <div class="@[40rem]:w-1/2">
                         <h3
-                            class="text-3xl uppercase mb-1 ml-4"
+                            class="text-lg font-semibold tracking-tight mb-1 ml-1"
                             // @ts-ignore
                             use:tooltip={{
                                 content: (
@@ -133,7 +133,7 @@ export default function AnalysisView() {
                     </div>
                     <div class="@[40rem]:w-1/2">
                         <h3
-                            class="text-3xl uppercase mb-1 ml-4"
+                            class="text-lg font-semibold tracking-tight mb-1 ml-1"
                             // @ts-ignore
                             use:tooltip={{
                                 content: (
@@ -162,7 +162,7 @@ export default function AnalysisView() {
             >
                 <div>
                     <h3
-                        class="text-3xl uppercase ml-4"
+                        class="text-lg font-semibold tracking-tight ml-1"
                         // @ts-ignore
                         use:tooltip={{
                             content: (
@@ -176,7 +176,7 @@ export default function AnalysisView() {
                         Matchups
                     </h3>
                     <p
-                        class="text-neutral-500 uppercase ml-4"
+                        class="text-neutral-500 ml-1 text-sm"
                         // @ts-ignore
                         use:tooltip={{
                             content: (
@@ -216,7 +216,7 @@ export default function AnalysisView() {
             >
                 <div class="@[56rem]:w-1/2">
                     <h3
-                        class="text-3xl uppercase ml-4"
+                        class="text-lg font-semibold tracking-tight ml-1"
                         // @ts-ignore
                         use:tooltip={{
                             content: (
@@ -227,7 +227,7 @@ export default function AnalysisView() {
                         Ally duos
                     </h3>
                     <p
-                        class="text-neutral-500 uppercase ml-4 mb-2"
+                        class="text-neutral-500 ml-1 mb-2 text-sm"
                         // @ts-ignore
                         use:tooltip={{
                             content: (
@@ -250,7 +250,7 @@ export default function AnalysisView() {
                 </div>
                 <div class="@[56rem]:w-1/2">
                     <h3
-                        class="text-3xl uppercase ml-4"
+                        class="text-lg font-semibold tracking-tight ml-1"
                         // @ts-ignore
                         use:tooltip={{
                             content: (
@@ -261,7 +261,7 @@ export default function AnalysisView() {
                         Opponent duos
                     </h3>
                     <p
-                        class="text-neutral-500 uppercase ml-4 mb-2"
+                        class="text-neutral-500 ml-1 mb-2 text-sm"
                         // @ts-ignore
                         use:tooltip={{
                             content: (
@@ -287,7 +287,7 @@ export default function AnalysisView() {
             {/* <div class="mb-2 mt-16 flex justify-center items-center gap-2">
                 <div class="h-[3px] bg-neutral-700 w-24" />
 
-                <h2 class="text-4xl uppercase text-neutral-500 text-center">
+                <h2 class="text-2xl font-semibold tracking-tight text-neutral-500 text-center">
                     Misc
                 </h2>
 
@@ -295,9 +295,9 @@ export default function AnalysisView() {
             </div> */}
 
             <div>
-                <h3 class="text-3xl uppercase ml-4">Scaling</h3>
+                <h3 class="text-lg font-semibold tracking-tight ml-1">Scaling</h3>
                 <span
-                    class="text-neutral-500 uppercase ml-4 mb-2"
+                    class="text-neutral-500 ml-1 mb-2 text-sm"
                     // @ts-ignore
                     use:tooltip={{
                         content: (
@@ -311,7 +311,7 @@ export default function AnalysisView() {
                 >
                     Team winrate normalized
                 </span>
-                <div class="p-4 rounded-md bg-primary w-1/2 max-w-2xl h-64">
+                <div class="card p-4 w-full lg:w-1/2 max-w-2xl h-64">
                     <ScalingChart />
                 </div>
             </div>

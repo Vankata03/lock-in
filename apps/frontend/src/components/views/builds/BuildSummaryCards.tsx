@@ -147,7 +147,7 @@ export const BuildSummaryCards: Component<
         <div
             {...props}
             class={cn(
-                "grid overflow-hidden rounded-lg bg-primary grid-cols-2 sm:grid-cols-3",
+                "grid overflow-hidden card grid-cols-2 sm:grid-cols-3",
                 props.class,
             )}
         >

@@ -22,11 +22,10 @@ export const LanguageDropdownMenu: Component = () => {
             <DropdownMenuTrigger>
                 <button
                     class={cn(
-                        buttonVariants({ variant: "transparent" }),
-                        "px-1 py-2",
+                        buttonVariants({ variant: "transparent", size: "icon" }),
                     )}
                 >
-                    <Icon path={language} class="w-7" />
+                    <Icon path={language} class="w-5" />
                 </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent class="w-56">

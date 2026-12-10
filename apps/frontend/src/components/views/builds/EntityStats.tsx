@@ -65,11 +65,11 @@ export const HorizontalEntityStats = <T,>(props: Props<T>) => {
     const { currentSort, onSortClick, data } = useEntityStats(props);
 
     return (
-        <div class="flex gap-4 p-3 bg-[#141414] rounded-md items-end h-full">
+        <div class="flex gap-4 p-3 bg-surface rounded-md items-end h-full">
             <div class="flex flex-col text-sm -mr-3 shrink-0">
                 <button
                     onClick={() => onSortClick("rating")}
-                    class="text-left uppercase"
+                    class="text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-500"
                 >
                     Winrate
                     <Switch fallback={<span class="opacity-0"> ◀</span>}>
@@ -79,7 +79,7 @@ export const HorizontalEntityStats = <T,>(props: Props<T>) => {
                 </button>
                 <button
                     onClick={() => onSortClick("pickrate")}
-                    class="text-left uppercase"
+                    class="text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-500"
                 >
                     Pickrate
                     <Switch fallback={<span class="opacity-0"> ◀</span>}>
@@ -112,14 +112,14 @@ export const VerticalEntityStats = <T,>(props: Props<T>) => {
     const { currentSort, onSortClick, data } = useEntityStats(props);
 
     return (
-        <table class="bg-[#141414] rounded-md">
+        <table class="bg-surface rounded-md">
             <thead class="text-sm">
                 <tr>
                     <th />
-                    <th class="text-left uppercase pt-3 font-normal">
+                    <th class="text-left uppercase pt-3 text-[11px] font-semibold tracking-[0.08em] text-neutral-500">
                         <button
                             onClick={() => onSortClick("rating")}
-                            class="text-left uppercase"
+                            class="text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-500"
                         >
                             <Switch
                                 fallback={<span class="opacity-0"> ▲</span>}
@@ -136,10 +136,10 @@ export const VerticalEntityStats = <T,>(props: Props<T>) => {
                             Winrate
                         </button>
                     </th>
-                    <th class="text-left uppercase pr-3 pt-3 font-normal">
+                    <th class="text-left uppercase pr-3 pt-3 text-[11px] font-semibold tracking-[0.08em] text-neutral-500">
                         <button
                             onClick={() => onSortClick("pickrate")}
-                            class="text-left uppercase"
+                            class="text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-500"
                         >
                             <Switch
                                 fallback={<span class="opacity-0"> ▲</span>}

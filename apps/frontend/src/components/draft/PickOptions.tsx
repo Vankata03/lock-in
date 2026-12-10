@@ -32,16 +32,16 @@ import { championName } from "../../utils/i18n";
 
 export function PickOptions(props: { team: Team; index: number }) {
     return (
-        <div class="absolute right-0 top-0 transition-opacity [@media(hover:hover)]:opacity-40 group-hover/pick:opacity-100 has-focus-visible:opacity-100 has-data-expanded:opacity-100">
+        <div class="absolute right-1 top-1 z-10 transition-opacity [@media(hover:hover)]:opacity-0 group-hover/pick:opacity-100 has-focus-visible:opacity-100 has-data-expanded:opacity-100">
             <DropdownMenu>
                 <DropdownMenuTrigger>
                     <button
                         class={cn(
-                            buttonVariants({ variant: "transparent" }),
-                            "px-1 py-2",
+                            buttonVariants({ variant: "transparent", size: "icon" }),
+                            "h-7 w-7 bg-black/30 backdrop-blur-sm",
                         )}
                     >
-                        <Icon path={ellipsisVertical} class="h-7" />
+                        <Icon path={ellipsisVertical} class="h-4" />
                     </button>
                 </DropdownMenuTrigger>
                 <PickOptionsContent team={props.team} index={props.index} />

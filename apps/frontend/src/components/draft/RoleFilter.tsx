@@ -17,19 +17,17 @@ export function RoleFilter(props: ComponentProps<"span">) {
     return (
         <span
             {...props}
-            class={cn("isolate inline-flex rounded-md shadow-xs", props.class)}
+            class={cn("isolate inline-flex items-center gap-0.5 rounded-xl bg-white/[0.04] p-1 ring-1 ring-inset ring-white/[0.06]", props.class)}
         >
             <For each={ROLES}>
-                {(role, i) => (
+                {(role) => (
                     <button
                         type="button"
-                        class="w-full text-lg relative inline-flex justify-center items-center border text-neutral-300 border-neutral-700 bg-primary px-1 sm:px-3 py-1 font-medium hover:enabled:bg-neutral-800 focus:z-10 disabled:text-neutral-700"
+                        class="w-full relative inline-flex justify-center items-center rounded-lg h-8 px-1.5 sm:px-2.5 text-neutral-400 transition duration-150 hover:enabled:text-neutral-100 hover:enabled:bg-white/[0.05] focus:z-10 disabled:opacity-30"
                         classList={{
-                            "rounded-r-md": i() === ROLES.length - 1,
-                            "rounded-l-md": i() === 0,
-                            "-ml-px": i() !== 0,
-                            "text-white bg-neutral-700!": roleFilter() === role,
+                            ["bg-white/[0.1] text-neutral-50! shadow-[0_1px_0_rgba(255,255,255,0.06)_inset,0_2px_8px_-2px_rgba(0,0,0,0.6)]"]: roleFilter() === role,
                         }}
+                        aria-pressed={roleFilter() === role}
                         onClick={() =>
                             roleFilter() === role
                                 ? setRoleFilter(undefined)
@@ -37,7 +35,7 @@ export function RoleFilter(props: ComponentProps<"span">) {
                         }
                         disabled={filledRoles().has(role) || !selection.team}
                     >
-                        <RoleIcon role={role} class="h-7" />
+                        <RoleIcon role={role} class="h-5" />
                     </button>
                 )}
             </For>

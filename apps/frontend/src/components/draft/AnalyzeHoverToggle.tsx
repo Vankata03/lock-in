@@ -18,12 +18,14 @@ export function AnalyzeHoverToggle() {
             }}
             onClick={() => setAnalyzeHovers(!analyzeHovers())}
             class={cn(
-                buttonVariants({ variant: "transparent" }),
-                "px-1 text-neutral-50",
-                !analyzeHovers() && "text-neutral-700",
+                buttonVariants({ variant: "secondary", size: "icon" }),
+                "h-10 w-10 rounded-xl",
+                analyzeHovers() &&
+                    "text-amber-200 bg-amber-300/10 border-amber-300/25 hover:bg-amber-300/15",
+                !analyzeHovers() && "text-neutral-500",
             )}
         >
-            <Icon path={analyzeHovers() ? eye : eyeSlash} class="w-6 h-6" />
+            <Icon path={analyzeHovers() ? eye : eyeSlash} class="w-4 h-4" />
         </button>
     );
 }

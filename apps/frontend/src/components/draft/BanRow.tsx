@@ -73,7 +73,7 @@ function BanSlot(props: { team: Team; index: number }) {
                                 ? `Ban ${props.index + 1}: ${champion()!.name}`
                                 : `Ban ${props.index + 1}`
                         }
-                        class="relative w-full aspect-square rounded-sm overflow-hidden border border-neutral-700 bg-neutral-900 flex items-center justify-center hover:border-neutral-500 transition-colors duration-150"
+                        class="relative w-full aspect-square rounded-lg overflow-hidden ring-1 ring-inset ring-white/[0.07] bg-white/[0.03] flex items-center justify-center hover:ring-white/20 transition duration-150"
                         classList={{
                             "border-white! bg-neutral-700": isSelected(),
                         }}
@@ -90,7 +90,7 @@ function BanSlot(props: { team: Team; index: number }) {
                             fallback={
                                 <Icon
                                     path={noSymbol}
-                                    class="w-1/2 text-neutral-600"
+                                    class="w-[45%] text-neutral-700"
                                     classList={{
                                         "text-neutral-300!": isSelected(),
                                     }}
@@ -103,13 +103,13 @@ function BanSlot(props: { team: Team; index: number }) {
                                 }/img/champion/${champion()!.id}.png`}
                                 alt={champion()!.name}
                                 class="absolute inset-0 w-full h-full object-cover scale-110"
-                                style={{ filter: "grayscale(1)" }}
+                                style={{ filter: "grayscale(1) brightness(0.7)" }}
                             />
                             <div
                                 class="absolute inset-0"
                                 style={{
                                     background:
-                                        "linear-gradient(to top right, transparent calc(50% - 1px), #dc2626 calc(50% - 1px), #dc2626 calc(50% + 1px), transparent calc(50% + 1px))",
+                                        "linear-gradient(to top right, transparent calc(50% - 1px), rgba(242,96,106,0.85) calc(50% - 1px), rgba(242,96,106,0.85) calc(50% + 1px), transparent calc(50% + 1px))",
                                 }}
                             />
                         </Show>

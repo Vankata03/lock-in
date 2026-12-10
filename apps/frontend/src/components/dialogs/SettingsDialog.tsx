@@ -70,9 +70,9 @@ export default function SettingsDialog() {
                 <DialogTitle>Settings</DialogTitle>
             </DialogHeader>
             <div>
-                <h3 class="text-3xl uppercase">Draft</h3>
+                <h3 class="eyebrow pt-2 mb-1 border-t border-white/[0.05] first:border-0 first:pt-0">Draft</h3>
                 <div class="flex space-x-16 items-center justify-between mt-2">
-                    <span class="text-lg uppercase">
+                    <span class="text-sm text-neutral-200">
                         Ignore individual champion winrates
                     </span>
                     <Switch
@@ -86,7 +86,7 @@ export default function SettingsDialog() {
                     />
                 </div>
                 <div class="flex items-center mt-1 mb-1 gap-1">
-                    <span class="text-lg uppercase block">Risk level</span>
+                    <span class="text-sm text-neutral-200 block">Risk level</span>
                     <Dialog>
                         <DialogTrigger>
                             <Icon
@@ -109,9 +109,9 @@ export default function SettingsDialog() {
                 />
             </div>
             <div>
-                <h3 class="text-3xl uppercase">UI</h3>
+                <h3 class="eyebrow pt-2 mb-1 border-t border-white/[0.05] first:border-0 first:pt-0">UI</h3>
                 <div class="flex space-x-8 items-center justify-between mt-2">
-                    <span class="text-lg uppercase">
+                    <span class="text-sm text-neutral-200">
                         Place favourites at top of suggestions
                     </span>
                     <Switch
@@ -127,7 +127,7 @@ export default function SettingsDialog() {
 
                 <Show when={isDesktop}>
                     <div class="flex flex-col gap-1 mt-2">
-                        <span class="text-lg uppercase">
+                        <span class="text-sm text-neutral-200">
                             Place banned champion suggestions at
                         </span>
                         <ButtonGroup
@@ -142,7 +142,7 @@ export default function SettingsDialog() {
                         />
                     </div>
                     <div class="flex flex-col gap-1 mt-2">
-                        <span class="text-lg uppercase">
+                        <span class="text-sm text-neutral-200">
                             Place unowned champion suggestions at
                         </span>
                         <ButtonGroup
@@ -172,7 +172,7 @@ export default function SettingsDialog() {
                 </Show>
 
                 <div class="flex space-x-8 items-center justify-between mt-2">
-                    <span class="text-lg uppercase">
+                    <span class="text-sm text-neutral-200">
                         Show advanced winrates
                     </span>
                     <Switch
@@ -189,9 +189,9 @@ export default function SettingsDialog() {
 
             <Show when={isDesktop}>
                 <div>
-                    <h3 class="text-3xl uppercase">League Client</h3>
+                    <h3 class="eyebrow pt-2 mb-1 border-t border-white/[0.05] first:border-0 first:pt-0">League Client</h3>
                     <div class="flex space-x-16 items-center justify-between mt-2">
-                        <span class="text-lg uppercase">
+                        <span class="text-sm text-neutral-200">
                             Disable league client integration
                         </span>
                         <Switch
@@ -206,15 +206,15 @@ export default function SettingsDialog() {
                     </div>
                 </div>
                 <div>
-                    <h3 class="text-3xl uppercase">Coachless</h3>
+                    <h3 class="eyebrow pt-2 mb-1 border-t border-white/[0.05] first:border-0 first:pt-0">Coachless</h3>
                     <CoachlessAccount />
                 </div>
             </Show>
 
             <div>
-                <h3 class="text-3xl uppercase">Misc</h3>
+                <h3 class="eyebrow pt-2 mb-1 border-t border-white/[0.05] first:border-0 first:pt-0">Misc</h3>
                 <div class="flex flex-col gap-1 mt-2">
-                    <span class="text-lg uppercase">Favourite builds site</span>
+                    <span class="text-sm text-neutral-200">Favourite builds site</span>
                     <ButtonGroup
                         options={statsSiteOptions}
                         selected={config.defaultStatsSite}

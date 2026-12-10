@@ -514,7 +514,7 @@ const TreeCard: Component<{
     tabs?: JSX.Element;
     children: JSX.Element;
 }> = (props) => (
-    <div class="w-[15rem] rounded-lg border border-neutral-800 bg-[#151515] overflow-hidden flex flex-col">
+    <div class="w-[15rem] rounded-lg border border-neutral-800 bg-surface overflow-hidden flex flex-col">
         <div
             class="flex flex-col gap-2 px-3 pt-2.5 pb-2 shrink-0 border-b"
             style={{

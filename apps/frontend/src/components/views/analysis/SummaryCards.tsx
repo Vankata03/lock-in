@@ -33,16 +33,18 @@ export const SummaryCard = (
     } & JSX.HTMLAttributes<HTMLDivElement>,
 ) => {
     const colorClasses = () => {
-        if (!props.team) return "bg-[#101010]";
+        if (!props.team) return "bg-white/[0.06] text-neutral-300";
 
-        return props.team === "ally" ? "bg-[#3c82f6]" : "bg-opponent";
+        return props.team === "ally"
+            ? "bg-ally/15 text-sky-300 ring-1 ring-inset ring-ally/30"
+            : "bg-opponent/15 text-rose-300 ring-1 ring-inset ring-opponent/30";
     };
 
     return (
         <a
             {...props}
             class={cn(
-                "px-4 py-5 flex gap-4 items-center text-left",
+                "px-4 py-4 flex gap-3.5 items-center text-left transition-colors hover:bg-white/[0.025]",
                 props.class,
             )}
             // @ts-ignore
@@ -51,16 +53,16 @@ export const SummaryCard = (
             }}
         >
             <div
-                class={`rounded-full h-[48px] w-[48px] flex items-center justify-center ${colorClasses()}`}
+                class={`rounded-xl h-10 w-10 shrink-0 flex items-center justify-center ${colorClasses()}`}
             >
-                <Icon path={props.icon} class="w-6" />
+                <Icon path={props.icon} class="w-5" />
             </div>
             <div>
-                <div class="text-lg text-neutral-400 uppercase">
+                <div class="text-xs font-medium text-neutral-400">
                     {props.title}
                 </div>
-                <div class="flex items-baseline justify-between md:block lg:flex -mt-1">
-                    <div class="flex items-baseline text-3xl">
+                <div class="flex items-baseline justify-between md:block lg:flex mt-0.5">
+                    <div class="flex items-baseline text-2xl tracking-tight">
                         <Show
                             when={props.rating !== undefined}
                             fallback={props.number}
@@ -88,7 +90,7 @@ export const DraftSummaryCards = (
         <div
             {...props}
             class={cn(
-                "grid divide-neutral-700 overflow-hidden rounded-lg bg-primary grid-cols-2 md:grid-cols-4 md:divide-x",
+                "card grid divide-white/[0.05] overflow-hidden grid-cols-2 md:grid-cols-4 md:divide-x",
                 props.class,
             )}
         >
@@ -195,7 +197,7 @@ export const ChampionSummaryCards: Component<ChampionSummaryCardProps> = (
         <div
             {...props}
             class={cn(
-                "grid overflow-hidden rounded-lg bg-primary grid-cols-2 sm:grid-cols-4",
+                "grid overflow-hidden card grid-cols-2 sm:grid-cols-4",
                 props.class,
             )}
         >

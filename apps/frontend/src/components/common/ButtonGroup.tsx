@@ -27,7 +27,7 @@ export function ButtonGroup<T>(
         <div
             {...externalProps}
             class={cn(
-                "isolate inline-flex rounded-md shadow-xs ",
+                "isolate inline-flex items-center gap-0.5 rounded-xl bg-white/[0.04] p-1 ring-1 ring-inset ring-white/[0.06]",
                 externalProps.class,
             )}
         >
@@ -36,15 +36,12 @@ export function ButtonGroup<T>(
                     <button
                         type="button"
                         class={cn(
-                            "uppercase leading-4 relative inline-flex items-center border text-neutral-300 border-neutral-700 bg-primary px-3 font-medium hover:bg-neutral-600 focus:z-10 py-3 transition-all ease-in-out duration-150",
+                            "relative inline-flex items-center justify-center rounded-lg px-3 h-8 text-sm font-medium text-neutral-400 transition duration-150 ease-out hover:text-neutral-100 hover:bg-white/[0.04] focus:z-10",
                             {
-                                "rounded-r-md":
-                                    i() === props.options.length - 1,
-                                "rounded-l-md": i() === 0,
-                                "-ml-px": i() !== 0,
-                                "text-white bg-neutral-700":
+                                "bg-white/[0.1] text-neutral-50 hover:bg-white/[0.1] shadow-[0_1px_0_rgba(255,255,255,0.06)_inset,0_2px_8px_-2px_rgba(0,0,0,0.6)]":
                                     props.selected === option.value,
-                                "py-2": props.size === "sm",
+                                "h-7 px-2.5 text-xs": props.size === "sm",
+                                "ml-0": i() === 0,
                             },
                         )}
                         onClick={() => props.onChange(option.value)}

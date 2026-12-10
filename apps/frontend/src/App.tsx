@@ -81,21 +81,28 @@ const App: Component = () => {
     const MainView = () => {
         return (
             <div
-                class="bg-[#101010] flex-1 overflow-auto overflow-x-hidden h-full flex flex-col"
+                class="flex-1 overflow-auto overflow-x-hidden h-full flex flex-col"
                 style={{
                     "scroll-behavior": "smooth",
                 }}
             >
                 <Switch>
                     <Match when={isError()}>
-                        <div class="flex justify-center items-center h-full text-2xl text-red-500">
-                            An unexpected error occurred. Please try again
-                            later.
+                        <div class="flex flex-col justify-center items-center gap-2 h-full text-center px-6">
+                            <span class="text-base font-semibold text-neutral-100">
+                                Could not load draft data
+                            </span>
+                            <span class="text-sm text-neutral-400">
+                                Check your connection and restart the app.
+                            </span>
                         </div>
                     </Match>
                     <Match when={!isLoaded()}>
-                        <div class="flex justify-center items-center h-full text-2xl">
-                            <LoadingIcon class="animate-spin h-10 w-10" />
+                        <div class="flex flex-col justify-center items-center gap-3 h-full">
+                            <LoadingIcon class="animate-spin h-7 w-7 text-amber-300" />
+                            <span class="text-sm text-neutral-400">
+                                Loading draft data…
+                            </span>
                         </div>
                     </Match>
                     <Match when={isLoaded()}>
@@ -115,19 +122,11 @@ const App: Component = () => {
                             />
                         </Dialog>
                         <div class="flex flex-col min-h-full flex-1">
-                            <ViewTabs
-                                tabs={viewTabs()}
-                                selected={currentDraftView().type}
-                                onChange={(type) =>
-                                    setCurrentDraftView({ type })
-                                }
-                                class="hidden lg:block xl:px-8"
-                            />
                             <Switch>
                                 <Match
                                     when={currentDraftView().type == "draft"}
                                 >
-                                    <div class="py-3 lg:py-5 px-4 xl:px-8 h-full overflow-y-hidden flex flex-col w-full max-w-[90rem] mx-auto">
+                                    <div class="py-3 lg:py-4 px-3 lg:px-5 h-full overflow-y-hidden flex flex-col w-full max-w-[90rem] mx-auto">
                                         <MobileTeamStrip />
                                         <PickOrderStrip />
                                         <Show
@@ -137,11 +136,11 @@ const App: Component = () => {
                                                     ClientState.InChampSelect
                                             }
                                         >
-                                            <p class="font-body text-xs text-neutral-400 mb-3 -mt-1">
+                                            <p class="shrink-0 text-[13px] leading-relaxed text-neutral-400 mb-3 rounded-xl bg-white/[0.025] ring-1 ring-inset ring-white/[0.05] px-3.5 py-2.5">
                                                 Click a champion to put it in
                                                 the highlighted slot, then open{" "}
                                                 <button
-                                                    class="text-amber-300 hover:underline underline-offset-2"
+                                                    class="font-medium text-amber-300 hover:underline underline-offset-2"
                                                     onClick={() =>
                                                         setCurrentDraftView({
                                                             type: "builds",
@@ -155,20 +154,20 @@ const App: Component = () => {
                                                 select fills in by itself.
                                             </p>
                                         </Show>
-                                        <div class="mb-4 flex gap-4">
+                                        <div class="shrink-0 mb-3 flex items-center gap-2.5">
                                             <Search />
                                             <div class="hidden lg:flex">
                                                 <TeamSelector />
                                             </div>
                                             <RoleFilter class="hidden lg:inline-flex" />
-                                            <div class="hidden lg:inline-flex gap-3">
+                                            <div class="hidden lg:inline-flex items-center gap-1.5">
                                                 <FilterMenu />
                                                 <Show when={isDesktop}>
                                                     <AnalyzeHoverToggle />
                                                 </Show>
                                             </div>
                                         </div>
-                                        <div class="flex justify-end mb-4 gap-4 lg:hidden">
+                                        <div class="flex items-center justify-end mb-3 gap-2 lg:hidden">
                                             <RoleFilter class="w-full" />
                                             <FilterMenu />
                                             <AnalyzeHoverToggle />
@@ -186,7 +185,7 @@ const App: Component = () => {
                                         currentDraftView().type === "analysis"
                                     }
                                 >
-                                    <div class="py-5 px-4 xl:px-8 h-full overflow-y-auto">
+                                    <div class="py-4 px-3 lg:px-5 h-full overflow-y-auto">
                                         <div class="max-w-[90rem] mx-auto">
                                             <AnalysisView />
                                         </div>
@@ -208,14 +207,14 @@ const App: Component = () => {
     const viewTabs = () =>
         [
             { label: "Draft", value: "draft" },
-            { label: "Draft Analysis", value: "analysis" },
+            { label: "Analysis", value: "analysis" },
             // Fork: builds hold the Coachless WPA panel, so always show them.
             { label: "Builds", value: "builds" },
         ] as const;
 
     return (
         <div
-            class="h-screen flex flex-col"
+            class="h-screen flex flex-col bg-canvas bg-[radial-gradient(60rem_30rem_at_50%_-10rem,rgba(91,147,255,0.07),transparent_70%)]"
             style={{
                 height: "calc(var(--vh, 1vh) * 100)",
             }}
@@ -225,27 +224,47 @@ const App: Component = () => {
             <Dialog open={showFAQ()} onOpenChange={setShowFAQ}>
                 <FAQDialog />
             </Dialog>
-            <header class="bg-primary h-14 pl-4 pr-2 border-b border-neutral-800 flex items-center justify-between gap-4 shrink-0">
-                <h1 class="flex items-center gap-2.5 select-none">
-                    <span
-                        class="grid place-items-center w-8 h-8 rounded-md bg-gradient-to-br from-amber-300 to-amber-600 text-neutral-950 text-sm font-bold shadow-[0_0_18px_-4px_rgba(251,191,36,0.6)]"
-                        aria-hidden="true"
-                    >
-                        W
-                    </span>
-                    <span class="text-2xl font-semibold tracking-wide leading-none">
-                        WPA <span class="text-amber-300">Helper</span>
-                    </span>
-                </h1>
-                <div class="flex items-center gap-3">
+            <header class="relative z-10 h-14 px-3 lg:px-4 flex items-center justify-between gap-4 shrink-0 border-b border-white/[0.05] bg-canvas/80">
+                <div class="flex items-center gap-5 min-w-0">
+                    <h1 class="flex items-center gap-2.5 select-none shrink-0">
+                        <span
+                            class="relative grid place-items-center w-8 h-8 rounded-[10px] bg-gradient-to-br from-amber-200 via-amber-300 to-amber-500 text-neutral-950 shadow-[0_0_0_1px_rgba(255,255,255,0.25)_inset,0_6px_20px_-6px_rgba(244,198,94,0.7)]"
+                            aria-hidden="true"
+                        >
+                            <svg
+                                viewBox="0 0 24 24"
+                                class="w-[18px] h-[18px]"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2.4"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <path d="M3 17l5-6 4 3 5-7 4 4" />
+                            </svg>
+                        </span>
+                        <span class="text-[15px] font-semibold tracking-tight leading-none text-neutral-50">
+                            WPA Helper
+                        </span>
+                    </h1>
+                    <Show when={!isMobileLayout()}>
+                        <ViewTabs
+                            tabs={viewTabs()}
+                            selected={currentDraftView().type}
+                            onChange={(type) => setCurrentDraftView({ type })}
+                        />
+                    </Show>
+                </div>
+                <div class="flex items-center gap-2">
                     <div
-                        class="font-body text-xs text-neutral-400 hidden md:flex items-center gap-2"
+                        class="hidden md:flex items-center gap-2 text-xs text-neutral-400"
                         title={`Draft data updated ${timeAgo()}`}
                     >
-                        <span class="rounded-full border border-neutral-700 px-2.5 py-0.5 text-neutral-200">
-                            Patch {formatPatch(dataset()?.version)}
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-white/[0.04] ring-1 ring-inset ring-white/[0.07] h-7 px-2.5 text-neutral-200 tnum">
+                            <span class="text-neutral-500">Patch</span>
+                            {formatPatch(dataset()?.version)}
                         </span>
-                        <span class="hidden lg:inline">
+                        <span class="hidden xl:inline text-neutral-500">
                             Updated {timeAgo()}
                         </span>
                     </div>
@@ -258,7 +277,7 @@ const App: Component = () => {
                     <LolClientStatusBadge
                         setShowDownloadModal={setShowDownloadModal}
                     />
-                    <div class="flex gap-1">
+                    <div class="flex items-center gap-0.5 pl-1">
                         <LanguageDropdownMenu />
                         <Dialog
                             open={showSettings()}
@@ -268,14 +287,12 @@ const App: Component = () => {
                                 class={cn(
                                     buttonVariants({
                                         variant: "transparent",
+                                        size: "icon",
                                     }),
-                                    "px-1 py-2",
                                 )}
+                                aria-label="Settings"
                             >
-                                <Icon
-                                    path={cog_6Tooth}
-                                    class="w-6 text-neutral-300"
-                                />
+                                <Icon path={cog_6Tooth} class="w-5" />
                             </DialogTrigger>
                             <SettingsDialog />
                         </Dialog>
@@ -290,11 +307,11 @@ const App: Component = () => {
                 when={isMobileLayout()}
                 fallback={
                     <main
-                        class="h-full grid overflow-hidden"
+                        class="h-full min-h-0 grid overflow-hidden gap-2 p-2"
                         style={{
                             "grid-template-columns":
-                                "clamp(11rem, 19vw, 17rem) minmax(0, 1fr) clamp(11rem, 19vw, 17rem)",
-                            "grid-template-rows": "100%",
+                                "clamp(11rem, 18vw, 16.5rem) minmax(0, 1fr) clamp(11rem, 18vw, 16.5rem)",
+                            "grid-template-rows": "minmax(0, 1fr)",
                         }}
                     >
                         <TeamSidebar team="ally" />
@@ -305,17 +322,17 @@ const App: Component = () => {
                     </main>
                 }
             >
-                <main class="h-full overflow-hidden">
+                <main class="h-full min-h-0 overflow-hidden">
                     <MainView />
                 </main>
-                <nav class="bg-primary border-t border-neutral-700 flex">
+                <nav class="glass border-t border-white/[0.06] flex px-2 pb-[env(safe-area-inset-bottom)]">
                     <For each={viewTabs()}>
                         {(tab) => (
                             <button
                                 class={cn(
-                                    "relative flex-1 py-3 uppercase font-semibold text-neutral-500 transition-colors hover:text-neutral-300 after:absolute after:inset-x-6 after:top-0 after:h-0.5 after:rounded-full after:bg-transparent",
+                                    "relative flex-1 my-1.5 h-10 rounded-xl text-sm font-medium text-neutral-500 transition-colors hover:text-neutral-300",
                                     currentDraftView().type === tab.value &&
-                                        "text-neutral-50 hover:text-neutral-50 after:bg-amber-300",
+                                        "bg-white/[0.07] text-neutral-50 hover:text-neutral-50",
                                 )}
                                 aria-current={
                                     currentDraftView().type === tab.value
@@ -326,9 +343,7 @@ const App: Component = () => {
                                     setCurrentDraftView({ type: tab.value })
                                 }
                             >
-                                {tab.value === "analysis"
-                                    ? "Analysis"
-                                    : tab.label}
+                                {tab.label}
                             </button>
                         )}
                     </For>

@@ -58,31 +58,36 @@ export function Search() {
     });
 
     return (
-        <div class="flex rounded-md flex-1">
+        <div class="flex flex-1 min-w-0">
             <div class="relative flex grow items-stretch">
                 <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
                     <Icon
                         path={magnifyingGlass}
-                        class="h-5 w-5 text-gray-400"
+                        class="h-4 w-4 text-neutral-500"
                         aria-hidden="true"
                     />
                 </div>
                 <input
                     ref={inputEl}
                     id="draftTableSearch"
-                    class="text-lg py-1 block w-full rounded-md rounded-l-md border-gray-301 pl-10 bg-neutral-800 placeholder:text-neutral-500 text-neutral-100"
-                    placeholder="SEARCH"
+                    class="h-10 block w-full rounded-xl pl-9 pr-16 text-sm bg-white/[0.04] ring-1 ring-inset ring-white/[0.07] placeholder:text-neutral-500 text-neutral-100 outline-none transition focus:bg-white/[0.06] focus:ring-amber-300/50"
+                    placeholder="Search champions"
                     value={search()}
                     onInput={onInput}
                 />
+                <Show when={!search().length}>
+                    <kbd class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 hidden sm:inline-flex items-center rounded-md bg-white/[0.06] ring-1 ring-inset ring-white/[0.08] px-1.5 h-5 text-[10px] font-medium text-neutral-400">
+                        Ctrl F
+                    </kbd>
+                </Show>
                 <Show when={search().length}>
                     <button
-                        class="absolute inset-y-0 right-0 flex items-center pr-3"
+                        class="absolute inset-y-0 right-0 flex items-center pr-3 text-neutral-500 hover:text-neutral-200 transition"
                         onClick={() => setSearch("")}
                     >
                         <Icon
                             path={xMark}
-                            class="h-5 w-5 text-gray-400"
+                            class="h-4 w-4"
                             aria-hidden="true"
                         />
                     </button>

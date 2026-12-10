@@ -14,7 +14,7 @@ type Props = {
 export const RatingText: Component<Props> = (props) => {
     return (
         <span
-            class={`relative ${getRatingClass(props.rating)}`}
+            class={`relative font-semibold tnum ${getRatingClass(props.rating)}`}
             style={{
                 "font-variant-numeric": "tabular-nums",
             }}

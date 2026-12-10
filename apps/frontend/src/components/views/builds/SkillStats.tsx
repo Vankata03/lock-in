@@ -91,19 +91,19 @@ export function SkillStats() {
             </Panel>
             <Panel class="w-full">
                 <PanelHeader>Skill Order</PanelHeader>
-                <table class="bg-[#141414] rounded-md">
+                <table class="bg-surface rounded-md">
                     <thead>
                         <tr>
-                            <th class="text-center uppercase pt-3 pr-1.5 pl-3 font-normal">
+                            <th class="text-center uppercase pt-3 pr-1.5 pl-3 text-[11px] font-semibold tracking-[0.08em] text-neutral-500">
                                 Level
                             </th>
-                            <th class="text-center uppercase pt-3 px-1.5 font-normal">
+                            <th class="text-center uppercase pt-3 px-1.5 text-[11px] font-semibold tracking-[0.08em] text-neutral-500">
                                 Q
                             </th>
-                            <th class="text-center uppercase pt-3 px-1.5 font-normal">
+                            <th class="text-center uppercase pt-3 px-1.5 text-[11px] font-semibold tracking-[0.08em] text-neutral-500">
                                 W
                             </th>
-                            <th class="text-center uppercase pt-3 pl-1.5 pr-3 font-normal">
+                            <th class="text-center uppercase pt-3 pl-1.5 pr-3 text-[11px] font-semibold tracking-[0.08em] text-neutral-500">
                                 E
                             </th>
                         </tr>

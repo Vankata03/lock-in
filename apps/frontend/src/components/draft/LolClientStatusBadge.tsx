@@ -95,14 +95,14 @@ const StatusPill: Component<{
 }> = (props) => (
     <span
         class={cn(
-            "font-body text-xs font-medium inline-flex items-center gap-2 rounded-full border px-3 py-1 whitespace-nowrap",
+            "text-xs font-medium inline-flex items-center gap-2 rounded-full h-7 px-2.5 ring-1 ring-inset whitespace-nowrap",
             props.tone === "live"
-                ? "border-amber-400/40 bg-amber-400/10 text-amber-100"
-                : "border-neutral-700 bg-neutral-800/70 text-neutral-200",
-            props.interactive && "transition hover:bg-neutral-700",
+                ? "ring-amber-300/30 bg-amber-300/10 text-amber-100"
+                : "ring-white/[0.07] bg-white/[0.04] text-neutral-200",
+            props.interactive && "transition hover:bg-white/[0.08]",
         )}
     >
-        <span class={cn("w-2 h-2 rounded-full", DOT[props.tone])} />
+        <span class={cn("w-1.5 h-1.5 rounded-full shadow-[0_0_8px_currentColor]", DOT[props.tone])} />
         {props.children}
     </span>
 );

@@ -13,8 +13,9 @@ type Props<T extends BadgeElement = BadgeElement> = {
 export const Badge: Component<Props> = (props) => {
     const themeClass = () =>
         ({
-            secondary: "bg-neutral-800 text-neutral-100",
-            primary: "bg-neutral-100 text-neutral-800 font-bold",
+            secondary:
+                "bg-white/[0.06] text-neutral-200 ring-1 ring-inset ring-white/[0.08]",
+            primary: "bg-amber-300/15 text-amber-200 ring-1 ring-inset ring-amber-300/30 font-semibold",
         })[props.theme];
 
     return (
@@ -22,7 +23,7 @@ export const Badge: Component<Props> = (props) => {
             {...props}
             component={props.as ?? "span"}
             class={cn(
-                "uppercase inline-flex justify-center items-center rounded-full px-3 py-0.5 text-md",
+                "inline-flex justify-center items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium",
                 themeClass(),
                 props.class,
             )}
