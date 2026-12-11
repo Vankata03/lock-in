@@ -12,6 +12,7 @@ import {
     getRunePages,
     lcuRequest,
 } from "./lcu-api";
+import { recordItemSetSaved } from "../champ-select/applied-state";
 
 /** Sets the player's summoner spells in the current champion select. */
 export async function applySummonerSpells(spells: [number, number]) {
@@ -38,6 +39,7 @@ export async function applyItemSet(set: LcuItemSet) {
         itemSets: mergeItemSets(doc?.itemSets ?? [], set),
         timestamp: Date.now(),
     });
+    recordItemSetSaved(set.associatedChampions);
 }
 
 /**
