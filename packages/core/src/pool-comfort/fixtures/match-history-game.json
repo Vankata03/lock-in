@@ -1,0 +1,426 @@
+{
+    "gameId": 3300000003,
+    "gameCreation": 1765400000000,
+    "gameDuration": 1805,
+    "gameMode": "CLASSIC",
+    "gameType": "MATCHED_GAME",
+    "gameVersion": "15.23.1.1",
+    "mapId": 11,
+    "queueId": 420,
+    "platformId": "EUN1",
+    "participants": [
+        {
+            "participantId": 1,
+            "championId": 86,
+            "teamId": 100,
+            "spell1Id": 4,
+            "spell2Id": 14,
+            "stats": {
+                "win": true,
+                "kills": 2,
+                "deaths": 2,
+                "assists": 2,
+                "totalMinionsKilled": 100,
+                "neutralMinionsKilled": 0,
+                "goldEarned": 11000,
+                "champLevel": 15,
+                "item0": 3031,
+                "item1": 3006,
+                "item2": 3094,
+                "item3": 0,
+                "item4": 0,
+                "item5": 0,
+                "item6": 3363,
+                "perk0": 8008,
+                "perkPrimaryStyle": 8000,
+                "perkSubStyle": 8100,
+                "totalDamageDealtToChampions": 18000
+            },
+            "timeline": {
+                "lane": "TOP",
+                "role": "SOLO"
+            }
+        },
+        {
+            "participantId": 2,
+            "championId": 64,
+            "teamId": 100,
+            "spell1Id": 4,
+            "spell2Id": 14,
+            "stats": {
+                "win": true,
+                "kills": 2,
+                "deaths": 2,
+                "assists": 2,
+                "totalMinionsKilled": 100,
+                "neutralMinionsKilled": 0,
+                "goldEarned": 11000,
+                "champLevel": 15,
+                "item0": 3031,
+                "item1": 3006,
+                "item2": 3094,
+                "item3": 0,
+                "item4": 0,
+                "item5": 0,
+                "item6": 3363,
+                "perk0": 8008,
+                "perkPrimaryStyle": 8000,
+                "perkSubStyle": 8100,
+                "totalDamageDealtToChampions": 12000
+            },
+            "timeline": {
+                "lane": "JUNGLE",
+                "role": "NONE"
+            }
+        },
+        {
+            "participantId": 3,
+            "championId": 103,
+            "teamId": 100,
+            "spell1Id": 4,
+            "spell2Id": 14,
+            "stats": {
+                "win": true,
+                "kills": 2,
+                "deaths": 2,
+                "assists": 2,
+                "totalMinionsKilled": 100,
+                "neutralMinionsKilled": 0,
+                "goldEarned": 11000,
+                "champLevel": 15,
+                "item0": 3031,
+                "item1": 3006,
+                "item2": 3094,
+                "item3": 0,
+                "item4": 0,
+                "item5": 0,
+                "item6": 3363,
+                "perk0": 8008,
+                "perkPrimaryStyle": 8000,
+                "perkSubStyle": 8100,
+                "totalDamageDealtToChampions": 9000
+            },
+            "timeline": {
+                "lane": "MIDDLE",
+                "role": "SOLO"
+            }
+        },
+        {
+            "participantId": 4,
+            "championId": 222,
+            "teamId": 100,
+            "spell1Id": 4,
+            "spell2Id": 14,
+            "stats": {
+                "win": true,
+                "kills": 9,
+                "deaths": 3,
+                "assists": 7,
+                "totalMinionsKilled": 210,
+                "neutralMinionsKilled": 12,
+                "goldEarned": 11000,
+                "champLevel": 15,
+                "item0": 3031,
+                "item1": 3006,
+                "item2": 3094,
+                "item3": 0,
+                "item4": 0,
+                "item5": 0,
+                "item6": 3363,
+                "perk0": 8008,
+                "perkPrimaryStyle": 8000,
+                "perkSubStyle": 8100,
+                "totalDamageDealtToChampions": 25000
+            },
+            "timeline": {
+                "lane": "BOTTOM",
+                "role": "DUO_CARRY"
+            }
+        },
+        {
+            "participantId": 5,
+            "championId": 412,
+            "teamId": 100,
+            "spell1Id": 4,
+            "spell2Id": 14,
+            "stats": {
+                "win": true,
+                "kills": 2,
+                "deaths": 2,
+                "assists": 2,
+                "totalMinionsKilled": 100,
+                "neutralMinionsKilled": 0,
+                "goldEarned": 11000,
+                "champLevel": 15,
+                "item0": 3031,
+                "item1": 3006,
+                "item2": 3094,
+                "item3": 0,
+                "item4": 0,
+                "item5": 0,
+                "item6": 3363,
+                "perk0": 8008,
+                "perkPrimaryStyle": 8000,
+                "perkSubStyle": 8100,
+                "totalDamageDealtToChampions": 5000
+            },
+            "timeline": {
+                "lane": "BOTTOM",
+                "role": "DUO_SUPPORT"
+            }
+        },
+        {
+            "participantId": 6,
+            "championId": 24,
+            "teamId": 200,
+            "spell1Id": 4,
+            "spell2Id": 14,
+            "stats": {
+                "win": false,
+                "kills": 2,
+                "deaths": 2,
+                "assists": 2,
+                "totalMinionsKilled": 100,
+                "neutralMinionsKilled": 0,
+                "goldEarned": 11000,
+                "champLevel": 15,
+                "item0": 3031,
+                "item1": 3006,
+                "item2": 3094,
+                "item3": 0,
+                "item4": 0,
+                "item5": 0,
+                "item6": 3363,
+                "perk0": 8008,
+                "perkPrimaryStyle": 8000,
+                "perkSubStyle": 8100,
+                "totalDamageDealtToChampions": 20000
+            },
+            "timeline": {
+                "lane": "TOP",
+                "role": "SOLO"
+            }
+        },
+        {
+            "participantId": 7,
+            "championId": 76,
+            "teamId": 200,
+            "spell1Id": 4,
+            "spell2Id": 14,
+            "stats": {
+                "win": false,
+                "kills": 2,
+                "deaths": 2,
+                "assists": 2,
+                "totalMinionsKilled": 100,
+                "neutralMinionsKilled": 0,
+                "goldEarned": 11000,
+                "champLevel": 15,
+                "item0": 3031,
+                "item1": 3006,
+                "item2": 3094,
+                "item3": 0,
+                "item4": 0,
+                "item5": 0,
+                "item6": 3363,
+                "perk0": 8008,
+                "perkPrimaryStyle": 8000,
+                "perkSubStyle": 8100,
+                "totalDamageDealtToChampions": 15000
+            },
+            "timeline": {
+                "lane": "JUNGLE",
+                "role": "NONE"
+            }
+        },
+        {
+            "participantId": 8,
+            "championId": 61,
+            "teamId": 200,
+            "spell1Id": 4,
+            "spell2Id": 14,
+            "stats": {
+                "win": false,
+                "kills": 2,
+                "deaths": 2,
+                "assists": 2,
+                "totalMinionsKilled": 100,
+                "neutralMinionsKilled": 0,
+                "goldEarned": 11000,
+                "champLevel": 15,
+                "item0": 3031,
+                "item1": 3006,
+                "item2": 3094,
+                "item3": 0,
+                "item4": 0,
+                "item5": 0,
+                "item6": 3363,
+                "perk0": 8008,
+                "perkPrimaryStyle": 8000,
+                "perkSubStyle": 8100,
+                "totalDamageDealtToChampions": 14000
+            },
+            "timeline": {
+                "lane": "MIDDLE",
+                "role": "SOLO"
+            }
+        },
+        {
+            "participantId": 9,
+            "championId": 51,
+            "teamId": 200,
+            "spell1Id": 4,
+            "spell2Id": 14,
+            "stats": {
+                "win": false,
+                "kills": 2,
+                "deaths": 2,
+                "assists": 2,
+                "totalMinionsKilled": 100,
+                "neutralMinionsKilled": 0,
+                "goldEarned": 11000,
+                "champLevel": 15,
+                "item0": 3031,
+                "item1": 3006,
+                "item2": 3094,
+                "item3": 0,
+                "item4": 0,
+                "item5": 0,
+                "item6": 3363,
+                "perk0": 8008,
+                "perkPrimaryStyle": 8000,
+                "perkSubStyle": 8100,
+                "totalDamageDealtToChampions": 11000
+            },
+            "timeline": {
+                "lane": "BOTTOM",
+                "role": "DUO_CARRY"
+            }
+        },
+        {
+            "participantId": 10,
+            "championId": 117,
+            "teamId": 200,
+            "spell1Id": 4,
+            "spell2Id": 14,
+            "stats": {
+                "win": false,
+                "kills": 2,
+                "deaths": 2,
+                "assists": 2,
+                "totalMinionsKilled": 100,
+                "neutralMinionsKilled": 0,
+                "goldEarned": 11000,
+                "champLevel": 15,
+                "item0": 3031,
+                "item1": 3006,
+                "item2": 3094,
+                "item3": 0,
+                "item4": 0,
+                "item5": 0,
+                "item6": 3363,
+                "perk0": 8008,
+                "perkPrimaryStyle": 8000,
+                "perkSubStyle": 8100,
+                "totalDamageDealtToChampions": 6000
+            },
+            "timeline": {
+                "lane": "BOTTOM",
+                "role": "DUO_SUPPORT"
+            }
+        }
+    ],
+    "participantIdentities": [
+        {
+            "participantId": 1,
+            "player": {
+                "puuid": "other-puuid-1",
+                "summonerId": 1001,
+                "gameName": "OtherPlayer1",
+                "tagLine": "EUNE"
+            }
+        },
+        {
+            "participantId": 2,
+            "player": {
+                "puuid": "other-puuid-2",
+                "summonerId": 1002,
+                "gameName": "OtherPlayer2",
+                "tagLine": "EUNE"
+            }
+        },
+        {
+            "participantId": 3,
+            "player": {
+                "puuid": "other-puuid-3",
+                "summonerId": 1003,
+                "gameName": "OtherPlayer3",
+                "tagLine": "EUNE"
+            }
+        },
+        {
+            "participantId": 4,
+            "player": {
+                "puuid": "player-puuid-0000",
+                "summonerId": 111,
+                "gameName": "PlayerName",
+                "tagLine": "EUNE"
+            }
+        },
+        {
+            "participantId": 5,
+            "player": {
+                "puuid": "other-puuid-5",
+                "summonerId": 1005,
+                "gameName": "OtherPlayer5",
+                "tagLine": "EUNE"
+            }
+        },
+        {
+            "participantId": 6,
+            "player": {
+                "puuid": "other-puuid-6",
+                "summonerId": 1006,
+                "gameName": "OtherPlayer6",
+                "tagLine": "EUNE"
+            }
+        },
+        {
+            "participantId": 7,
+            "player": {
+                "puuid": "other-puuid-7",
+                "summonerId": 1007,
+                "gameName": "OtherPlayer7",
+                "tagLine": "EUNE"
+            }
+        },
+        {
+            "participantId": 8,
+            "player": {
+                "puuid": "other-puuid-8",
+                "summonerId": 1008,
+                "gameName": "OtherPlayer8",
+                "tagLine": "EUNE"
+            }
+        },
+        {
+            "participantId": 9,
+            "player": {
+                "puuid": "other-puuid-9",
+                "summonerId": 1009,
+                "gameName": "OtherPlayer9",
+                "tagLine": "EUNE"
+            }
+        },
+        {
+            "participantId": 10,
+            "player": {
+                "puuid": "other-puuid-10",
+                "summonerId": 1010,
+                "gameName": "OtherPlayer10",
+                "tagLine": "EUNE"
+            }
+        }
+    ],
+    "teams": []
+}
