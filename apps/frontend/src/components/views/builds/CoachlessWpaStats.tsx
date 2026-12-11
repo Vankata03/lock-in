@@ -72,6 +72,13 @@ import {
     recommendedItemPath,
 } from "@draftgap/core/src/coachless/apply";
 import { formatCount, formatWpa } from "../../../utils/wpa-format";
+import type { PatchTag } from "@draftgap/core/src/patch/confidence";
+import {
+    itemTag,
+    patchChangedNote,
+    runeTag,
+} from "../../../data-freshness/state";
+import { PatchChangedTag } from "./PatchChangedTag";
 
 /** Stands in for the patch until it loads; queries using it stay disabled. */
 const NO_PATCH: SelectedPatch = {
@@ -439,6 +446,7 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
         icon: (id) =>
             `https://ddragon.leagueoflegends.com/cdn/${version()}/img/item/${id}.png`,
         badges: itemBadges,
+        tag: itemTag,
     };
     const rune: EntityLookup = {
         name: (id) => dataset()?.runeData[id]?.name ?? `Rune ${id}`,
@@ -448,6 +456,7 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
                 ? `https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/${r.icon.toLowerCase()}`
                 : "";
         },
+        tag: runeTag,
     };
     const spell: EntityLookup = {
         name: (id) => dataset()?.summonerSpellData[id]?.name ?? `Spell ${id}`,
@@ -855,6 +864,8 @@ type EntityLookup = {
     name: (id: number) => string;
     icon: (id: number) => string;
     badges?: (id: number) => FitBadge[];
+    /** Patch-Changed tag and the Confidence to show. Absent for spells. */
+    tag?: (stat: RankedWpa) => PatchTag;
 };
 
 type SortKey = "wpa" | "occurrence";
@@ -884,6 +895,11 @@ const WpaCard: Component<{
     const [sortKey, setSortKey] = createSignal<SortKey>("wpa");
 
     const badges = (id: number) => props.lookup.badges?.(id) ?? [];
+    const tagOf = (s: RankedWpa): PatchTag =>
+        props.lookup.tag?.(s) ?? {
+            patchChanged: false,
+            displayConfidence: s.confidence,
+        };
     const rows = createMemo(() => {
         const key = sortKey();
         const sorted = [...stats()].sort((a, b) =>
@@ -991,7 +1007,7 @@ const WpaCard: Component<{
                                 }
                                 onClick={() => props.onSelect?.(s.id)}
                                 onMouseEnter={() => props.onHover?.(s.id)}
-                                title={`${props.lookup.name(s.id)}: ${formatWpa(s.wpa)} percentage points, ${s.occurrence.toLocaleString()} games (${s.confidence} confidence)${props.onSelect ? (props.selectedId === s.id ? ". Click to remove from the build path." : ". Click to see the next items given this choice.") : ""}`}
+                                title={`${props.lookup.name(s.id)}: ${formatWpa(s.wpa)} percentage points, ${s.occurrence.toLocaleString()} games (${tagOf(s).displayConfidence} confidence${tagOf(s).patchChanged ? `, lowered: Patch-Changed. ${patchChangedNote() ?? ""}` : ""})${props.onSelect ? (props.selectedId === s.id ? ". Click to remove from the build path." : ". Click to see the next items given this choice.") : ""}`}
                             >
                                 <div class="flex items-center gap-2.5 min-w-0">
                                     <div class="relative shrink-0">
@@ -1020,10 +1036,22 @@ const WpaCard: Component<{
                                         <Show
                                             when={
                                                 badges(s.id).length > 0 ||
-                                                isTaken(s.id)
+                                                isTaken(s.id) ||
+                                                tagOf(s).patchChanged
                                             }
                                         >
-                                            <div class="flex gap-1 mt-0.5">
+                                            <div class="flex flex-wrap gap-1 mt-0.5">
+                                                <Show
+                                                    when={tagOf(s).patchChanged}
+                                                >
+                                                    <PatchChangedTag
+                                                        confidence={s.confidence}
+                                                        displayConfidence={
+                                                            tagOf(s)
+                                                                .displayConfidence
+                                                        }
+                                                    />
+                                                </Show>
                                                 <Show when={isTaken(s.id)}>
                                                     <span
                                                         class="font-body rounded bg-neutral-700/60 text-neutral-300 px-1 text-[10px] leading-4"

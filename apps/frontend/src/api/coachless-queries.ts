@@ -21,6 +21,15 @@ import { coachlessRequest } from "./coachless-api";
 
 const TIER_STORAGE_KEY = "wpa-helper.coachless-tier";
 
+/*
+ * The rank bracket is not picked from the Player's solo-queue tier
+ * (`lol-ranked/v1/current-ranked-stats`). The Player is around Platinum 2,
+ * and no source we use is confirmed to serve a bracket that fits: Coachless
+ * data is assumed Emerald+ on the free tier (Platinum+ and Gold+ are in
+ * COACHLESS_TIER_PRESETS, but whether a free account may request them is
+ * not verified), and DraftGap's datasets are Emerald+ only. Emerald+ stays
+ * the default; the Rank selector in the Builds view remains a manual choice.
+ */
 function readTier(): CoachlessTierPreset {
     try {
         const v = localStorage.getItem(TIER_STORAGE_KEY);
@@ -176,4 +185,23 @@ export async function prefetchBuildWpa(
             ),
         ),
     ]);
+}
+
+/**
+ * True when every query `prefetchBuildWpa` would fill for this input is
+ * already in the cache with data. Used to skip pre-warm fetches.
+ */
+export function isBuildWpaCached(
+    queryClient: QueryClient,
+    input: WpaQueryInput,
+    patch: SelectedPatch,
+) {
+    const has = (queryKey: readonly unknown[]) =>
+        queryClient.getQueryData(queryKey) !== undefined;
+    return (
+        has(runesAndSpellsQueryOptions(input, patch).queryKey) &&
+        ITEM_STAGES_IN_ORDER.every((stage) =>
+            has(stageItemsQueryOptions(input, patch, stage, {}).queryKey),
+        )
+    );
 }
