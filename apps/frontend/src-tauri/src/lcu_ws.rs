@@ -33,6 +33,9 @@ pub const SUBSCRIPTIONS: [&str; 5] = [
 ];
 
 const RECONNECT_DELAY: Duration = Duration::from_secs(2);
+/// Slower retry while the League client is not running, so credential
+/// discovery (a PowerShell process on Windows) does not run every 2 s.
+const CLIENT_MISSING_DELAY: Duration = Duration::from_secs(5);
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
 
 /// WAMP opcodes used by the LCU.
@@ -115,8 +118,10 @@ async fn run(app: AppHandle) {
             set_connected(&app, false);
             // The client may have restarted with a new port and password.
             forget_credentials(&app, port, &password).await;
+            tokio::time::sleep(RECONNECT_DELAY).await;
+        } else {
+            tokio::time::sleep(CLIENT_MISSING_DELAY).await;
         }
-        tokio::time::sleep(RECONNECT_DELAY).await;
     }
 }
 
