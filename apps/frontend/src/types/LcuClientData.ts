@@ -55,6 +55,7 @@ export type LcuMatchHistoryParticipantStats = {
     assists: number;
     totalMinionsKilled: number;
     neutralMinionsKilled: number;
+    totalDamageDealtToChampions: number;
     goldEarned: number;
     champLevel: number;
     item0: number;

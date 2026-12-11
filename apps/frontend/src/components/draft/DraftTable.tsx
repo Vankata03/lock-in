@@ -37,6 +37,11 @@ import {
     PreviewPick,
     useDraftAnalysis,
 } from "../../contexts/DraftAnalysisContext";
+import {
+    createPoolComfortLookup,
+    hasStoredGames,
+} from "../../pool-comfort/pool-comfort";
+import { PoolComfortCell } from "../../pool-comfort/PoolComfortCell";
 
 function PreviewDialogContent(props: { pick: PreviewPick }) {
     // Champion shown in the dialog; starts at the previewed champion and can
@@ -78,6 +83,10 @@ export default function DraftTable() {
     const { allySuggestions, opponentSuggestions } = useDraftSuggestions();
     const { isFavourite, setFavourite, config } = useUser();
     const { pickOrder } = useLolClient();
+    const poolComfort = createPoolComfortLookup();
+    // Pool Comfort is a separate term next to the draft win rate, in points.
+    const comfortDelta = (s: Suggestion) =>
+        poolComfort(s.championKey, s.role)?.delta ?? 0;
 
     // In a live draft, the player's pool goes first while their own
     // unlocked slot is selected, even if the setting is off.
@@ -136,6 +145,13 @@ export default function DraftTable() {
                     return -1;
                 } else if (!aFav && bFav) {
                     return 1;
+                } else if (aFav && bFav) {
+                    // Pool champions: draft win rate plus Pool Comfort.
+                    return (
+                        b.draftResult.winrate * 100 +
+                        comfortDelta(b) -
+                        (a.draftResult.winrate * 100 + comfortDelta(a))
+                    );
                 } else {
                     return 0;
                 }
@@ -332,6 +348,36 @@ export default function DraftTable() {
                 </div>
             ),
         },
+        ...(hasStoredGames()
+            ? ([
+                  {
+                      id: "poolComfort",
+                      header: "Comfort",
+                      accessorFn: (suggestion) => suggestion,
+                      cell: (info) => (
+                          <div class="flex justify-end">
+                              <Show
+                                  when={isFavourite(
+                                      info.row.original.championKey,
+                                      info.row.original.role,
+                                  )}
+                              >
+                                  <PoolComfortCell
+                                      comfort={poolComfort(
+                                          info.row.original.championKey,
+                                          info.row.original.role,
+                                      )}
+                                  />
+                              </Show>
+                          </div>
+                      ),
+                      meta: {
+                          headerClass: "w-1",
+                      },
+                      enableSorting: false,
+                  },
+              ] as ColumnDef<Suggestion>[])
+            : []),
         {
             id: "actions",
             cell: (info) => (

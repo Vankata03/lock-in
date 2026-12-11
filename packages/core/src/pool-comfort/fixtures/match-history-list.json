@@ -1,0 +1,181 @@
+{
+    "accountId": 123,
+    "platformId": "EUN1",
+    "games": {
+        "gameBeginDate": "",
+        "gameCount": 3,
+        "gameEndDate": "",
+        "gameIndexBegin": 0,
+        "gameIndexEnd": 2,
+        "games": [
+            {
+                "gameId": 3300000003,
+                "gameCreation": 1765400000000,
+                "gameDuration": 1805,
+                "gameMode": "CLASSIC",
+                "gameType": "MATCHED_GAME",
+                "gameVersion": "15.23.1.1",
+                "mapId": 11,
+                "queueId": 420,
+                "platformId": "EUN1",
+                "participants": [
+                    {
+                        "participantId": 1,
+                        "championId": 222,
+                        "teamId": 100,
+                        "spell1Id": 4,
+                        "spell2Id": 7,
+                        "stats": {
+                            "win": true,
+                            "kills": 9,
+                            "deaths": 3,
+                            "assists": 7,
+                            "totalMinionsKilled": 210,
+                            "neutralMinionsKilled": 12,
+                            "goldEarned": 11000,
+                            "champLevel": 15,
+                            "item0": 3031,
+                            "item1": 3006,
+                            "item2": 3094,
+                            "item3": 0,
+                            "item4": 0,
+                            "item5": 0,
+                            "item6": 3363,
+                            "perk0": 8008,
+                            "perkPrimaryStyle": 8000,
+                            "perkSubStyle": 8100
+                        },
+                        "timeline": {
+                            "lane": "BOTTOM",
+                            "role": "DUO_CARRY"
+                        }
+                    }
+                ],
+                "participantIdentities": [
+                    {
+                        "participantId": 1,
+                        "player": {
+                            "puuid": "player-puuid-0000",
+                            "summonerId": 111,
+                            "gameName": "PlayerName",
+                            "tagLine": "EUNE"
+                        }
+                    }
+                ],
+                "teams": []
+            },
+            {
+                "gameId": 3300000002,
+                "gameCreation": 1765300000000,
+                "gameDuration": 1530,
+                "gameMode": "CLASSIC",
+                "gameType": "MATCHED_GAME",
+                "gameVersion": "15.23.1.1",
+                "mapId": 11,
+                "queueId": 420,
+                "platformId": "EUN1",
+                "participants": [
+                    {
+                        "participantId": 1,
+                        "championId": 51,
+                        "teamId": 100,
+                        "spell1Id": 4,
+                        "spell2Id": 7,
+                        "stats": {
+                            "win": false,
+                            "kills": 4,
+                            "deaths": 7,
+                            "assists": 5,
+                            "totalMinionsKilled": 180,
+                            "neutralMinionsKilled": 0,
+                            "goldEarned": 11000,
+                            "champLevel": 15,
+                            "item0": 3031,
+                            "item1": 3006,
+                            "item2": 3094,
+                            "item3": 0,
+                            "item4": 0,
+                            "item5": 0,
+                            "item6": 3363,
+                            "perk0": 8008,
+                            "perkPrimaryStyle": 8000,
+                            "perkSubStyle": 8100
+                        },
+                        "timeline": {
+                            "lane": "BOTTOM",
+                            "role": "DUO_CARRY"
+                        }
+                    }
+                ],
+                "participantIdentities": [
+                    {
+                        "participantId": 1,
+                        "player": {
+                            "puuid": "player-puuid-0000",
+                            "summonerId": 111,
+                            "gameName": "PlayerName",
+                            "tagLine": "EUNE"
+                        }
+                    }
+                ],
+                "teams": []
+            },
+            {
+                "gameId": 3300000001,
+                "gameCreation": 1765200000000,
+                "gameDuration": 1100,
+                "gameMode": "ARAM",
+                "gameType": "MATCHED_GAME",
+                "gameVersion": "15.23.1.1",
+                "mapId": 12,
+                "queueId": 450,
+                "platformId": "EUN1",
+                "participants": [
+                    {
+                        "participantId": 1,
+                        "championId": 222,
+                        "teamId": 100,
+                        "spell1Id": 4,
+                        "spell2Id": 7,
+                        "stats": {
+                            "win": true,
+                            "kills": 15,
+                            "deaths": 8,
+                            "assists": 30,
+                            "totalMinionsKilled": 40,
+                            "neutralMinionsKilled": 0,
+                            "goldEarned": 11000,
+                            "champLevel": 15,
+                            "item0": 3031,
+                            "item1": 3006,
+                            "item2": 3094,
+                            "item3": 0,
+                            "item4": 0,
+                            "item5": 0,
+                            "item6": 3363,
+                            "perk0": 8008,
+                            "perkPrimaryStyle": 8000,
+                            "perkSubStyle": 8100
+                        },
+                        "timeline": {
+                            "lane": "MIDDLE",
+                            "role": "DUO"
+                        }
+                    }
+                ],
+                "participantIdentities": [
+                    {
+                        "participantId": 1,
+                        "player": {
+                            "puuid": "player-puuid-0000",
+                            "summonerId": 111,
+                            "gameName": "PlayerName",
+                            "tagLine": "EUNE"
+                        }
+                    }
+                ],
+                "teams": []
+            }
+        ]
+    }
+}
