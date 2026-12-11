@@ -1,0 +1,7 @@
+{
+    "identifier": "ingame-window",
+    "description": "The in-game window: core defaults and events only. It calls the app commands live_client_get and local_store_read, which are not gated by capabilities because the app defines no app command manifest.",
+    "local": true,
+    "windows": ["ingame"],
+    "permissions": ["core:default", "core:event:default"]
+}
