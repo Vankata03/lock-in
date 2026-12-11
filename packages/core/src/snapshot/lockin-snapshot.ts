@@ -1,0 +1,39 @@
+// Contract shared by streams W3 (writes the snapshot at lock-in), W5 (the
+// in-game window reads it, so no new Coachless fetch is needed) and W6 (the
+// decision log compares it with what was actually built).
+import type { RunePageAdvice } from "../coachless/runes";
+import type { BuildWpa } from "../coachless/wpa";
+
+export const LOCKIN_SNAPSHOT_VERSION = 1;
+
+/** Final draft and Build Advice for one game, saved when the Player locks in. */
+export type LockInSnapshot = {
+    version: typeof LOCKIN_SNAPSHOT_VERSION;
+    gameId: number;
+    /** Epoch ms when the snapshot was written. */
+    createdAt: number;
+    queueId?: number;
+    /** The Player's champion (Data Dragon numeric key as a string). */
+    championKey: string;
+    /** DraftGap Role code: 0 top, 1 jungle, 2 middle, 3 bottom, 4 support. */
+    role?: number;
+    /** Champion keys per slot; null for an empty slot. */
+    allyChampionKeys: (string | null)[];
+    enemyChampionKeys: (string | null)[];
+    bans: { ally: string[]; enemy: string[] };
+    /** Coachless patch label the WPA numbers come from, e.g. "15.23". */
+    coachlessPatch?: string;
+    /** The Coachless WPA response used for Build Advice, unchanged. */
+    buildWpa?: BuildWpa;
+    recommended: {
+        runePage?: RunePageAdvice;
+        spells?: [number, number];
+        /** Recommended item path, in buy order (item ids). */
+        itemPath: number[];
+    };
+};
+
+/** Local store name (see the `local_store_*` Tauri commands). */
+export function lockInSnapshotStoreName(gameId: number) {
+    return `snapshots/${gameId}`;
+}
