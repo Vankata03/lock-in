@@ -1,0 +1,233 @@
+{
+    "_note": "Hand-written. Shape from community LCU schema dumps, NOT from a running client (needs live check).",
+    "gameId": 7412345678,
+    "gameLength": 1834,
+    "gameMode": "CLASSIC",
+    "gameType": "MATCHED_GAME",
+    "queueType": "RANKED_SOLO_5x5",
+    "localPlayer": {
+        "summonerName": "PlayerName",
+        "riotIdGameName": "PlayerName",
+        "puuid": "puuid-player",
+        "summonerId": 1001,
+        "championId": 222,
+        "teamId": 100,
+        "items": [6672, 3006, 3031, 3094, 1055, 0, 3363],
+        "spell1Id": 7,
+        "spell2Id": 4,
+        "stats": {
+            "CHAMPIONS_KILLED": 9,
+            "NUM_DEATHS": 3,
+            "ASSISTS": 7,
+            "WIN": 1,
+            "PERK0": 8008,
+            "PERK1": 9111,
+            "PERK2": 9104,
+            "PERK3": 8014,
+            "PERK4": 8139,
+            "PERK5": 8135,
+            "PERK_PRIMARY_STYLE": 8000,
+            "PERK_SUB_STYLE": 8100,
+            "STAT_PERK_0": 5005,
+            "STAT_PERK_1": 5008,
+            "STAT_PERK_2": 5011
+        }
+    },
+    "teams": [
+        {
+            "teamId": 100,
+            "isPlayerTeam": true,
+            "isWinningTeam": true,
+            "players": [
+                {
+                    "summonerName": "Ally0",
+                    "riotIdGameName": "Ally0",
+                    "puuid": "puuid-ally-0",
+                    "summonerId": 2000,
+                    "championId": 86,
+                    "teamId": 100,
+                    "items": [3071, 3047, 0, 0, 0, 0, 3340],
+                    "spell1Id": 4,
+                    "spell2Id": 12,
+                    "stats": {
+                        "CHAMPIONS_KILLED": 2,
+                        "WIN": 1,
+                        "PERK0": 8010,
+                        "PERK1": 9111
+                    }
+                },
+                {
+                    "summonerName": "Ally1",
+                    "riotIdGameName": "Ally1",
+                    "puuid": "puuid-ally-1",
+                    "summonerId": 2001,
+                    "championId": 64,
+                    "teamId": 100,
+                    "items": [3071, 3047, 0, 0, 0, 0, 3340],
+                    "spell1Id": 4,
+                    "spell2Id": 12,
+                    "stats": {
+                        "CHAMPIONS_KILLED": 2,
+                        "WIN": 1,
+                        "PERK0": 8010,
+                        "PERK1": 9111
+                    }
+                },
+                {
+                    "summonerName": "Ally2",
+                    "riotIdGameName": "Ally2",
+                    "puuid": "puuid-ally-2",
+                    "summonerId": 2002,
+                    "championId": 103,
+                    "teamId": 100,
+                    "items": [3071, 3047, 0, 0, 0, 0, 3340],
+                    "spell1Id": 4,
+                    "spell2Id": 12,
+                    "stats": {
+                        "CHAMPIONS_KILLED": 2,
+                        "WIN": 1,
+                        "PERK0": 8010,
+                        "PERK1": 9111
+                    }
+                },
+                {
+                    "summonerName": "PlayerName",
+                    "riotIdGameName": "PlayerName",
+                    "puuid": "puuid-player",
+                    "summonerId": 1001,
+                    "championId": 222,
+                    "teamId": 100,
+                    "items": [6672, 3006, 3031, 3094, 1055, 0, 3363],
+                    "spell1Id": 7,
+                    "spell2Id": 4,
+                    "stats": {
+                        "CHAMPIONS_KILLED": 9,
+                        "NUM_DEATHS": 3,
+                        "ASSISTS": 7,
+                        "WIN": 1,
+                        "PERK0": 8008,
+                        "PERK1": 9111,
+                        "PERK2": 9104,
+                        "PERK3": 8014,
+                        "PERK4": 8139,
+                        "PERK5": 8135,
+                        "PERK_PRIMARY_STYLE": 8000,
+                        "PERK_SUB_STYLE": 8100,
+                        "STAT_PERK_0": 5005,
+                        "STAT_PERK_1": 5008,
+                        "STAT_PERK_2": 5011
+                    }
+                },
+                {
+                    "summonerName": "Ally3",
+                    "riotIdGameName": "Ally3",
+                    "puuid": "puuid-ally-3",
+                    "summonerId": 2003,
+                    "championId": 412,
+                    "teamId": 100,
+                    "items": [3071, 3047, 0, 0, 0, 0, 3340],
+                    "spell1Id": 4,
+                    "spell2Id": 12,
+                    "stats": {
+                        "CHAMPIONS_KILLED": 2,
+                        "WIN": 1,
+                        "PERK0": 8010,
+                        "PERK1": 9111
+                    }
+                }
+            ]
+        },
+        {
+            "teamId": 200,
+            "isPlayerTeam": false,
+            "isWinningTeam": false,
+            "players": [
+                {
+                    "summonerName": "Enemy0",
+                    "riotIdGameName": "Enemy0",
+                    "puuid": "puuid-enemy-0",
+                    "summonerId": 3000,
+                    "championId": 122,
+                    "teamId": 200,
+                    "items": [6673, 3006, 3036, 0, 0, 0, 3363],
+                    "spell1Id": 4,
+                    "spell2Id": 7,
+                    "stats": {
+                        "CHAMPIONS_KILLED": 2,
+                        "LOSE": 1,
+                        "PERK0": 8010,
+                        "PERK1": 9111
+                    }
+                },
+                {
+                    "summonerName": "Enemy1",
+                    "riotIdGameName": "Enemy1",
+                    "puuid": "puuid-enemy-1",
+                    "summonerId": 3001,
+                    "championId": 254,
+                    "teamId": 200,
+                    "items": [6673, 3006, 3036, 0, 0, 0, 3363],
+                    "spell1Id": 4,
+                    "spell2Id": 7,
+                    "stats": {
+                        "CHAMPIONS_KILLED": 2,
+                        "LOSE": 1,
+                        "PERK0": 8010,
+                        "PERK1": 9111
+                    }
+                },
+                {
+                    "summonerName": "Enemy2",
+                    "riotIdGameName": "Enemy2",
+                    "puuid": "puuid-enemy-2",
+                    "summonerId": 3002,
+                    "championId": 157,
+                    "teamId": 200,
+                    "items": [6673, 3006, 3036, 0, 0, 0, 3363],
+                    "spell1Id": 4,
+                    "spell2Id": 7,
+                    "stats": {
+                        "CHAMPIONS_KILLED": 2,
+                        "LOSE": 1,
+                        "PERK0": 8010,
+                        "PERK1": 9111
+                    }
+                },
+                {
+                    "summonerName": "Enemy3",
+                    "riotIdGameName": "Enemy3",
+                    "puuid": "puuid-enemy-3",
+                    "summonerId": 3003,
+                    "championId": 51,
+                    "teamId": 200,
+                    "items": [6673, 3006, 3036, 0, 0, 0, 3363],
+                    "spell1Id": 4,
+                    "spell2Id": 7,
+                    "stats": {
+                        "CHAMPIONS_KILLED": 2,
+                        "LOSE": 1,
+                        "PERK0": 8010,
+                        "PERK1": 9111
+                    }
+                },
+                {
+                    "summonerName": "Enemy4",
+                    "riotIdGameName": "Enemy4",
+                    "puuid": "puuid-enemy-4",
+                    "summonerId": 3004,
+                    "championId": 89,
+                    "teamId": 200,
+                    "items": [6673, 3006, 3036, 0, 0, 0, 3363],
+                    "spell1Id": 4,
+                    "spell2Id": 7,
+                    "stats": {
+                        "CHAMPIONS_KILLED": 2,
+                        "LOSE": 1,
+                        "PERK0": 8010,
+                        "PERK1": 9111
+                    }
+                }
+            ]
+        }
+    ]
+}

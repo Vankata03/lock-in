@@ -3,6 +3,7 @@ import { PoolComfortSync } from "./pool-comfort/PoolComfortSync";
 import { InGameWindowLauncher } from "./ingame/InGameWindowLauncher";
 import { ChampSelectPanel } from "./champ-select/ChampSelectPanel";
 import { DataFreshnessSync } from "./data-freshness/DataFreshnessSync";
+import { DecisionLogSync } from "./decision-log/DecisionLogSync";
 import { Icon } from "solid-heroicons";
 import {
     Component,
@@ -229,6 +230,7 @@ const App: Component = () => {
             <PoolComfortSync />
             <InGameWindowLauncher />
             <DataFreshnessSync />
+            <DecisionLogSync />
             <Dialog open={showFAQ()} onOpenChange={setShowFAQ}>
                 <FAQDialog />
             </Dialog>

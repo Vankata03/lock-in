@@ -148,7 +148,12 @@ export type LcuEndOfGamePlayer = {
     championId: number;
     puuid: string;
     summonerId: number;
+    teamId?: number;
+    /** 6 inventory slots, then the trinket; 0 = empty (needs live check). */
     items: number[];
+    spell1Id?: number;
+    spell2Id?: number;
+    /** WIN/LOSE, PERK0..PERK5, PERK_PRIMARY_STYLE, STAT_PERK_0..2, ... (needs live check). */
     stats: Record<string, number>;
 };
 
@@ -158,8 +163,11 @@ export type LcuEndOfGameStats = {
     gameLength: number;
     gameMode: string;
     queueType: string;
+    gameType?: string;
+    queueId?: number;
     localPlayer: LcuEndOfGamePlayer;
     teams: {
+        teamId?: number;
         isPlayerTeam: boolean;
         isWinningTeam: boolean;
         players: LcuEndOfGamePlayer[];
