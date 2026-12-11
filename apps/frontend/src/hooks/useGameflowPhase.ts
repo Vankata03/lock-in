@@ -1,5 +1,6 @@
-import { createSignal, onCleanup, onMount } from "solid-js";
+import { createSignal, onCleanup, onMount, useContext } from "solid-js";
 import { getGameflowPhase } from "../api/lcu-api";
+import { LolClientContext } from "../contexts/LolClientContext";
 import { useMedia } from "./useMedia";
 
 const POLL_MS = 2000;
@@ -7,8 +8,14 @@ const POLL_MS = 2000;
 /**
  * The League client's game phase ("Lobby", "ChampSelect", "InProgress", "EndOfGame", ...).
  * Undefined when the client is not running or this is not the desktop app.
+ *
+ * Inside `LolClientProvider` this reads the context (WebSocket events with a
+ * polling fallback); outside it, the hook polls on its own.
  */
 export function useGameflowPhase() {
+    const lolClient = useContext(LolClientContext);
+    if (lolClient) return lolClient.gameflowPhase;
+
     const { isDesktop } = useMedia();
     const [phase, setPhase] = createSignal<string | undefined>();
 

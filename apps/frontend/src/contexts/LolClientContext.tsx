@@ -11,9 +11,20 @@ import { createStore } from "solid-js/store";
 import {
     getChampSelectSession,
     getCurrentSummoner,
+    getGameflowPhase,
+    getGameflowSession,
     getGridChampions,
+    getLobby,
     getPickableChampionIds,
 } from "../api/lcu-api";
+import { LcuGameflowSession, LcuLobby } from "../types/LcuClientData";
+import { createLcuEventBridge } from "../hooks/createLcuEventBridge";
+import {
+    getClientDataSource,
+    getFallbackReads,
+    POLL_INTERVAL_MS,
+    shouldPollChampSelect,
+} from "@draftgap/core/src/client/session-source";
 import { getRoleFromString, Role } from "@draftgap/core/src/models/Role";
 import {
     getFollowTarget,
@@ -388,65 +399,184 @@ export const createLolClientContext = () => {
         NodeJS.Timeout | undefined
     >();
 
+    /** Applies a champ select session from polling or events; null = not in champ select. */
+    const applyChampSelectSession = (
+        session: LolChampSelectChampSelectSession | null,
+    ) => {
+        if (session == null) {
+            if (clientState() !== ClientState.MainMenu) {
+                setTeamBans("ally", []);
+                setTeamBans("opponent", []);
+                setOwnedChampions(new Set<string>());
+            }
+
+            setClientState(ClientState.MainMenu);
+        } else {
+            batch(() => {
+                if (clientState() !== ClientState.InChampSelect) {
+                    updateUnownedChampions();
+                    // Disabled: favourites import prompt repeats, likely because WebView2 drops recent localStorage writes.
+                    // checkImportFavourites();
+                    resetAll();
+                    lastSelectedBanActionId = undefined;
+                    lastFollowKey = undefined;
+                }
+
+                updateChampSelectSession(
+                    session,
+                    clientState() !== ClientState.InChampSelect,
+                );
+                setClientState(ClientState.InChampSelect);
+            });
+        }
+    };
+
+    // Gameflow state: pushed by WebSocket events, polled as a fallback.
+    const [gameflowPhase, setGameflowPhase] = createSignal<string>();
+    const [gameflowSession, setGameflowSession] =
+        createSignal<LcuGameflowSession>();
+    const [lobby, setLobby] = createSignal<LcuLobby>();
+
+    const clearGameflow = () =>
+        batch(() => {
+            setGameflowPhase(undefined);
+            setGameflowSession(undefined);
+            setLobby(undefined);
+        });
+
+    const pollGameflow = async () => {
+        try {
+            const phase = (await getGameflowPhase()) ?? undefined;
+            const reads = getFallbackReads(gameflowPhase(), phase);
+            const [session, currentLobby] = await Promise.all([
+                reads.gameflowSession
+                    ? getGameflowSession()
+                    : gameflowSession(),
+                reads.lobby ? getLobby() : lobby(),
+            ]);
+            batch(() => {
+                setGameflowPhase(phase);
+                setGameflowSession(session ?? undefined);
+                setLobby(currentLobby ?? undefined);
+            });
+        } catch {
+            clearGameflow();
+        }
+    };
+
+    let integrationActive = false;
+    let tickInFlight = false;
+    // Last champ select session pushed by events; undefined when none is known.
+    let lastEventSession: LolChampSelectChampSelectSession | null | undefined;
+
+    const lcuEvents = createLcuEventBridge({
+        onChampSelectSession: (session) => {
+            if (!integrationActive) return;
+            lastEventSession = session;
+            applyChampSelectSession(session);
+            setClientError(undefined);
+        },
+        onGameflowPhase: (phase) => setGameflowPhase(phase ?? undefined),
+        onGameflowSession: (session) =>
+            setGameflowSession(session ?? undefined),
+        onLobby: (value) => setLobby(value ?? undefined),
+        onConnectedChange: (connected) => {
+            if (!integrationActive) return;
+            lastEventSession = undefined;
+            if (connected) void syncFromEvents();
+            // Disconnected: resume polling right away.
+            else runTickNow();
+        },
+    });
+
+    const dataSource = () =>
+        getClientDataSource({
+            isDesktop,
+            bridgeAvailable: lcuEvents.bridgeAvailable(),
+            wsConnected: lcuEvents.connected(),
+        });
+
+    /** Events only report changes, so read the current state once on connect. */
+    const syncFromEvents = async () => {
+        try {
+            const [session, phase, currentGameflowSession, currentLobby] =
+                await Promise.all([
+                    getChampSelectSession(),
+                    getGameflowPhase(),
+                    getGameflowSession(),
+                    getLobby(),
+                ]);
+            if (!integrationActive || dataSource() !== "events") return;
+            batch(() => {
+                lastEventSession ??= session;
+                applyChampSelectSession(lastEventSession);
+                setGameflowPhase(phase ?? undefined);
+                setGameflowSession(currentGameflowSession ?? undefined);
+                setLobby(currentLobby ?? undefined);
+                setClientError(undefined);
+            });
+        } catch {
+            // The heartbeat or the polling fallback recovers.
+        }
+    };
+
+    const update = async () => {
+        tickInFlight = true;
+        const polling = shouldPollChampSelect(dataSource());
+        // With events, re-apply the last pushed session instead of fetching it.
+        if (!polling && lastEventSession !== undefined) {
+            applyChampSelectSession(lastEventSession);
+        }
+        try {
+            if (!hasCurrentSummoner()) {
+                const summoner = await getCurrentSummoner();
+                if (summoner) {
+                    setCurrentSummoner(summoner);
+                    setHasCurrentSummoner(true);
+                }
+            }
+
+            if (polling) {
+                const [session] = await Promise.all([
+                    getChampSelectSession(),
+                    pollGameflow(),
+                ]);
+                applyChampSelectSession(session);
+            }
+            setClientError(undefined);
+        } catch (e) {
+            if (polling) {
+                setClientState(ClientState.NotFound);
+                clearGameflow();
+            }
+
+            setClientError((e as any).toString());
+        }
+
+        tickInFlight = false;
+        if (!integrationActive) return;
+        setIntegrationTimeout(
+            setTimeout(() => update(), POLL_INTERVAL_MS[clientState()]),
+        );
+    };
+
+    const runTickNow = () => {
+        if (tickInFlight) return;
+        clearTimeout(integrationTimeout());
+        void update();
+    };
+
     const startLolClientIntegration = () => {
         if (!isDesktop) return;
 
-        const update = async () => {
-            try {
-                if (!hasCurrentSummoner()) {
-                    const summoner = await getCurrentSummoner();
-                    if (summoner) {
-                        setCurrentSummoner(summoner);
-                        setHasCurrentSummoner(true);
-                    }
-                }
-
-                const session = await getChampSelectSession();
-                if (session == null) {
-                    if (clientState() !== ClientState.MainMenu) {
-                        setTeamBans("ally", []);
-                        setTeamBans("opponent", []);
-                        setOwnedChampions(new Set<string>());
-                    }
-
-                    setClientState(ClientState.MainMenu);
-                } else {
-                    batch(() => {
-                        if (clientState() !== ClientState.InChampSelect) {
-                            updateUnownedChampions();
-                            // Disabled: favourites import prompt repeats, likely because WebView2 drops recent localStorage writes.
-                            // checkImportFavourites();
-                            resetAll();
-                            lastSelectedBanActionId = undefined;
-                            lastFollowKey = undefined;
-                        }
-
-                        updateChampSelectSession(
-                            session,
-                            clientState() !== ClientState.InChampSelect,
-                        );
-                        setClientState(ClientState.InChampSelect);
-                    });
-                }
-                setClientError(undefined);
-            } catch (e) {
-                setClientState(ClientState.NotFound);
-
-                setClientError((e as any).toString());
-            }
-
-            const timeoutMs = {
-                [ClientState.MainMenu]: 1000,
-                [ClientState.InChampSelect]: 500,
-                [ClientState.NotFound]: 2000,
-                [ClientState.Disabled]: 2000,
-            }[clientState()];
-            setIntegrationTimeout(setTimeout(() => update(), timeoutMs));
-        };
-        update();
+        integrationActive = true;
+        lcuEvents.start();
+        runTickNow();
     };
 
     const stopLolClientIntegration = () => {
+        integrationActive = false;
+        lcuEvents.stop();
         if (integrationTimeout() != null) {
             clearTimeout(integrationTimeout());
         }
@@ -467,6 +597,12 @@ export const createLolClientContext = () => {
         startLolClientIntegration,
         stopLolClientIntegration,
         clientError,
+        /** Gameflow phase ("Lobby", "ChampSelect", "InProgress", ...); undefined when unknown. */
+        gameflowPhase,
+        gameflowSession,
+        lobby,
+        /** True while the LCU WebSocket bridge is connected (events drive the state). */
+        lcuWsConnected: lcuEvents.connected,
     };
 };
 

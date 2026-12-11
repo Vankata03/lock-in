@@ -1,0 +1,70 @@
+{
+    "activePlayer": {
+        "abilities": { "Q": { "abilityLevel": 1, "displayName": "Bullet Time", "id": "MissFortuneRicochetShot" } },
+        "championStats": { "abilityHaste": 0, "attackDamage": 70, "currentHealth": 600, "maxHealth": 640, "moveSpeed": 330, "resourceValue": 300 },
+        "currentGold": 1234.5,
+        "fullRunes": {
+            "generalRunes": [
+                { "displayName": "Press the Attack", "id": 8005, "rawDescription": "x", "rawDisplayName": "y" },
+                { "displayName": "Presence of Mind", "id": 8009, "rawDescription": "x", "rawDisplayName": "y" }
+            ],
+            "keystone": { "displayName": "Press the Attack", "id": 8005, "rawDescription": "x", "rawDisplayName": "y" },
+            "primaryRuneTree": { "displayName": "Precision", "id": 8000, "rawDescription": "x", "rawDisplayName": "y" },
+            "secondaryRuneTree": { "displayName": "Inspiration", "id": 8300, "rawDescription": "x", "rawDisplayName": "y" },
+            "statRunes": [ { "id": 5005, "rawDescription": "+10% Attack Speed" }, { "id": 5008, "rawDescription": "+9 Adaptive Force" } ]
+        },
+        "level": 7,
+        "riotId": "Player#EUNE",
+        "riotIdGameName": "Player",
+        "riotIdTagLine": "EUNE",
+        "summonerName": "Player#EUNE",
+        "teamRelativeColors": true
+    },
+    "allPlayers": [
+        {
+            "championName": "Miss Fortune",
+            "isBot": false,
+            "isDead": false,
+            "items": [
+                { "canUse": false, "consumable": false, "count": 1, "displayName": "Doran's Blade", "itemID": 1055, "price": 450, "rawDescription": "x", "rawDisplayName": "y", "slot": 0 },
+                { "canUse": true, "consumable": true, "count": 2, "displayName": "Health Potion", "itemID": 2003, "price": 50, "rawDescription": "x", "rawDisplayName": "y", "slot": 1 }
+            ],
+            "level": 7,
+            "position": "BOTTOM",
+            "rawChampionName": "game_character_displayname_MissFortune",
+            "respawnTimer": 0.0,
+            "riotId": "Player#EUNE",
+            "runes": { "keystone": { "displayName": "Press the Attack", "id": 8005 }, "primaryRuneTree": { "displayName": "Precision", "id": 8000 }, "secondaryRuneTree": { "displayName": "Inspiration", "id": 8300 } },
+            "scores": { "assists": 2, "creepScore": 60, "deaths": 1, "kills": 3, "wardScore": 4.5 },
+            "skinID": 0,
+            "summonerName": "Player#EUNE",
+            "summonerSpells": { "summonerSpellOne": { "displayName": "Flash" }, "summonerSpellTwo": { "displayName": "Heal" } },
+            "team": "ORDER"
+        },
+        {
+            "championName": "Caitlyn",
+            "isBot": false,
+            "isDead": true,
+            "items": [ { "canUse": false, "consumable": false, "count": 1, "displayName": "Infinity Edge", "itemID": 3031, "price": 3400, "rawDescription": "x", "rawDisplayName": "y", "slot": 2 } ],
+            "level": 8,
+            "position": "BOTTOM",
+            "rawChampionName": "game_character_displayname_Caitlyn",
+            "respawnTimer": 17.25,
+            "riotId": "Enemy#EUNE",
+            "runes": { "keystone": { "displayName": "Fleet Footwork", "id": 8021 } },
+            "scores": { "assists": 0, "creepScore": 72, "deaths": 2, "kills": 1, "wardScore": 2 },
+            "skinID": 3,
+            "summonerName": "Enemy#EUNE",
+            "summonerSpells": { "summonerSpellOne": { "displayName": "Flash" }, "summonerSpellTwo": { "displayName": "Heal" } },
+            "team": "CHAOS"
+        }
+    ],
+    "events": {
+        "Events": [
+            { "EventID": 0, "EventName": "GameStart", "EventTime": 0.05 },
+            { "EventID": 5, "EventName": "ChampionKill", "EventTime": 600.1, "KillerName": "Player", "VictimName": "Enemy", "Assisters": ["Ally"] },
+            { "EventID": 6, "EventName": "DragonKill", "EventTime": 700.5, "DragonType": "Fire", "KillerName": "Ally", "Stolen": "False", "Assisters": [] }
+        ]
+    },
+    "gameData": { "gameMode": "CLASSIC", "gameTime": 812.4, "mapName": "Map11", "mapNumber": 11, "mapTerrain": "Default" }
+}

@@ -6,6 +6,10 @@
 use std::os::windows::process::CommandExt;
 
 mod coachless;
+mod lcu_read;
+mod lcu_ws;
+mod live_client;
+mod local_store;
 
 use reqwest::Client;
 use serde::Serialize;
@@ -250,6 +254,11 @@ fn main() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(state)
         .manage(coachless::CoachlessState::new())
+        .manage(lcu_ws::LcuWsState::default())
+        .setup(|app| {
+            lcu_ws::start(app.handle().clone());
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             get_champ_select_session,
             get_current_summoner,
@@ -260,7 +269,13 @@ fn main() {
             coachless::coachless_status,
             coachless::coachless_login,
             coachless::coachless_logout,
-            coachless::coachless_request
+            coachless::coachless_request,
+            lcu_read::lcu_get,
+            live_client::live_client_get,
+            local_store::local_store_read,
+            local_store::local_store_write,
+            local_store::local_store_list,
+            lcu_ws::lcu_ws_status
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
