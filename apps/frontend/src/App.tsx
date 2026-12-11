@@ -1,6 +1,7 @@
 import { ChampSelectAutoFocus } from "./components/ChampSelectAutoFocus";
 import { PoolComfortSync } from "./pool-comfort/PoolComfortSync";
 import { InGameWindowLauncher } from "./ingame/InGameWindowLauncher";
+import { DataFreshnessSync } from "./data-freshness/DataFreshnessSync";
 import { Icon } from "solid-heroicons";
 import {
     Component,
@@ -225,6 +226,7 @@ const App: Component = () => {
             <ChampSelectAutoFocus />
             <PoolComfortSync />
             <InGameWindowLauncher />
+            <DataFreshnessSync />
             <Dialog open={showFAQ()} onOpenChange={setShowFAQ}>
                 <FAQDialog />
             </Dialog>

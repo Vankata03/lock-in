@@ -11,10 +11,20 @@ import { ChampionIcon } from "../../icons/ChampionIcon";
 import { cn } from "../../../utils/style";
 import { formatWpa, wpaTextClass } from "../../../utils/wpa-format";
 import { keepFlash } from "./ApplyBuildBar";
+import type { PatchTag } from "@draftgap/core/src/patch/confidence";
+import {
+    championPatchChanged,
+    freshness,
+    patchChangedNote,
+} from "../../../data-freshness/state";
+import { displayPatch } from "@draftgap/core/src/patch/version";
+import { PatchChangedTag } from "./PatchChangedTag";
 
 export type SummaryLookup = {
     name: (id: number) => string;
     icon: (id: number) => string;
+    /** Patch-Changed tag and the Confidence to show. */
+    tag?: (stat: RankedWpa) => PatchTag;
 };
 
 export const SUMMARY_ITEM_STAGES: { stage: PathStage; label: string }[] = [
@@ -89,6 +99,17 @@ export const BuildSummary: Component<{
                     {props.controls}
                 </div>
             </div>
+            <Show when={championPatchChanged(props.championKey)}>
+                <p
+                    class="font-body text-xs text-amber-300/90 px-5 pt-3"
+                    title={patchChangedNote()}
+                >
+                    {props.championName} is Patch-Changed: abilities or base
+                    stats changed in{" "}
+                    {displayPatch(freshness.livePatch() ?? "")}, but the WPA
+                    is from {freshness.dataPatchLabel()}.
+                </p>
+            </Show>
 
             <div class="flex flex-wrap items-stretch gap-2 px-5 py-4">
                 <SlotGroup label="Runes and spells">
@@ -101,6 +122,7 @@ export const BuildSummary: Component<{
                             props.keystone && props.rune.name(props.keystone.id)
                         }
                         stat={props.keystone}
+                        tag={props.keystone && props.rune.tag?.(props.keystone)}
                         chosen={props.keystoneChosen}
                         round
                         onClick={() => props.onJump("wpa-runes")}
@@ -152,6 +174,10 @@ export const BuildSummary: Component<{
                                             props.item.name(best()!.stat.id)
                                         }
                                         stat={best()?.stat}
+                                        tag={
+                                            best() &&
+                                            props.item.tag?.(best()!.stat)
+                                        }
                                         chosen={best()?.chosen}
                                         loading={
                                             props.items[st.stage] === undefined
@@ -197,6 +223,7 @@ const Slot: Component<{
     icon: string | undefined;
     name: string | undefined;
     stat: RankedWpa | undefined;
+    tag?: PatchTag;
     chosen?: boolean;
     loading?: boolean;
     round?: boolean;
@@ -208,7 +235,7 @@ const Slot: Component<{
         onClick={() => props.onClick()}
         title={
             props.stat
-                ? `${props.name}: ${formatWpa(props.stat.wpa)} win chance, ${props.stat.occurrence.toLocaleString()} games${props.chosen ? " (your pick)" : ""}. Click for all options.`
+                ? `${props.name}: ${formatWpa(props.stat.wpa)} win chance, ${props.stat.occurrence.toLocaleString()} games, ${props.tag?.displayConfidence ?? props.stat.confidence} confidence${props.tag?.patchChanged ? ` (Patch-Changed: ${patchChangedNote() ?? ""})` : ""}${props.chosen ? " (your pick)" : ""}. Click for all options.`
                 : undefined
         }
     >
@@ -239,7 +266,8 @@ const Slot: Component<{
                             ? "rounded-full p-0.5 border-amber-300/50"
                             : "rounded-md border-neutral-700",
                         props.chosen && "border-sky-400 ring-2 ring-sky-400/40",
-                        props.stat?.confidence === "low" && "opacity-60",
+                        (props.tag?.displayConfidence ??
+                            props.stat?.confidence) === "low" && "opacity-60",
                     )}
                 />
             </Show>
@@ -257,6 +285,14 @@ const Slot: Component<{
             >
                 {formatWpa(props.stat!.wpa)}
             </span>
+        </Show>
+        <Show when={props.tag?.patchChanged}>
+            <PatchChangedTag
+                compact
+                class="mt-0.5"
+                confidence={props.stat!.confidence}
+                displayConfidence={props.tag!.displayConfidence}
+            />
         </Show>
     </button>
 );

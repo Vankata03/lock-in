@@ -24,6 +24,7 @@ import {
     formatWpa,
     wpaTextClass,
 } from "../../../utils/wpa-format";
+import { patchChangedNote, runeTag } from "../../../data-freshness/state";
 
 const CDRAGON =
     "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/";
@@ -640,10 +641,12 @@ const RuneCell: Component<{
     onClick: () => void;
     onHover?: () => void;
 }> = (props) => {
+    const tag = () => (props.stat ? runeTag(props.stat) : undefined);
     const title = () => {
         const s = props.stat;
+        const t = tag();
         const base = s
-            ? `${props.name}: ${formatWpa(s.wpa)} percentage points, ${s.occurrence.toLocaleString()} games (${s.confidence} confidence)`
+            ? `${props.name}: ${formatWpa(s.wpa)} percentage points, ${s.occurrence.toLocaleString()} games (${t?.displayConfidence ?? s.confidence} confidence)${t?.patchChanged ? `. Patch-Changed: ${patchChangedNote() ?? ""}, Confidence lowered from ${s.confidence}` : ""}`
             : `${props.name}: no games in this data`;
         return `${base}${props.recommended ? ". Best WPA in this row." : ""}${props.selected ? "" : ". Click to use it."}`;
     };
@@ -691,6 +694,14 @@ const RuneCell: Component<{
                         )}
                     />
                 </div>
+                <Show when={tag()?.patchChanged}>
+                    <span
+                        class="absolute -bottom-1 left-1/2 -translate-x-1/2 font-body rounded bg-neutral-950/90 text-amber-300 ring-1 ring-amber-400/40 px-0.5 text-[8px] leading-3 whitespace-nowrap"
+                        aria-label="Patch-Changed"
+                    >
+                        Patch-Changed
+                    </span>
+                </Show>
                 <Show when={props.recommended}>
                     <span
                         class="absolute -top-1 -right-1.5 text-[10px] leading-none text-amber-300"
@@ -721,7 +732,11 @@ const RuneCell: Component<{
                         >
                             {formatWpa(s().wpa)}
                         </span>
-                        <Pips confidence={s().confidence} />
+                        <Pips
+                            confidence={
+                                tag()?.displayConfidence ?? s().confidence
+                            }
+                        />
                         <span
                             class={cn(
                                 "font-body text-[10px] tabular-nums leading-3 mt-0.5",
