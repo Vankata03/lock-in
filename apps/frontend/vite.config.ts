@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import solidPlugin from "vite-plugin-solid";
+import { resolve } from "node:path";
 
 export default defineConfig({
     plugins: [solidPlugin()],
@@ -14,5 +15,12 @@ export default defineConfig({
     },
     build: {
         target: "esnext",
+        rollupOptions: {
+            // Main window and the in-game window.
+            input: {
+                main: resolve(__dirname, "index.html"),
+                ingame: resolve(__dirname, "ingame.html"),
+            },
+        },
     },
 });
