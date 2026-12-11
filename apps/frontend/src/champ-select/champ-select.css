@@ -1,0 +1,23 @@
+/*
+ * Last seconds of the Player's own pick: the Builds apply buttons glow.
+ * The attribute is set on <html> by ChampSelectPanel; the apply bar only
+ * needs a `data-apply-bar` attribute on its root.
+ */
+@keyframes wpa-pick-urgent {
+    0%,
+    100% {
+        box-shadow:
+            0 0 0 2px rgba(252, 211, 77, 0.95),
+            0 0 14px rgba(252, 211, 77, 0.55);
+    }
+    50% {
+        box-shadow:
+            0 0 0 2px rgba(252, 211, 77, 0.45),
+            0 0 4px rgba(252, 211, 77, 0.2);
+    }
+}
+
+html[data-pick-urgent] [data-apply-bar] button:not(:disabled),
+.wpa-pick-urgent {
+    animation: wpa-pick-urgent 1s ease-in-out infinite;
+}

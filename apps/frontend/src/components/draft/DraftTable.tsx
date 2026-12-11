@@ -14,6 +14,7 @@ import { Table } from "../common/Table";
 import ChampionCell from "../common/ChampionCell";
 import { RoleCell } from "../common/RoleCell";
 import { createSignal, Show, untrack } from "solid-js";
+import { AdviceGate } from "../../champ-select/AdviceGate";
 import { Icon } from "solid-heroicons";
 import { star } from "solid-heroicons/solid";
 import { star as starOutline } from "solid-heroicons/outline";
@@ -440,7 +441,7 @@ export default function DraftTable() {
     createTableKeyboardNavigation("draft-table", (team) => select(team));
 
     return (
-        <>
+        <AdviceGate>
             <Table
                 table={table}
                 onClickRow={pick}
@@ -478,6 +479,6 @@ export default function DraftTable() {
                     )}
                 </Show>
             </Dialog>
-        </>
+        </AdviceGate>
     );
 }

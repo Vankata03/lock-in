@@ -1,6 +1,7 @@
 import { ChampSelectAutoFocus } from "./components/ChampSelectAutoFocus";
 import { PoolComfortSync } from "./pool-comfort/PoolComfortSync";
 import { InGameWindowLauncher } from "./ingame/InGameWindowLauncher";
+import { ChampSelectPanel } from "./champ-select/ChampSelectPanel";
 import { Icon } from "solid-heroicons";
 import {
     Component,
@@ -124,6 +125,7 @@ const App: Component = () => {
                             />
                         </Dialog>
                         <div class="flex flex-col min-h-full flex-1">
+                            <ChampSelectPanel />
                             <Switch>
                                 <Match
                                     when={currentDraftView().type == "draft"}

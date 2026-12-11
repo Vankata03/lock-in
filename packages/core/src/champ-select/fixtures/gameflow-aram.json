@@ -1,0 +1,19 @@
+{
+    "_note": "Hand-written gameflow session; needs live check of gameData.queue.id, gameData.queue.mapId and map.id.",
+    "phase": "ChampSelect",
+    "gameData": {
+        "gameId": 7412345678,
+        "isCustomGame": false,
+        "queue": {
+            "id": 450,
+            "gameMode": "ARAM",
+            "type": "",
+            "description": "",
+            "isRanked": false,
+            "mapId": 12
+        }
+    },
+    "map": {
+        "id": 12
+    }
+}

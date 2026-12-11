@@ -21,6 +21,7 @@ import {
 } from "@draftgap/core/src/snapshot/build-lockin-snapshot";
 import type { LockInSnapshot } from "@draftgap/core/src/snapshot/lockin-snapshot";
 import { ownBuildAdvice, saveLockInSnapshot } from "../api/lockin-snapshot";
+import { useAdviceEnabled } from "../champ-select/useChampSelectQueue";
 
 /**
  * How long the lock-in snapshot waits for the Builds view to load the
@@ -57,6 +58,8 @@ export const ChampSelectAutoFocus: Component = () => {
     const { allyTeam } = useDraft();
     const coachless = useCoachlessStatus();
     const queryClient = useQueryClient();
+    // ARAM, Arena, custom games: no prefetch, no Builds auto-open, no snapshot.
+    const adviceEnabled = useAdviceEnabled();
 
     let lastFocused: string | undefined;
     let lastPrefetched: string | undefined;
@@ -95,6 +98,7 @@ export const ChampSelectAutoFocus: Component = () => {
         const status = coachless();
         if (!m?.hoveredChampion || m.role === undefined || !status?.loggedIn)
             return;
+        if (!adviceEnabled()) return;
         const key = `${m.gameId}:${m.hoveredChampion}:${m.role}:${coachlessTier()}`;
         if (key === lastPrefetched) return;
         lastPrefetched = key;
@@ -117,7 +121,7 @@ export const ChampSelectAutoFocus: Component = () => {
             () =>
                 [
                     clientState(),
-                    mine()?.lockedChampion,
+                    adviceEnabled() ? mine()?.lockedChampion : undefined,
                     (() => {
                         const slot = allyTeam[mine()?.index ?? -1];
                         return slot ? getPickedChampionKey(slot) : undefined;
@@ -150,6 +154,7 @@ export const ChampSelectAutoFocus: Component = () => {
         const m = mine();
         if (clientState() !== ClientState.InChampSelect || !m?.lockedChampion)
             return undefined;
+        if (!adviceEnabled()) return undefined;
         return `${m.gameId}:${m.lockedChampion}`;
     });
     const draft = createMemo(

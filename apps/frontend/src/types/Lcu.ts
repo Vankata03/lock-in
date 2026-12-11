@@ -25,6 +25,11 @@ export type LolChampSelectChampSelectSession = {
     theirTeam: LolChampSelectChampSelectPlayerSelection[];
     timer: LolChampSelectChampSelectTimer;
     trades: LolChampSelectChampSelectTradeContract[];
+    /**
+     * Pick order swap offers; same shape as `trades`. Optional because the
+     * default session in LolClientContext has none. Needs live check.
+     */
+    pickOrderSwaps?: LolChampSelectChampSelectSwapContract[];
 };
 
 export type LolChampSelectChampSelectAction = {
@@ -93,6 +98,10 @@ export type LolChampSelectChampSelectTradeContract = {
         | "CANCELLED"
         | "ACCEPTED";
 };
+
+/** A pick order swap contract; `cellId` is the other player's cell. */
+export type LolChampSelectChampSelectSwapContract =
+    LolChampSelectChampSelectTradeContract;
 
 // lol-summoner/v1/current-summoner
 

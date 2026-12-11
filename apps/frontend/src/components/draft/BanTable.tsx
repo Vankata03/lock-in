@@ -24,10 +24,19 @@ import { Table } from "../common/Table";
 import ChampionCell from "../common/ChampionCell";
 import { RoleIcon } from "../icons/roles/RoleIcon";
 import { ChampionContextMenuContent } from "./ChampionContextMenu";
+import { useLolClient } from "../../contexts/LolClientContext";
+import {
+    dedupeBanSuggestions,
+    teammateBanHovers,
+} from "@draftgap/core/src/champ-select/ban-dedup";
+import { AdviceGate } from "../../champ-select/AdviceGate";
 // eslint-disable-next-line
 tooltip;
 
 const DISPLAY_EPSILON = 0.00005;
+
+/** A ban suggestion, marked when a teammate is already hovering it to ban. */
+type BanRowData = BanSuggestion & { teammateBanning: boolean };
 
 function formatPoints(value: number) {
     const sign =
@@ -118,9 +127,14 @@ export default function BanTable() {
     const { selection, select, banChampion } = useDraft();
     const { search } = useDraftFilters();
     const { banSuggestions } = useDraftSuggestions();
+    const { champSelectSession } = useLolClient();
 
     const filteredSuggestions = () => {
-        let filtered = banSuggestions();
+        // Completed bans are already left out by the suggestions.
+        let filtered = dedupeBanSuggestions(
+            banSuggestions(),
+            teammateBanHovers(champSelectSession),
+        );
 
         if (search()) {
             filtered = filtered.filter((s) =>
@@ -137,7 +151,7 @@ export default function BanTable() {
 
     const mainThreat = (suggestion: BanSuggestion) => suggestion.threats[0]!;
 
-    const columns: ColumnDef<BanSuggestion>[] = [
+    const columns: ColumnDef<BanRowData>[] = [
         {
             id: "role",
             header: () => (
@@ -162,7 +176,14 @@ export default function BanTable() {
             header: "Champion",
             accessorFn: (suggestion) => suggestion.championKey,
             cell: (info) => (
-                <ChampionCell championKey={info.getValue<string>()} />
+                <div class="flex items-center gap-2">
+                    <ChampionCell championKey={info.getValue<string>()} />
+                    <Show when={info.row.original.teammateBanning}>
+                        <span class="shrink-0 rounded-full bg-white/[0.06] px-2 py-0.5 text-[11px] text-neutral-300">
+                            Teammate banning
+                        </span>
+                    </Show>
+                </div>
             ),
             sortingFn: (a, b, id) =>
                 dataset()!.championData[
@@ -251,7 +272,7 @@ export default function BanTable() {
         getSortedRowModel: getSortedRowModel(),
     });
 
-    function ban(row: Row<BanSuggestion>, e: MouseEvent | KeyboardEvent) {
+    function ban(row: Row<BanRowData>, e: MouseEvent | KeyboardEvent) {
         if (!selection.team) {
             createMustSelectToast();
             return;
@@ -269,16 +290,21 @@ export default function BanTable() {
     );
 
     return (
-        <Table
-            table={table}
-            onClickRow={ban}
-            rowContextMenu={(row) => (
-                <ChampionContextMenuContent
-                    championKey={row.original.championKey}
-                    role={mainThreat(row.original).role}
-                />
-            )}
-            id="ban-table"
-        />
+        <AdviceGate>
+            <Table
+                table={table}
+                onClickRow={ban}
+                rowClassName={(r) =>
+                    r.original.teammateBanning ? "opacity-40 grayscale" : ""
+                }
+                rowContextMenu={(row) => (
+                    <ChampionContextMenuContent
+                        championKey={row.original.championKey}
+                        role={mainThreat(row.original).role}
+                    />
+                )}
+                id="ban-table"
+            />
+        </AdviceGate>
     );
 }
