@@ -193,7 +193,7 @@ export const ApplyBuildBar: Component<{
     };
 
     return (
-        <div class="flex flex-col gap-2 font-body text-sm">
+        <div class="flex flex-col gap-2 font-body text-sm" data-apply-bar>
             <div class="flex flex-wrap items-center gap-2">
                 <button
                     class={cn(buttonClass, primaryClass)}
