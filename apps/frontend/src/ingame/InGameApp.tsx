@@ -21,7 +21,7 @@ import {
     lockInSnapshotStoreName,
 } from "@draftgap/core/src/snapshot/lockin-snapshot";
 import { getAllGameData } from "../api/live-client-api";
-import { readStore } from "../api/local-store";
+import { listStore, readStore } from "../api/local-store";
 import { InGameStatic, fetchInGameStatic, itemIconUrl } from "./ddragon";
 
 /** Poll interval while a game answers, and while it does not. */
@@ -35,8 +35,32 @@ const formatTime = (seconds: number) => {
 
 const formatWpa = (wpa: number) => `${wpa >= 0 ? "+" : ""}${wpa.toFixed(2)}`;
 
-async function loadSnapshot(gameId: number | undefined) {
-    if (gameId === undefined) return null;
+/** A snapshot found without a gameId counts only if it is this recent. */
+const RECENT_SNAPSHOT_MS = 2 * 60 * 60 * 1000;
+
+/**
+ * The newest snapshot, for when the window opened before the client reported
+ * the gameId. Game ids grow over time, so the highest id is the newest game.
+ */
+async function loadRecentSnapshot() {
+    try {
+        const ids = (await listStore("snapshots/"))
+            .map((name) => Number(name.split("/")[1]))
+            .filter((id) => Number.isFinite(id));
+        if (!ids.length) return null;
+        const snapshot = await loadSnapshot(Math.max(...ids));
+        return snapshot && Date.now() - snapshot.createdAt < RECENT_SNAPSHOT_MS
+            ? snapshot
+            : null;
+    } catch {
+        return null;
+    }
+}
+
+async function loadSnapshot(
+    gameId: number | undefined,
+): Promise<LockInSnapshot | null> {
+    if (gameId === undefined) return loadRecentSnapshot();
     try {
         const snapshot = await readStore<LockInSnapshot>(
             lockInSnapshotStoreName(gameId),
