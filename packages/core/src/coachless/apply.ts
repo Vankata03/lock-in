@@ -31,12 +31,35 @@ export function chooseSummonerSpells(
     if (opts.keepFlash) {
         const other = candidates.find((id) => id !== FLASH);
         if (other === undefined) return undefined;
-        return opts.current[1] === FLASH ? [other, FLASH] : [FLASH, other];
+        return orderSpellsKeepingFlash([FLASH, other], opts.current);
     }
 
     const [first, second] = candidates;
     if (first === undefined || second === undefined) return undefined;
-    return [first, second];
+    return orderSpellsKeepingFlash([first, second], opts.current);
+}
+
+/**
+ * Keeps Flash on the key the Player already has it on (`spell1Id` is D,
+ * `spell2Id` is F); the other spell goes on the other key. Flash goes on D
+ * when the Player has no Flash yet. A pair without Flash is unchanged.
+ */
+export function orderSpellsKeepingFlash(
+    pair: [number, number],
+    current: [number, number],
+): [number, number] {
+    if (!pair.includes(FLASH)) return pair;
+    const other = pair[0] === FLASH ? pair[1] : pair[0];
+    return current[1] === FLASH ? [other, FLASH] : [FLASH, other];
+}
+
+/** Item ids of a recommended item path, in buy order. */
+export function itemPathIds(
+    path: Partial<Record<PathStage, PathPick>>,
+): number[] {
+    return PATH_STAGES.map((s) => path[s]?.stat.id).filter(
+        (id): id is number => id !== undefined,
+    );
 }
 
 export type LcuItemSet = {

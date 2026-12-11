@@ -1,10 +1,17 @@
 import { LcuItemSet, mergeItemSets } from "@draftgap/core/src/coachless/apply";
 import {
-    RUNE_PAGE_PREFIX,
+    NO_RUNE_PAGE_SLOT_MESSAGE,
     RunePageAdvice,
+    decideRunePageWrite,
     lcuRunePage,
+    lcuRunePageUpdate,
 } from "@draftgap/core/src/coachless/runes";
-import { getCurrentSummoner, lcuRequest } from "./lcu-api";
+import {
+    getCurrentSummoner,
+    getPerkInventory,
+    getRunePages,
+    lcuRequest,
+} from "./lcu-api";
 
 /** Sets the player's summoner spells in the current champion select. */
 export async function applySummonerSpells(spells: [number, number]) {
@@ -33,42 +40,45 @@ export async function applyItemSet(set: LcuItemSet) {
     });
 }
 
-type LcuRunePage = {
-    id: number;
-    name: string;
-    isDeletable: boolean;
-    current: boolean;
-};
-
 /**
  * Writes the rune page and makes it the current one. The app keeps a single
- * page whose name starts with "WPA Helper" and replaces it each time; the
- * player's other pages are never touched.
+ * custom page whose name starts with "WPA Helper" and updates it in place
+ * (PUT, same id). Without one, a page is created only when a custom slot is
+ * free; otherwise nothing is written and the error asks the Player to rename
+ * a page. The Player's other pages are never deleted or changed.
  */
 export async function applyRunePage(
     advice: RunePageAdvice,
     championName: string,
 ) {
-    const pages =
-        (await lcuRequest<LcuRunePage[]>("GET", "lol-perks/v1/pages")) ?? [];
-    const ours = pages.find(
-        (p) => p.isDeletable && p.name.startsWith(RUNE_PAGE_PREFIX),
-    );
-    if (ours) {
-        await lcuRequest("DELETE", `lol-perks/v1/pages/${ours.id}`);
-    }
-    try {
-        await lcuRequest(
-            "POST",
-            "lol-perks/v1/pages",
-            lcuRunePage(advice, championName),
-        );
-    } catch (e) {
-        if (!ours) {
-            throw new Error(
-                `No free rune page slot. Rename one of your pages to start with "${RUNE_PAGE_PREFIX}" and the app will reuse it. (${String(e)})`,
+    const [pages, inventory] = await Promise.all([
+        getRunePages(),
+        getPerkInventory(),
+    ]);
+    if (!pages) throw new Error("Could not read rune pages from the client");
+    const write = decideRunePageWrite(pages, inventory);
+    switch (write.kind) {
+        case "update":
+            await lcuRequest(
+                "PUT",
+                `lol-perks/v1/pages/${write.pageId}`,
+                lcuRunePageUpdate(write.pageId, advice, championName),
             );
-        }
-        throw e;
+            return;
+        case "create":
+            try {
+                await lcuRequest(
+                    "POST",
+                    "lol-perks/v1/pages",
+                    lcuRunePage(advice, championName),
+                );
+            } catch (e) {
+                throw new Error(
+                    `Could not create the rune page (${String(e)}). ${NO_RUNE_PAGE_SLOT_MESSAGE}`,
+                );
+            }
+            return;
+        case "no-slot":
+            throw new Error(NO_RUNE_PAGE_SLOT_MESSAGE);
     }
 }

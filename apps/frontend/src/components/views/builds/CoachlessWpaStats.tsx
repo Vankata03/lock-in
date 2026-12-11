@@ -68,6 +68,7 @@ import { RunePageBoard } from "./RunePageBoard";
 import { BuildSummary } from "./BuildSummary";
 import {
     itemsBefore,
+    itemPathIds,
     recommendedItemPath,
 } from "@draftgap/core/src/coachless/apply";
 import { formatCount, formatWpa } from "../../../utils/wpa-format";
@@ -618,6 +619,7 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
                             championKey={championKey()!}
                             role={championRole()!}
                             isOwnPick={isOwnPick()}
+                            itemPath={itemPathIds(itemPath())}
                             runePage={
                                 runeTreesQuery.isPlaceholderData ||
                                 runePage().page?.missing.length

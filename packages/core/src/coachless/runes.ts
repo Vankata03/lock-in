@@ -403,7 +403,14 @@ export const SHARD_LAYOUT: Record<ShardRow, number[]> = {
 
 export const RUNE_PAGE_PREFIX = "WPA Helper";
 
-/** The body for POST lol-perks/v1/pages. */
+/** The client caps rune page names at this length. */
+export const RUNE_PAGE_NAME_MAX = 25;
+
+/**
+ * The page body for POST lol-perks/v1/pages and, with `id`, for
+ * PUT lol-perks/v1/pages/{id}. `current: true` asks the client to make the
+ * page the active one.
+ */
 export function lcuRunePage(advice: RunePageAdvice, championName: string) {
     if (advice.missing.length > 0) {
         throw new Error(
@@ -411,13 +418,75 @@ export function lcuRunePage(advice: RunePageAdvice, championName: string) {
         );
     }
     return {
-        name: `${RUNE_PAGE_PREFIX} ${championName}`.slice(0, 25),
+        name: `${RUNE_PAGE_PREFIX} ${championName}`.slice(
+            0,
+            RUNE_PAGE_NAME_MAX,
+        ),
         primaryStyleId: advice.primaryStyleId,
         subStyleId: advice.subStyleId,
         selectedPerkIds: advice.picks.map((p) => p.stat.id),
         current: true,
     };
 }
+
+/** The body for PUT lol-perks/v1/pages/{id}: the whole page, id kept. */
+export function lcuRunePageUpdate(
+    pageId: number,
+    advice: RunePageAdvice,
+    championName: string,
+) {
+    return { id: pageId, ...lcuRunePage(advice, championName) };
+}
+
+/** The fields of a client rune page the slot decision needs. */
+export type RunePageSlot = {
+    id: number;
+    name: string;
+    isDeletable: boolean;
+};
+
+/** The fields of `lol-perks/v1/inventory` the slot decision needs. */
+export type RunePageInventory = {
+    ownedPageCount?: number;
+    canAddCustomPage?: boolean;
+};
+
+/**
+ * How Apply runes writes the page. The app's own page (a custom page whose
+ * name starts with RUNE_PAGE_PREFIX) is updated in place. Without one, a
+ * page is created only when a custom slot is free. The Player's other pages
+ * are never deleted or changed.
+ */
+export type RunePageWrite =
+    | { kind: "update"; pageId: number }
+    | { kind: "create" }
+    | { kind: "no-slot" };
+
+export function decideRunePageWrite(
+    pages: RunePageSlot[],
+    inventory: RunePageInventory | null | undefined,
+): RunePageWrite {
+    const ours = pages.find(
+        (p) => p.isDeletable && p.name.startsWith(RUNE_PAGE_PREFIX),
+    );
+    if (ours) return { kind: "update", pageId: ours.id };
+    if (typeof inventory?.canAddCustomPage === "boolean") {
+        return inventory.canAddCustomPage
+            ? { kind: "create" }
+            : { kind: "no-slot" };
+    }
+    if (typeof inventory?.ownedPageCount === "number") {
+        const custom = pages.filter((p) => p.isDeletable).length;
+        return custom < inventory.ownedPageCount
+            ? { kind: "create" }
+            : { kind: "no-slot" };
+    }
+    // Unknown inventory: try to create; the client refuses when full and
+    // nothing of the Player's is touched.
+    return { kind: "create" };
+}
+
+export const NO_RUNE_PAGE_SLOT_MESSAGE = `All your rune page slots are used. Rename one of your pages so its name starts with "${RUNE_PAGE_PREFIX}" and the app will reuse that page.`;
 
 /** Stat shards are not in Data Dragon's rune data. */
 export const SHARD_NAMES: Record<number, string> = {

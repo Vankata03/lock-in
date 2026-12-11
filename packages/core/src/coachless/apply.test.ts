@@ -5,7 +5,9 @@ import {
     SMITE,
     buildItemSet,
     chooseSummonerSpells,
+    itemPathIds,
     itemsBefore,
+    orderSpellsKeepingFlash,
     mergeItemSets,
     recommendedItemPath,
 } from "./apply";
@@ -201,5 +203,52 @@ describe("recommendedItemPath", () => {
         );
         expect(itemsBefore(path, "first").size).toBe(0);
         expect(itemsBefore(path, "late").size).toBe(3);
+    });
+});
+
+describe("orderSpellsKeepingFlash", () => {
+    const HEAL = 7;
+    test("Flash on D stays on D", () => {
+        expect(orderSpellsKeepingFlash([HEAL, FLASH], [FLASH, 14])).toEqual([
+            FLASH,
+            HEAL,
+        ]);
+    });
+    test("Flash on F stays on F", () => {
+        expect(orderSpellsKeepingFlash([FLASH, HEAL], [14, FLASH])).toEqual([
+            HEAL,
+            FLASH,
+        ]);
+    });
+    test("no Flash now: Flash goes on D", () => {
+        expect(orderSpellsKeepingFlash([HEAL, FLASH], [14, 3])).toEqual([
+            FLASH,
+            HEAL,
+        ]);
+    });
+    test("pair without Flash is unchanged", () => {
+        expect(orderSpellsKeepingFlash([HEAL, 14], [14, FLASH])).toEqual([
+            HEAL,
+            14,
+        ]);
+    });
+    test("chooseSummonerSpells without keepFlash still keeps Flash's key", () => {
+        expect(
+            chooseSummonerSpells([r(FLASH, 0.5), r(IGNITE, 0.3)], {
+                role: Role.Bottom,
+                keepFlash: false,
+                current: [7, FLASH],
+            }),
+        ).toEqual([IGNITE, FLASH]);
+    });
+});
+
+describe("itemPathIds", () => {
+    test("ids in buy order, missing stages skipped", () => {
+        const path = recommendedItemPath(
+            { first: [r(3031, 1)], starter: [r(1055, 1)], third: [r(3094, 1)] },
+            {},
+        );
+        expect(itemPathIds(path)).toEqual([1055, 3031, 3094]);
     });
 });

@@ -1,4 +1,10 @@
-import { Component, Show, createRoot, createSignal } from "solid-js";
+import {
+    Component,
+    Show,
+    createEffect,
+    createRoot,
+    createSignal,
+} from "solid-js";
 import { BuildWpa } from "@draftgap/core/src/coachless/wpa";
 import { Role } from "@draftgap/core/src/models/Role";
 import {
@@ -14,6 +20,7 @@ import {
 } from "../../../api/apply-build";
 import { RunePageAdvice } from "@draftgap/core/src/coachless/runes";
 import { ClientState } from "../../../contexts/LolClientContext";
+import { publishOwnBuildAdvice } from "../../../api/lockin-snapshot";
 import { cn } from "../../../utils/style";
 
 const KEEP_FLASH_KEY = "wpa-helper.keep-flash";
@@ -56,6 +63,8 @@ export const ApplyBuildBar: Component<{
     isOwnPick: boolean;
     /** Undefined while the rune page is loading or unavailable. */
     runePage?: RunePageAdvice;
+    /** Recommended item path, in buy order (item ids). */
+    itemPath: number[];
 }> = (props) => {
     const { clientState, champSelectSession } = useLolClient();
     const { dataset } = useDataset();
@@ -79,6 +88,20 @@ export const ApplyBuildBar: Component<{
             keepFlash: keepFlash(),
             current: currentSpells(),
         });
+
+    // Hand the advice shown for the Player's own champion to the lock-in
+    // snapshot. Nothing is applied here.
+    createEffect(() => {
+        if (!props.isOwnPick) return;
+        publishOwnBuildAdvice({
+            championKey: props.championKey,
+            role: props.role,
+            buildWpa: props.data,
+            runePage: props.runePage,
+            spells: spells(),
+            itemPath: props.itemPath,
+        });
+    });
 
     const spellName = (id: number) =>
         dataset()?.summonerSpellData[id]?.name ?? `Spell ${id}`;
@@ -177,7 +200,7 @@ export const ApplyBuildBar: Component<{
                     disabled={busy() || runesDisabledReason() !== undefined}
                     title={
                         runesDisabledReason() ??
-                        'Creates or replaces your "WPA Helper" rune page and makes it current'
+                        'Updates your "WPA Helper" rune page (or creates it in a free slot) and makes it current'
                     }
                     onClick={onApplyRunes}
                 >
