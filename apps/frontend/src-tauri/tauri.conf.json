@@ -39,17 +39,17 @@
                 "depends": []
             }
         },
-        "createUpdaterArtifacts": "v1Compatible"
+        "createUpdaterArtifacts": true
     },
     "productName": "Lock-In",
     "mainBinaryName": "LockIn",
-    "version": "3.3.1",
+    "version": "3.4.0",
     "identifier": "com.wpahelper.app",
     "plugins": {
         "updater": {
-            "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEI0M0FCNTUxM0RBNjNFNTgKUldSWVBxWTlVYlU2dEROZGVPUEZpVjNGbCsya1ozT0xjemEwaU8xcC9qd1AzbEs4SXAzNG9MZFgK",
+            "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDdBMzUzRkQyMzA3RjZBMkUKUldRdWFuOHcwajgxZXYwNUFxOEJmL0Y5bnJ6M1BFdE9NRnBuNFRKbXF1M2tIVlY0RlRkN2o5OHcK",
             "endpoints": [
-                "https://bucket.draftgap.com/releases/latest.json"
+                "https://github.com/Vankata03/lock-in/releases/latest/download/latest.json"
             ]
         }
     },

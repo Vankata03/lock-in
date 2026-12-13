@@ -21,6 +21,8 @@ import {
     DialogTrigger,
 } from "../common/Dialog";
 import { FAQDialog } from "./FAQDialog";
+import { Button } from "../common/Button";
+import { checkForUpdate } from "../../utils/updater";
 import { CoachlessAccount } from "../CoachlessAccount";
 
 export default function SettingsDialog() {
@@ -208,6 +210,21 @@ export default function SettingsDialog() {
                 <div>
                     <h3 class="eyebrow pt-2 mb-1 border-t border-white/[0.05] first:border-0 first:pt-0">Coachless</h3>
                     <CoachlessAccount />
+                </div>
+                <div>
+                    <h3 class="eyebrow pt-2 mb-1 border-t border-white/[0.05] first:border-0 first:pt-0">Updates</h3>
+                    <div class="flex space-x-16 items-center justify-between mt-2">
+                        <span class="text-sm text-neutral-200">
+                            Lock-In v{APP_VERSION}
+                        </span>
+                        <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => checkForUpdate({ silent: false })}
+                        >
+                            Check for updates
+                        </Button>
+                    </div>
                 </div>
             </Show>
 
