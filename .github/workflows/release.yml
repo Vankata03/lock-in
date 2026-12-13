@@ -28,7 +28,7 @@ jobs:
             - name: Rust cache
               uses: swatinem/rust-cache@v2
               with:
-                  workspaces: "./src-tauri -> target"
+                  workspaces: "./apps/frontend/src-tauri -> target"
 
             - name: Setup Bun
               uses: oven-sh/setup-bun@v2
@@ -36,7 +36,7 @@ jobs:
                   bun-version: latest
 
             - name: Setup cache
-              uses: actions/cache@v4
+              uses: actions/cache@v6
               with:
                   path: ~/.bun/install/cache
                   key: ${{ runner.os }}-bun-${{ hashFiles('**/bun.lock') }}
