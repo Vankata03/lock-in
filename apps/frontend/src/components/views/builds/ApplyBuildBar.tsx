@@ -5,12 +5,12 @@ import {
     createRoot,
     createSignal,
 } from "solid-js";
-import { BuildWpa } from "@draftgap/core/src/coachless/wpa";
-import { Role } from "@draftgap/core/src/models/Role";
+import { BuildWpa } from "@lockin/core/src/coachless/wpa";
+import { Role } from "@lockin/core/src/models/Role";
 import {
     buildItemSet,
     chooseSummonerSpells,
-} from "@draftgap/core/src/coachless/apply";
+} from "@lockin/core/src/coachless/apply";
 import { useLolClient } from "../../../contexts/LolClientContext";
 import { useDataset } from "../../../contexts/DatasetContext";
 import {
@@ -18,12 +18,13 @@ import {
     applyRunePage,
     applySummonerSpells,
 } from "../../../api/apply-build";
-import { RunePageAdvice } from "@draftgap/core/src/coachless/runes";
+import { RunePageAdvice } from "@lockin/core/src/coachless/runes";
 import { ClientState } from "../../../contexts/LolClientContext";
 import { publishOwnBuildAdvice } from "../../../api/lockin-snapshot";
 import { cn } from "../../../utils/style";
+import { STORAGE_KEYS } from "../../../utils/storage-keys";
 
-const KEEP_FLASH_KEY = "wpa-helper.keep-flash";
+const KEEP_FLASH_KEY = STORAGE_KEYS.keepFlash;
 
 function readKeepFlash() {
     try {
@@ -147,7 +148,7 @@ export const ApplyBuildBar: Component<{
         const page = props.runePage;
         if (!page) return;
         const name = championName();
-        void run(`Rune page "WPA Helper ${name}" set as current.`, () =>
+        void run(`Rune page "Lock-In ${name}" set as current.`, () =>
             applyRunePage(page, name),
         );
     };
@@ -200,7 +201,7 @@ export const ApplyBuildBar: Component<{
                     disabled={busy() || runesDisabledReason() !== undefined}
                     title={
                         runesDisabledReason() ??
-                        'Updates your "WPA Helper" rune page (or creates it in a free slot) and makes it current'
+                        'Updates your "Lock-In" rune page (or creates it in a free slot) and makes it current'
                     }
                     onClick={onApplyRunes}
                 >

@@ -9,7 +9,7 @@ import { client } from "./client";
 import {
     DATASET_VERSION,
     type Dataset,
-} from "@draftgap/core/src/models/dataset/Dataset";
+} from "@lockin/core/src/models/dataset/Dataset";
 import { bytesToHumanReadable } from "../utils";
 
 export async function getDataset({ name }: { name: string }) {

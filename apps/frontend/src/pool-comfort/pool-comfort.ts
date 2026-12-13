@@ -2,13 +2,13 @@ import { createMemo, createSignal } from "solid-js";
 import {
     GameRecord,
     mergeGameRecords,
-} from "@draftgap/core/src/pool-comfort/game-record";
+} from "@lockin/core/src/pool-comfort/game-record";
 import {
     PoolComfort,
     computePoolComfort,
-} from "@draftgap/core/src/pool-comfort/comfort";
-import { Role } from "@draftgap/core/src/models/Role";
-import { getStats } from "@draftgap/core/src/draft/utils";
+} from "@lockin/core/src/pool-comfort/comfort";
+import { Role } from "@lockin/core/src/models/Role";
+import { getStats } from "@lockin/core/src/draft/utils";
 import { useDataset } from "../contexts/DatasetContext";
 
 /*

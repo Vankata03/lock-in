@@ -1,9 +1,9 @@
 import { Component, For, Show, createMemo } from "solid-js";
-import { swapOffers } from "@draftgap/core/src/champ-select/swap";
+import { swapOffers } from "@lockin/core/src/champ-select/swap";
 import { useLolClient } from "../contexts/LolClientContext";
 import { useDataset } from "../contexts/DatasetContext";
 import { ChampionIcon } from "../components/icons/ChampionIcon";
-import { displayNameByRole, Role } from "@draftgap/core/src/models/Role";
+import { displayNameByRole, Role } from "@lockin/core/src/models/Role";
 
 const POSITION_TO_ROLE: Record<string, Role> = {
     top: Role.Top,

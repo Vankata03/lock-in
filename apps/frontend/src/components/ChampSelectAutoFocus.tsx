@@ -7,7 +7,7 @@ import {
     onCleanup,
 } from "solid-js";
 import { useQueryClient } from "@tanstack/solid-query";
-import { Role } from "@draftgap/core/src/models/Role";
+import { Role } from "@lockin/core/src/models/Role";
 import { ClientState, useLolClient } from "../contexts/LolClientContext";
 import { useBuild } from "../contexts/BuildContext";
 import { useDraftView } from "../contexts/DraftViewContext";
@@ -18,8 +18,8 @@ import {
     buildLockInSnapshot,
     draftFromChampSelect,
     lockInSnapshotSignature,
-} from "@draftgap/core/src/snapshot/build-lockin-snapshot";
-import type { LockInSnapshot } from "@draftgap/core/src/snapshot/lockin-snapshot";
+} from "@lockin/core/src/snapshot/build-lockin-snapshot";
+import type { LockInSnapshot } from "@lockin/core/src/snapshot/lockin-snapshot";
 import { ownBuildAdvice, saveLockInSnapshot } from "../api/lockin-snapshot";
 import { useAdviceEnabled } from "../champ-select/useChampSelectQueue";
 

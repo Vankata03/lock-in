@@ -3,9 +3,9 @@ import {
     gameIdFromStoreName,
     gameStoreName,
     isGameRecord,
-} from "@draftgap/core/src/pool-comfort/game-record";
-import { isCountedGame } from "@draftgap/core/src/pool-comfort/comfort";
-import { seedGameStore } from "@draftgap/core/src/pool-comfort/seed";
+} from "@lockin/core/src/pool-comfort/game-record";
+import { isCountedGame } from "@lockin/core/src/pool-comfort/comfort";
+import { seedGameStore } from "@lockin/core/src/pool-comfort/seed";
 import {
     getChampionMastery,
     getCurrentSummoner,

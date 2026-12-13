@@ -1,9 +1,9 @@
 import { createRoot, createSignal } from "solid-js";
-import type { OwnBuildAdvice } from "@draftgap/core/src/snapshot/build-lockin-snapshot";
+import type { OwnBuildAdvice } from "@lockin/core/src/snapshot/build-lockin-snapshot";
 import {
     LockInSnapshot,
     lockInSnapshotStoreName,
-} from "@draftgap/core/src/snapshot/lockin-snapshot";
+} from "@lockin/core/src/snapshot/lockin-snapshot";
 import { writeStore } from "./local-store";
 
 const adviceState = createRoot(() => {

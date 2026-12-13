@@ -1,7 +1,6 @@
 import { Component, JSX, Match, Switch } from "solid-js";
 import { cn } from "../../utils/style";
 import { ClientState, useLolClient } from "../../contexts/LolClientContext";
-import { Badge } from "../common/Badge";
 import { useMedia } from "../../hooks/useMedia";
 import {
     Dialog,
@@ -13,25 +12,14 @@ import {
 import { Icon } from "solid-heroicons";
 import { questionMarkCircle } from "solid-heroicons/solid-mini";
 
-type Props = {
-    setShowDownloadModal: (show: boolean) => void;
-};
-
-export const LolClientStatusBadge: Component<Props> = (props) => {
+export const LolClientStatusBadge: Component = () => {
     const { isDesktop } = useMedia();
     const { clientState, clientError } = useLolClient();
 
     return (
         <Switch>
             <Match when={!isDesktop}>
-                <Badge
-                    as="button"
-                    onClick={() => props.setShowDownloadModal(true)}
-                    theme="primary"
-                    class="hidden md:inline-flex hover:opacity-70 transition"
-                >
-                    Sync with league client
-                </Badge>
+                <StatusPill tone="off">Client sync: desktop app only</StatusPill>
             </Match>
             <Match when={clientState() === ClientState.Disabled}>
                 <StatusPill tone="off">Client sync off</StatusPill>
@@ -61,7 +49,7 @@ export const LolClientStatusBadge: Component<Props> = (props) => {
                         <p class="font-body">
                             Could not find the League of Legends client. Make
                             sure it's running and you're logged in. If that
-                            doesn't work, try starting WPA Helper as
+                            doesn't work, try starting Lock-In as
                             administrator.
                         </p>
                         <p class="font-body">

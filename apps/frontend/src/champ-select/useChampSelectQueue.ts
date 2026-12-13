@@ -2,7 +2,7 @@ import { createMemo } from "solid-js";
 import {
     classifyQueue,
     QUEUE_LABEL,
-} from "@draftgap/core/src/champ-select/queue";
+} from "@lockin/core/src/champ-select/queue";
 import { ClientState, useLolClient } from "../contexts/LolClientContext";
 
 /**

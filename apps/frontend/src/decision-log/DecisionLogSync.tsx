@@ -3,7 +3,7 @@ import { createEffect, on, onCleanup, onMount } from "solid-js";
 import type {
     EogStatsInput,
     QueueContext,
-} from "@draftgap/core/src/decision-log/decision-record";
+} from "@lockin/core/src/decision-log/decision-record";
 import { getEndOfGameStats } from "../api/lcu-api";
 import { lcuEventValue, onLcuEvent } from "../api/lcu-events";
 import { useLolClient } from "../contexts/LolClientContext";

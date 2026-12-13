@@ -1,11 +1,11 @@
 import { createMemo, createRoot, createSignal } from "solid-js";
-import type { PatchDiff } from "@draftgap/core/src/patch/diff";
+import type { PatchDiff } from "@lockin/core/src/patch/diff";
 import {
     patchChangedTooltip,
     patchTag,
-} from "@draftgap/core/src/patch/confidence";
-import { displayPatch } from "@draftgap/core/src/patch/version";
-import type { Confidence } from "@draftgap/core/src/coachless/wpa";
+} from "@lockin/core/src/patch/confidence";
+import { displayPatch } from "@lockin/core/src/patch/version";
+import type { Confidence } from "@lockin/core/src/coachless/wpa";
 
 /**
  * Data freshness, shared by the sync component and Build Advice: the live

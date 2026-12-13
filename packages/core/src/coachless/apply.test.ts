@@ -106,7 +106,7 @@ describe("buildItemSet", () => {
             championName: "Jinx",
             patchLabel: "16.22",
         });
-        expect(set.title).toBe("WPA Helper Jinx");
+        expect(set.title).toBe("Lock-In Jinx");
         expect(set.associatedChampions).toEqual([222]);
         expect(set.uid).toMatch(
             /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
@@ -127,7 +127,7 @@ describe("buildItemSet", () => {
         const theirs = { ...ours, uid: "player-made", title: "Mine" };
         const old = { ...ours, title: "old" };
         const merged = mergeItemSets([theirs, old], ours);
-        expect(merged.map((s) => s.title)).toEqual(["Mine", "WPA Helper Jinx"]);
+        expect(merged.map((s) => s.title)).toEqual(["Mine", "Lock-In Jinx"]);
     });
     test("drops the legacy-id set for the same champion only", () => {
         const ours = buildItemSet(items, {

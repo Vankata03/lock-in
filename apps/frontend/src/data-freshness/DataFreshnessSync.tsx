@@ -9,14 +9,14 @@ import {
 } from "solid-js";
 import { useMedia } from "../hooks/useMedia";
 import { createQuery, useQueryClient } from "@tanstack/solid-query";
-import { Role } from "@draftgap/core/src/models/Role";
-import { queuedAsAdc } from "@draftgap/core/src/patch/prewarm";
-import { championsToSpellCheck } from "@draftgap/core/src/patch/diff";
+import { Role } from "@lockin/core/src/models/Role";
+import { queuedAsAdc } from "@lockin/core/src/patch/prewarm";
+import { championsToSpellCheck } from "@lockin/core/src/patch/diff";
 import {
     gamePatchFromLabel,
     gamePatchOf,
     patchesDiffer,
-} from "@draftgap/core/src/patch/version";
+} from "@lockin/core/src/patch/version";
 import { ClientState, useLolClient } from "../contexts/LolClientContext";
 import { useUser } from "../contexts/UserContext";
 import { useDraft } from "../contexts/DraftContext";

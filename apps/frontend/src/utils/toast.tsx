@@ -75,7 +75,7 @@ export const createUpdateAvailableToast = (onSubmit: () => void) => {
             t={t}
             icon={arrowDownTray}
             title="Update available"
-            content="A new version of WPA Helper is available. The app will restart after updating."
+            content="A new version of Lock-In is available. The app will restart after updating."
             dismissText="Later"
             okText="Update"
             onSubmit={onSubmit}

@@ -4,12 +4,12 @@ import {
     deleteDatasetMatchupSynergyData,
     type Dataset,
     removeRankBias,
-} from "@draftgap/core/src/models/dataset/Dataset";
-import type { ItemData } from "@draftgap/core/src/models/dataset/ItemData";
+} from "@lockin/core/src/models/dataset/Dataset";
+import type { ItemData } from "@lockin/core/src/models/dataset/ItemData";
 import type {
     RuneData,
     RunePathData,
-} from "@draftgap/core/src/models/dataset/RuneData";
+} from "@lockin/core/src/models/dataset/RuneData";
 import { storeDataset } from "./storage/storage";
 import {
     getVersions,
@@ -22,7 +22,7 @@ import {
     getSummonerSpells,
     type RiotSummonerSpell,
 } from "./riot";
-import type { SummonerSpellData } from "@draftgap/core/src/models/dataset/SummonerSpellData";
+import type { SummonerSpellData } from "@lockin/core/src/models/dataset/SummonerSpellData";
 
 const BATCH_SIZE = 10;
 

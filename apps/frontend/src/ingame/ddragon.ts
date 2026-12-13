@@ -2,12 +2,12 @@ import {
     ChampionBook,
     DdragonChampion,
     championBookFromDdragon,
-} from "@draftgap/core/src/ingame/enemy-fit-items";
+} from "@lockin/core/src/ingame/enemy-fit-items";
 import {
     DdragonItem,
     ItemBook,
     itemBookFromDdragon,
-} from "@draftgap/core/src/ingame/items";
+} from "@lockin/core/src/ingame/items";
 
 const DDRAGON = "https://ddragon.leagueoflegends.com";
 

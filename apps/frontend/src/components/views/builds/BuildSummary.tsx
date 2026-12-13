@@ -1,23 +1,23 @@
 import { Component, For, JSX, Show } from "solid-js";
-import { ItemStage, RankedWpa } from "@draftgap/core/src/coachless/wpa";
+import { ItemStage, RankedWpa } from "@lockin/core/src/coachless/wpa";
 import {
     PathPick,
     PathStage,
     chooseSummonerSpells,
-} from "@draftgap/core/src/coachless/apply";
-import { Role, displayNameByRole } from "@draftgap/core/src/models/Role";
-import { Team } from "@draftgap/core/src/models/Team";
+} from "@lockin/core/src/coachless/apply";
+import { Role, displayNameByRole } from "@lockin/core/src/models/Role";
+import { Team } from "@lockin/core/src/models/Team";
 import { ChampionIcon } from "../../icons/ChampionIcon";
 import { cn } from "../../../utils/style";
 import { formatWpa, wpaTextClass } from "../../../utils/wpa-format";
 import { keepFlash } from "./ApplyBuildBar";
-import type { PatchTag } from "@draftgap/core/src/patch/confidence";
+import type { PatchTag } from "@lockin/core/src/patch/confidence";
 import {
     championPatchChanged,
     freshness,
     patchChangedNote,
 } from "../../../data-freshness/state";
-import { displayPatch } from "@draftgap/core/src/patch/version";
+import { displayPatch } from "@lockin/core/src/patch/version";
 import { PatchChangedTag } from "./PatchChangedTag";
 
 export type SummaryLookup = {

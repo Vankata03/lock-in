@@ -6,8 +6,8 @@ import {
     getVisibleChampionKey,
     useDraft,
 } from "../../contexts/DraftContext";
-import { Team } from "@draftgap/core/src/models/Team";
-import { ROLES, Role } from "@draftgap/core/src/models/Role";
+import { Team } from "@lockin/core/src/models/Team";
+import { ROLES, Role } from "@lockin/core/src/models/Role";
 import { linkByStatsSite } from "../../utils/sites";
 import { useUser } from "../../contexts/UserContext";
 import { useDraftAnalysis } from "../../contexts/DraftAnalysisContext";

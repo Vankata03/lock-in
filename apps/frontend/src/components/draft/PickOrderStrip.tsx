@@ -1,6 +1,6 @@
 import { Component, For, Show } from "solid-js";
-import { PickOrderPick } from "@draftgap/core/src/draft/pick-order";
-import { displayNameByRole, Role } from "@draftgap/core/src/models/Role";
+import { PickOrderPick } from "@lockin/core/src/draft/pick-order";
+import { displayNameByRole, Role } from "@lockin/core/src/models/Role";
 import { ClientState, useLolClient } from "../../contexts/LolClientContext";
 import { useDataset } from "../../contexts/DatasetContext";
 import { useDraftAnalysis } from "../../contexts/DraftAnalysisContext";

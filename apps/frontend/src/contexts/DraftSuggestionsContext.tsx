@@ -1,6 +1,6 @@
 import { JSXElement, createContext, createMemo, useContext } from "solid-js";
-import { getSuggestions } from "@draftgap/core/src/draft/suggestions";
-import { getBanSuggestions } from "@draftgap/core/src/draft/bans";
+import { getSuggestions } from "@lockin/core/src/draft/suggestions";
+import { getBanSuggestions } from "@lockin/core/src/draft/bans";
 import { useDraftAnalysis } from "./DraftAnalysisContext";
 import { useDataset } from "./DatasetContext";
 import { getVisibleChampionKey, useDraft } from "./DraftContext";

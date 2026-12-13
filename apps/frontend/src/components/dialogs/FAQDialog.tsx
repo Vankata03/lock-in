@@ -7,9 +7,9 @@ export function FAQDialog() {
                 <DialogTitle>FAQ</DialogTitle>
             </DialogHeader>
             <div>
-                <h2 class="text-lg font-semibold tracking-tight">What is WPA Helper?</h2>
+                <h2 class="text-lg font-semibold tracking-tight">What is Lock-In?</h2>
                 <p class="font-body">
-                    WPA Helper helps you draft and build. The Draft tab ranks
+                    Lock-In helps you draft and build. The Draft tab ranks
                     every champion you could pick by the win rate of the
                     resulting team. The Builds tab shows the runes, summoner
                     spells and items that add the most win probability for your
@@ -45,7 +45,7 @@ export function FAQDialog() {
             <div>
                 <h2 class="text-lg font-semibold tracking-tight">How does this work?</h2>
                 <p class="font-body">
-                    DraftGap analyzes a couple of statistics, the base winrates
+                    Lock-In analyzes a couple of statistics, the base winrates
                     of champions, the winrates of duo's within each team and
                     every matchup between the two teams. It calulates the
                     winrate of each team comp after picking a possible champion,
@@ -72,10 +72,10 @@ export function FAQDialog() {
 
             <div>
                 <h2 class="text-lg font-semibold tracking-tight">
-                    Does DraftGap have any shortcomings?
+                    Does Lock-In have any shortcomings?
                 </h2>
                 <p class="font-body">
-                    DraftGap is not perfect, and there are several things to
+                    Lock-In is not perfect, and there are several things to
                     keep in mind. The overall team comp identity is not taken
                     into account. The synergy of duos within a team are used in
                     the calculations, but the tool does not know about team comp
@@ -135,18 +135,6 @@ export function FAQDialog() {
                     are not seen often, but could be very strong.
                 </p>
             </div>
-
-            <p class="font-body font-bold">
-                If you have any other questions, feedback, bug reports or
-                feature requests, feel free to send an email to:{" "}
-                <a
-                    href="mailto:vigovlugt+draftgap@gmail.com"
-                    class="text-blue-500 font-normal"
-                    target="_blank"
-                >
-                    vigovlugt+draftgap@gmail.com
-                </a>
-            </p>
         </DialogContent>
     );
 }

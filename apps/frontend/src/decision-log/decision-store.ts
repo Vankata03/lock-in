@@ -8,15 +8,15 @@ import {
     isDecisionRecord,
     mergeDecisionRecords,
     withGameRecord,
-} from "@draftgap/core/src/decision-log/decision-record";
+} from "@lockin/core/src/decision-log/decision-record";
 import {
     gameStoreName,
     isGameRecord,
-} from "@draftgap/core/src/pool-comfort/game-record";
+} from "@lockin/core/src/pool-comfort/game-record";
 import {
     LockInSnapshot,
     lockInSnapshotStoreName,
-} from "@draftgap/core/src/snapshot/lockin-snapshot";
+} from "@lockin/core/src/snapshot/lockin-snapshot";
 import { getCurrentSummoner } from "../api/lcu-api";
 import { listStore, readStore, writeStore } from "../api/local-store";
 

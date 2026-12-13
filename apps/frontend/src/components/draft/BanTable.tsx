@@ -7,8 +7,8 @@ import {
     SortingState,
 } from "@tanstack/solid-table";
 import { createSignal, For, JSXElement, Show } from "solid-js";
-import { BanRoleThreat, BanSuggestion } from "@draftgap/core/src/draft/bans";
-import { displayNameByRole, Role } from "@draftgap/core/src/models/Role";
+import { BanRoleThreat, BanSuggestion } from "@lockin/core/src/draft/bans";
+import { displayNameByRole, Role } from "@lockin/core/src/models/Role";
 import { useDraft } from "../../contexts/DraftContext";
 import { useDataset } from "../../contexts/DatasetContext";
 import { useDraftFilters } from "../../contexts/DraftFiltersContext";
@@ -28,7 +28,7 @@ import { useLolClient } from "../../contexts/LolClientContext";
 import {
     dedupeBanSuggestions,
     teammateBanHovers,
-} from "@draftgap/core/src/champ-select/ban-dedup";
+} from "@lockin/core/src/champ-select/ban-dedup";
 import { AdviceGate } from "../../champ-select/AdviceGate";
 // eslint-disable-next-line
 tooltip;

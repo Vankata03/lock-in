@@ -15,7 +15,7 @@ use tauri::{AppHandle, Emitter, Manager, Url, WebviewUrl, WebviewWindowBuilder};
 const API_BASE: &str = "https://api.coachless.gg";
 const LOGIN_URL: &str = "https://coachless.gg/login-area/login";
 const LOGIN_WINDOW: &str = "coachless-login";
-const CAPTURE_HOST: &str = "wpa-helper.invalid";
+const CAPTURE_HOST: &str = "lock-in.invalid";
 const TOKEN_FILE: &str = "coachless-auth.json";
 const AUTH_CHANGED_EVENT: &str = "coachless-auth-changed";
 
@@ -38,7 +38,7 @@ const CAPTURE_SCRIPT: &str = r#"
         try {
             if (d && d.accessToken && d.refreshToken) {
                 var p = JSON.stringify({ accessToken: d.accessToken, refreshToken: d.refreshToken });
-                window.location.href = "https://wpa-helper.invalid/coachless-auth?d=" + encodeURIComponent(p);
+                window.location.href = "https://lock-in.invalid/coachless-auth?d=" + encodeURIComponent(p);
             }
         } catch (e) {}
     };

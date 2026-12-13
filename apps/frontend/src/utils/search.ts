@@ -1,5 +1,5 @@
-import { ChampionData } from "@draftgap/core/src/models/dataset/ChampionData";
-import { DraftGapConfig } from "@draftgap/core/src/models/user/Config";
+import { ChampionData } from "@lockin/core/src/models/dataset/ChampionData";
+import { LockInConfig } from "@lockin/core/src/models/user/Config";
 import { championName } from "./i18n";
 
 function normalizeSearch(str: string) {
@@ -9,7 +9,7 @@ function normalizeSearch(str: string) {
 export function championMatchesSearch(
     champion: ChampionData,
     search: string,
-    config: DraftGapConfig,
+    config: LockInConfig,
 ) {
     const str = normalizeSearch(search);
     return (

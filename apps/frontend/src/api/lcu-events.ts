@@ -3,16 +3,16 @@ import { listen } from "@tauri-apps/api/event";
 import {
     LcuEvent,
     lcuEventMatches,
-} from "@draftgap/core/src/client/lcu-events";
+} from "@lockin/core/src/client/lcu-events";
 
 export type {
     LcuEvent,
     LcuEventType,
-} from "@draftgap/core/src/client/lcu-events";
+} from "@lockin/core/src/client/lcu-events";
 export {
     lcuEventMatches,
     lcuEventValue,
-} from "@draftgap/core/src/client/lcu-events";
+} from "@lockin/core/src/client/lcu-events";
 
 /*
  * Events pushed by the Rust LCU WebSocket bridge (`lcu_ws.rs`). Subscribed

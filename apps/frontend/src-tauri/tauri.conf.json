@@ -41,8 +41,8 @@
         },
         "createUpdaterArtifacts": "v1Compatible"
     },
-    "productName": "WPA Helper",
-    "mainBinaryName": "WPAHelper",
+    "productName": "Lock-In",
+    "mainBinaryName": "LockIn",
     "version": "3.3.1",
     "identifier": "com.wpahelper.app",
     "plugins": {
@@ -59,7 +59,7 @@
                 "fullscreen": false,
                 "height": 850,
                 "resizable": true,
-                "title": "WPA Helper",
+                "title": "Lock-In",
                 "width": 1600,
                 "useHttpsScheme": true
             }
