@@ -1,5 +1,5 @@
 import { For, Show, createEffect } from "solid-js";
-import { Team } from "@draftgap/core/src/models/Team";
+import { Team } from "@lockin/core/src/models/Team";
 import { getPickedChampionKey, useDraft } from "../../../contexts/DraftContext";
 import { ChampionIcon } from "../../icons/ChampionIcon";
 import { cn } from "../../../utils/style";

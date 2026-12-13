@@ -1,5 +1,5 @@
 import { Component, Show } from "solid-js";
-import type { Confidence } from "@draftgap/core/src/coachless/wpa";
+import type { Confidence } from "@lockin/core/src/coachless/wpa";
 import { patchChangedNote } from "../../../data-freshness/state";
 import { cn } from "../../../utils/style";
 

@@ -1,11 +1,11 @@
-import type { ChampionData } from "@draftgap/core/src/models/dataset/ChampionData";
-import type { ChampionSynergyData } from "@draftgap/core/src/models/dataset/ChampionSynergyData";
-import type { ChampionMatchupData } from "@draftgap/core/src/models/dataset/ChampionMatchupData";
-import { getRoleFromString, Role } from "@draftgap/core/src/models/Role";
+import type { ChampionData } from "@lockin/core/src/models/dataset/ChampionData";
+import type { ChampionSynergyData } from "@lockin/core/src/models/dataset/ChampionSynergyData";
+import type { ChampionMatchupData } from "@lockin/core/src/models/dataset/ChampionMatchupData";
+import { getRoleFromString, Role } from "@lockin/core/src/models/Role";
 import {
     type ChampionRoleData,
     defaultChampionRoleData,
-} from "@draftgap/core/src/models/dataset/ChampionRoleData";
+} from "@lockin/core/src/models/dataset/ChampionRoleData";
 import { LOLALYTICS_ROLES, type LolalyticsRole } from "./roles";
 import { getLolalyticsQwikChampion } from "./qwik";
 import { getLolalyticsQwikChampion2 } from "./qwik-champion2";

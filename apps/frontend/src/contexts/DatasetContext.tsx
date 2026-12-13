@@ -7,7 +7,7 @@ import {
 import {
     DATASET_VERSION,
     Dataset,
-} from "@draftgap/core/src/models/dataset/Dataset";
+} from "@lockin/core/src/models/dataset/Dataset";
 import { createQuery } from "@tanstack/solid-query";
 
 type DatasetName = "30-days" | "current-patch";
@@ -59,9 +59,9 @@ function createDatasetContext() {
         dataset() !== undefined && dataset30Days() !== undefined;
 
     createEffect(() => {
-        (window as any).DRAFTGAP_DEBUG = (window as any).DRAFTGAP_DEBUG || {};
-        (window as any).DRAFTGAP_DEBUG.dataset = dataset;
-        (window as any).DRAFTGAP_DEBUG.dataset30Days = dataset30Days;
+        (window as any).LOCKIN_DEBUG = (window as any).LOCKIN_DEBUG || {};
+        (window as any).LOCKIN_DEBUG.dataset = dataset;
+        (window as any).LOCKIN_DEBUG.dataset30Days = dataset30Days;
     });
 
     return {

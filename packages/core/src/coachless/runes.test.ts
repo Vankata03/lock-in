@@ -134,7 +134,7 @@ test("fetchRunePage builds a full 9-rune page in LCU order", async () => {
     expect(secondaryCall?.body.mainTree).toBe(8000);
 
     const lcu = lcuRunePage(page, "Jinx");
-    expect(lcu.name).toBe("WPA Helper Jinx");
+    expect(lcu.name).toBe("Lock-In Jinx");
     expect(lcu.selectedPerkIds).toHaveLength(9);
     expect(lcu.current).toBe(true);
 });

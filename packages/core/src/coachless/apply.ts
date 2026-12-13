@@ -88,7 +88,7 @@ const BLOCKS: { stage: ItemStage; label: string }[] = [
 /** Items per block, best WPA first. Several so the player can still choose. */
 export const ITEMS_PER_BLOCK = 4;
 
-export const ITEM_SET_TITLE_PREFIX = "WPA Helper";
+export const ITEM_SET_TITLE_PREFIX = "Lock-In";
 
 /**
  * Stable UUID per champion, so re-saving replaces our own set. The client

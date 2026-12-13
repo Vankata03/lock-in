@@ -2,7 +2,6 @@ import { Icon } from "solid-heroicons";
 import { ellipsisVertical } from "solid-heroicons/solid";
 import {
     cog_6Tooth,
-    envelope,
     globeAlt,
     heart,
     questionMarkCircle,
@@ -39,7 +38,7 @@ export const OptionsDropdownMenu: Component<Props> = (props) => {
                 </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent class="w-56">
-                <DropdownMenuLabel>WPA Helper</DropdownMenuLabel>
+                <DropdownMenuLabel>Lock-In</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
                     <DropdownMenuItem
@@ -51,16 +50,6 @@ export const OptionsDropdownMenu: Component<Props> = (props) => {
                     <DropdownMenuItem onSelect={() => props.setShowFAQ(true)}>
                         <DropdownMenuIcon path={questionMarkCircle} />
                         <span>FAQ</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                        <a
-                            href="mailto:vigovlugt+draftgap@gmail.com"
-                            target="_blank"
-                            class="flex items-center"
-                        >
-                            <DropdownMenuIcon path={envelope} />
-                            <span>Contact</span>
-                        </a>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
                         <a
@@ -79,7 +68,7 @@ export const OptionsDropdownMenu: Component<Props> = (props) => {
                             class="flex items-center"
                         >
                             <DropdownMenuIcon path={heart} />
-                            <span>Donate</span>
+                            <span>Support DraftGap</span>
                         </a>
                     </DropdownMenuItem>
                 </DropdownMenuGroup>

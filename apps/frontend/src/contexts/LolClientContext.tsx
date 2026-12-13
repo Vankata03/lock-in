@@ -24,13 +24,13 @@ import {
     getFallbackReads,
     POLL_INTERVAL_MS,
     shouldPollChampSelect,
-} from "@draftgap/core/src/client/session-source";
-import { getRoleFromString, Role } from "@draftgap/core/src/models/Role";
+} from "@lockin/core/src/client/session-source";
+import { getRoleFromString, Role } from "@lockin/core/src/models/Role";
 import {
     getFollowTarget,
     getPickOrder,
-} from "@draftgap/core/src/draft/pick-order";
-import { Team } from "@draftgap/core/src/models/Team";
+} from "@lockin/core/src/draft/pick-order";
+import { Team } from "@lockin/core/src/models/Team";
 import {
     LolChampSelectChampSelectPlayerSelection,
     LolChampSelectChampSelectSession,
@@ -45,6 +45,7 @@ import { useMedia } from "../hooks/useMedia";
 import { useUser } from "./UserContext";
 import { useDraftFilters } from "./DraftFiltersContext";
 import { LolalyticsRole } from "../../../dataset/src/lolalytics/roles";
+import { STORAGE_KEYS } from "../utils/storage-keys";
 
 const createChampSelectSession = (): LolChampSelectChampSelectSession => ({
     actions: [],
@@ -336,10 +337,10 @@ export const createLolClientContext = () => {
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const checkImportFavourites = async () => {
-        const DRAFTGAP_IMPORT_FAVOURITES_LAST_ASKED =
-            "draftgap-import-favourites-last-asked";
+        const IMPORT_FAVOURITES_LAST_ASKED =
+            STORAGE_KEYS.importFavouritesLastAsked;
         const lastAsked = localStorage.getItem(
-            DRAFTGAP_IMPORT_FAVOURITES_LAST_ASKED,
+            IMPORT_FAVOURITES_LAST_ASKED,
         );
         if (lastAsked) {
             const lastAskedDate = new Date(lastAsked);
@@ -380,7 +381,7 @@ export const createLolClientContext = () => {
         });
 
         localStorage.setItem(
-            DRAFTGAP_IMPORT_FAVOURITES_LAST_ASKED,
+            IMPORT_FAVOURITES_LAST_ASKED,
             new Date().toISOString(),
         );
     };

@@ -12,7 +12,7 @@ import {
     INGAME_WINDOW_LABEL,
     inGameWindowAction,
     inGameWindowUrl,
-} from "@draftgap/core/src/ingame/window-lifecycle";
+} from "@lockin/core/src/ingame/window-lifecycle";
 import { useLolClient } from "../contexts/LolClientContext";
 
 async function openInGameWindow(gameId: number | undefined) {
@@ -22,7 +22,7 @@ async function openInGameWindow(gameId: number | undefined) {
     // does not take focus from the game when it opens.
     const win = new WebviewWindow(INGAME_WINDOW_LABEL, {
         url: inGameWindowUrl(gameId),
-        title: "WPA Helper · In game",
+        title: "Lock-In · In game",
         width: 400,
         height: 680,
         resizable: true,

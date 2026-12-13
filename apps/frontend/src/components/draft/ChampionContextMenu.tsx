@@ -6,8 +6,8 @@ import {
     star,
     userPlus,
 } from "solid-heroicons/solid-mini";
-import { Role } from "@draftgap/core/src/models/Role";
-import { Team } from "@draftgap/core/src/models/Team";
+import { Role } from "@lockin/core/src/models/Role";
+import { Team } from "@lockin/core/src/models/Team";
 import { useDraft } from "../../contexts/DraftContext";
 import { useDataset } from "../../contexts/DatasetContext";
 import { useUser } from "../../contexts/UserContext";

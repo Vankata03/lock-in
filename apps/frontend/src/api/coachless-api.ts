@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { CoachlessRequest } from "@draftgap/core/src/coachless/types";
+import { CoachlessRequest } from "@lockin/core/src/coachless/types";
 
 export type CoachlessStatus = {
     loggedIn: boolean;

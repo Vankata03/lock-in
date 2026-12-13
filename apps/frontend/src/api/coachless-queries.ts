@@ -1,9 +1,9 @@
 import { createRoot, createSignal } from "solid-js";
-import { Role } from "@draftgap/core/src/models/Role";
+import { Role } from "@lockin/core/src/models/Role";
 import {
     CoachlessTierPreset,
     COACHLESS_TIER_PRESETS,
-} from "@draftgap/core/src/coachless/types";
+} from "@lockin/core/src/coachless/types";
 import {
     BuildPath,
     ITEM_STAGES_IN_ORDER,
@@ -13,13 +13,14 @@ import {
     fetchRunesAndSpells,
     fetchStageItems,
     stageConditions,
-} from "@draftgap/core/src/coachless/wpa";
+} from "@lockin/core/src/coachless/wpa";
 import { QueryClient } from "@tanstack/solid-query";
-import { RankedWpa } from "@draftgap/core/src/coachless/wpa";
-import { fetchRuneTrees } from "@draftgap/core/src/coachless/runes";
+import { RankedWpa } from "@lockin/core/src/coachless/wpa";
+import { fetchRuneTrees } from "@lockin/core/src/coachless/runes";
 import { coachlessRequest } from "./coachless-api";
+import { STORAGE_KEYS } from "../utils/storage-keys";
 
-const TIER_STORAGE_KEY = "wpa-helper.coachless-tier";
+const TIER_STORAGE_KEY = STORAGE_KEYS.coachlessTier;
 
 /*
  * The rank bracket is not picked from the Player's solo-queue tier

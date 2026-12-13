@@ -4,7 +4,7 @@ import {
     sanitizeAllGameData,
     sanitizeEventData,
     sanitizePlayerList,
-} from "@draftgap/core/src/client/live-client";
+} from "@lockin/core/src/client/live-client";
 
 export type {
     LiveActivePlayer,
@@ -16,7 +16,7 @@ export type {
     LivePlayer,
     LiveScores,
     LiveTeam,
-} from "@draftgap/core/src/client/live-client";
+} from "@lockin/core/src/client/live-client";
 
 /*
  * In-game Live Client Data API. Every response goes through the core

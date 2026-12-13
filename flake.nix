@@ -1,5 +1,5 @@
 {
-  description = "DraftGap development environment";
+  description = "Lock-In development environment";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";

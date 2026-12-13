@@ -8,14 +8,14 @@ import {
 } from "solid-js";
 import { getVisibleChampionKey, TeamPick, useDraft } from "./DraftContext";
 import { useUser } from "./UserContext";
-import { getTeamDamageDistribution } from "@draftgap/core/src/damage-distribution/damage-distribution";
-import { analyzeDraft } from "@draftgap/core/src/draft/analysis";
-import { Team } from "@draftgap/core/src/models/Team";
-import { Role } from "@draftgap/core/src/models/Role";
-import { PickData } from "@draftgap/core/src/models/dataset/PickData";
+import { getTeamDamageDistribution } from "@lockin/core/src/damage-distribution/damage-distribution";
+import { analyzeDraft } from "@lockin/core/src/draft/analysis";
+import { Team } from "@lockin/core/src/models/Team";
+import { Role } from "@lockin/core/src/models/Role";
+import { PickData } from "@lockin/core/src/models/dataset/PickData";
 import predictRoles, {
     getTeamComps,
-} from "@draftgap/core/src/role/role-predictor";
+} from "@lockin/core/src/role/role-predictor";
 import { useDataset } from "./DatasetContext";
 import { useDraftFilters } from "./DraftFiltersContext";
 

@@ -1,6 +1,6 @@
 import { For, Show, createSignal } from "solid-js";
-import { Team } from "@draftgap/core/src/models/Team";
-import { ratingToWinrate } from "@draftgap/core/src/rating/ratings";
+import { Team } from "@lockin/core/src/models/Team";
+import { ratingToWinrate } from "@lockin/core/src/rating/ratings";
 import {
     getPickedChampionKey,
     getVisibleChampionKey,

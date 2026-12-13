@@ -1,11 +1,11 @@
-import { LcuItemSet, mergeItemSets } from "@draftgap/core/src/coachless/apply";
+import { LcuItemSet, mergeItemSets } from "@lockin/core/src/coachless/apply";
 import {
     NO_RUNE_PAGE_SLOT_MESSAGE,
     RunePageAdvice,
     decideRunePageWrite,
     lcuRunePage,
     lcuRunePageUpdate,
-} from "@draftgap/core/src/coachless/runes";
+} from "@lockin/core/src/coachless/runes";
 import {
     getCurrentSummoner,
     getPerkInventory,
@@ -44,7 +44,7 @@ export async function applyItemSet(set: LcuItemSet) {
 
 /**
  * Writes the rune page and makes it the current one. The app keeps a single
- * custom page whose name starts with "WPA Helper" and updates it in place
+ * custom page whose name starts with "Lock-In" and updates it in place
  * (PUT, same id). Without one, a page is created only when a custom slot is
  * free; otherwise nothing is written and the error asks the Player to rename
  * a page. The Player's other pages are never deleted or changed.

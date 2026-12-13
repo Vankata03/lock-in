@@ -1,5 +1,5 @@
 import { For, JSX, Show } from "solid-js";
-import { PoolComfort } from "@draftgap/core/src/pool-comfort/comfort";
+import { PoolComfort } from "@lockin/core/src/pool-comfort/comfort";
 import { tooltip } from "../directives/tooltip";
 // eslint-disable-next-line
 tooltip;

@@ -53,8 +53,8 @@ jobs:
                   VITE_GA_TAG: "G-967XTGK665"
               with:
                   tagName: ${{ github.ref_name }} # This only works if your workflow triggers on new tags.
-                  releaseName: "DraftGap v__VERSION__" # tauri-action replaces \_\_VERSION\_\_ with the app version.
-                  releaseBody: "# Download DraftGap\n[Windows](https://github.com/vigovlugt/draftgap/releases/download/v__VERSION__/DraftGap___VERSION___x64_en-US.msi)\n[Mac](https://github.com/vigovlugt/draftgap/releases/download/v__VERSION__/DraftGap.app.tar.gz)"
+                  releaseName: "Lock-In v__VERSION__" # tauri-action replaces \_\_VERSION\_\_ with the app version.
+                  releaseBody: "# Download Lock-In\n[Windows](https://github.com/vigovlugt/draftgap/releases/download/v__VERSION__/Lock-In___VERSION___x64_en-US.msi)\n[Mac](https://github.com/vigovlugt/draftgap/releases/download/v__VERSION__/Lock-In.app.tar.gz)"
                   projectPath: apps/frontend
                   tauriScript: bun run tauri
 

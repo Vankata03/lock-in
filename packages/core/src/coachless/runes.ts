@@ -401,7 +401,16 @@ export const SHARD_LAYOUT: Record<ShardRow, number[]> = {
     defense: [5011, 5013, 5001],
 };
 
-export const RUNE_PAGE_PREFIX = "WPA Helper";
+export const RUNE_PAGE_PREFIX = "Lock-In";
+
+/** Name prefixes the app used before the rename. Such a page is still ours and is renamed when updated. */
+const LEGACY_RUNE_PAGE_PREFIXES = ["WPA Helper"];
+
+function isOwnRunePageName(name: string) {
+    return [RUNE_PAGE_PREFIX, ...LEGACY_RUNE_PAGE_PREFIXES].some((p) =>
+        name.startsWith(p),
+    );
+}
 
 /** The client caps rune page names at this length. */
 export const RUNE_PAGE_NAME_MAX = 25;
@@ -467,7 +476,7 @@ export function decideRunePageWrite(
     inventory: RunePageInventory | null | undefined,
 ): RunePageWrite {
     const ours = pages.find(
-        (p) => p.isDeletable && p.name.startsWith(RUNE_PAGE_PREFIX),
+        (p) => p.isDeletable && isOwnRunePageName(p.name),
     );
     if (ours) return { kind: "update", pageId: ours.id };
     if (typeof inventory?.canAddCustomPage === "boolean") {

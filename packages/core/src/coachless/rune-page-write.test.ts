@@ -37,7 +37,7 @@ describe("lcuRunePageUpdate", () => {
     test("is the full page body with the existing id and current set", () => {
         expect(lcuRunePageUpdate(55, page, "Jinx")).toEqual({
             id: 55,
-            name: "WPA Helper Jinx",
+            name: "Lock-In Jinx",
             primaryStyleId: 8000,
             subStyleId: 8300,
             selectedPerkIds: [
@@ -58,16 +58,25 @@ describe("decideRunePageWrite", () => {
     test("our page exists: update it in place", () => {
         expect(
             decideRunePageWrite(
-                [preset(1), custom(50, "Mine"), custom(51, "WPA Helper Zeri")],
+                [preset(1), custom(50, "Mine"), custom(51, "Lock-In Zeri")],
                 { ownedPageCount: 2, canAddCustomPage: false },
             ),
         ).toEqual({ kind: "update", pageId: 51 });
     });
 
+    test("a page with the pre-rename name is still ours", () => {
+        expect(
+            decideRunePageWrite(
+                [preset(1), custom(50, "Mine"), custom(52, "WPA Helper Zeri")],
+                { ownedPageCount: 2, canAddCustomPage: false },
+            ),
+        ).toEqual({ kind: "update", pageId: 52 });
+    });
+
     test("a preset page named like ours is not ours", () => {
         expect(
             decideRunePageWrite(
-                [{ id: 2, name: "WPA Helper", isDeletable: false }],
+                [{ id: 2, name: "Lock-In", isDeletable: false }],
                 { ownedPageCount: 1, canAddCustomPage: false },
             ),
         ).toEqual({ kind: "no-slot" });

@@ -42,25 +42,25 @@ import {
     reliableFirst,
     selectInPath,
     stageConditions,
-} from "@draftgap/core/src/coachless/wpa";
+} from "@lockin/core/src/coachless/wpa";
 import {
     COACHLESS_TIER_PRESETS,
     CoachlessTierPreset,
-} from "@draftgap/core/src/coachless/types";
+} from "@lockin/core/src/coachless/types";
 import {
     RuneOverrides,
     chooseKeystone,
     pickBest,
     runePageFor,
-} from "@draftgap/core/src/coachless/runes";
+} from "@lockin/core/src/coachless/runes";
 import {
     FitBadge,
     ItemTraits,
     enemyProfile,
     fitBadges,
     itemTraitsFromDdragon,
-} from "@draftgap/core/src/coachless/enemy-fit";
-import { getTeamDamageDistribution } from "@draftgap/core/src/damage-distribution/damage-distribution";
+} from "@lockin/core/src/coachless/enemy-fit";
+import { getTeamDamageDistribution } from "@lockin/core/src/damage-distribution/damage-distribution";
 import { cn } from "../../../utils/style";
 import { useLolClient } from "../../../contexts/LolClientContext";
 import { ApplyBuildBar } from "./ApplyBuildBar";
@@ -70,9 +70,9 @@ import {
     itemsBefore,
     itemPathIds,
     recommendedItemPath,
-} from "@draftgap/core/src/coachless/apply";
+} from "@lockin/core/src/coachless/apply";
 import { formatCount, formatWpa } from "../../../utils/wpa-format";
-import type { PatchTag } from "@draftgap/core/src/patch/confidence";
+import type { PatchTag } from "@lockin/core/src/patch/confidence";
 import {
     itemTag,
     patchChangedNote,

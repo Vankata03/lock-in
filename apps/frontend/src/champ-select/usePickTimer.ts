@@ -9,7 +9,7 @@ import {
     pickTimerState,
     timerEndsAt,
     timerUpdateKey,
-} from "@draftgap/core/src/champ-select/timer";
+} from "@lockin/core/src/champ-select/timer";
 import { ClientState, useLolClient } from "../contexts/LolClientContext";
 
 const TICK_MS = 250;

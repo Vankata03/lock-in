@@ -1,6 +1,6 @@
 import { Component, For, JSX, Match, Show, Switch, createMemo } from "solid-js";
 import { useDataset } from "../../../contexts/DatasetContext";
-import { RankedWpa } from "@draftgap/core/src/coachless/wpa";
+import { RankedWpa } from "@lockin/core/src/coachless/wpa";
 import {
     KEYSTONE_STYLE,
     RUNE_MIN_GAMES,
@@ -17,7 +17,7 @@ import {
     pickSecondary,
     runePageFor,
     shardIconUrl,
-} from "@draftgap/core/src/coachless/runes";
+} from "@lockin/core/src/coachless/runes";
 import { cn } from "../../../utils/style";
 import {
     formatCount,

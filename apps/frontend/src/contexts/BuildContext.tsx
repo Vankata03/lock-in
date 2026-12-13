@@ -7,15 +7,15 @@ import {
     createSignal,
     useContext,
 } from "solid-js";
-import { analyzeBuild } from "@draftgap/core/src/builds/analysis";
-import { fetchBuildData } from "@draftgap/core/src/builds/data";
+import { analyzeBuild } from "@lockin/core/src/builds/analysis";
+import { fetchBuildData } from "@lockin/core/src/builds/data";
 import {
     PartialBuildDataset,
     FullBuildDataset,
-} from "@draftgap/core/src/models/build/BuildDataset";
+} from "@lockin/core/src/models/build/BuildDataset";
 import { getPickedChampionKey, useDraft } from "./DraftContext";
-import { Team } from "@draftgap/core/src/models/Team";
-import { BuildEntity } from "@draftgap/core/src/models/build/BuildEntity";
+import { Team } from "@lockin/core/src/models/Team";
+import { BuildEntity } from "@lockin/core/src/models/build/BuildEntity";
 import { useDraftAnalysis } from "./DraftAnalysisContext";
 import { useDataset } from "./DatasetContext";
 import { useDraftView } from "./DraftViewContext";
@@ -162,9 +162,9 @@ export function createBuildContext() {
     const partialBuildDataset = () => query.data?.[0];
     const fullBuildDataset = () => query.data?.[1];
 
-    (window as any).DRAFTGAP_DEBUG.fullBuildDataset = fullBuildDataset;
+    (window as any).LOCKIN_DEBUG.fullBuildDataset = fullBuildDataset;
 
-    (window as any).DRAFTGAP_DEBUG.partialBuildDataset = partialBuildDataset;
+    (window as any).LOCKIN_DEBUG.partialBuildDataset = partialBuildDataset;
 
     const buildAnalysisResult = createMemo(() => {
         if (!query.data || !dataset() || !dataset30Days()) {

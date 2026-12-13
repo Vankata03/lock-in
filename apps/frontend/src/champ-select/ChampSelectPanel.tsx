@@ -1,5 +1,5 @@
 import { Component, Show, createEffect, createMemo, onCleanup } from "solid-js";
-import { Role } from "@draftgap/core/src/models/Role";
+import { Role } from "@lockin/core/src/models/Role";
 import { ClientState, useLolClient } from "../contexts/LolClientContext";
 import { useDataset } from "../contexts/DatasetContext";
 import { useDraftView } from "../contexts/DraftViewContext";

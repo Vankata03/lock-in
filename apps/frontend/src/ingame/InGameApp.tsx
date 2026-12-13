@@ -11,15 +11,15 @@ import {
     InGameContext,
     InGameState,
     stepInGame,
-} from "@draftgap/core/src/ingame/advice";
-import type { BuyMoment } from "@draftgap/core/src/ingame/buy-moments";
-import type { RuneDiff } from "@draftgap/core/src/ingame/rune-check";
-import { gameIdFromSearch } from "@draftgap/core/src/ingame/window-lifecycle";
+} from "@lockin/core/src/ingame/advice";
+import type { BuyMoment } from "@lockin/core/src/ingame/buy-moments";
+import type { RuneDiff } from "@lockin/core/src/ingame/rune-check";
+import { gameIdFromSearch } from "@lockin/core/src/ingame/window-lifecycle";
 import {
     LOCKIN_SNAPSHOT_VERSION,
     LockInSnapshot,
     lockInSnapshotStoreName,
-} from "@draftgap/core/src/snapshot/lockin-snapshot";
+} from "@lockin/core/src/snapshot/lockin-snapshot";
 import { getAllGameData } from "../api/live-client-api";
 import { listStore, readStore } from "../api/local-store";
 import { InGameStatic, fetchInGameStatic, itemIconUrl } from "./ddragon";

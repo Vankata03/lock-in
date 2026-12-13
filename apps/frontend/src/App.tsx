@@ -37,7 +37,6 @@ import { LoadingIcon } from "./components/icons/LoadingIcon";
 import { DialogTrigger, Dialog } from "./components/common/Dialog";
 import SettingsDialog from "./components/dialogs/SettingsDialog";
 import { FAQDialog } from "./components/dialogs/FAQDialog";
-import { DesktopAppDialog } from "./components/dialogs/DesktopAppDialog";
 import { UpdateDialog } from "./components/dialogs/UpdateDialog";
 import { OptionsDropdownMenu } from "./components/OptionsMenu";
 import { useDraftAnalysis } from "./contexts/DraftAnalysisContext";
@@ -74,7 +73,6 @@ const App: Component = () => {
 
     const [showSettings, setShowSettings] = createSignal(false);
     const [showFAQ, setShowFAQ] = createSignal(false);
-    const [showDownloadModal, setShowDownloadModal] = createSignal(false);
 
     const timeAgo = () =>
         dataset()
@@ -254,7 +252,7 @@ const App: Component = () => {
                             </svg>
                         </span>
                         <span class="text-[15px] font-semibold tracking-tight leading-none text-neutral-50">
-                            WPA Helper
+                            Lock-In
                         </span>
                     </h1>
                     <Show when={!isMobileLayout()}>
@@ -278,15 +276,7 @@ const App: Component = () => {
                             Updated {timeAgo()}
                         </span>
                     </div>
-                    <Dialog
-                        open={showDownloadModal()}
-                        onOpenChange={setShowDownloadModal}
-                    >
-                        <DesktopAppDialog open={showDownloadModal()} />
-                    </Dialog>
-                    <LolClientStatusBadge
-                        setShowDownloadModal={setShowDownloadModal}
-                    />
+                    <LolClientStatusBadge />
                     <div class="flex items-center gap-0.5 pl-1">
                         <LanguageDropdownMenu />
                         <Dialog

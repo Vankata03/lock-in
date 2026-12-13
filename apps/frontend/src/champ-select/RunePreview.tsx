@@ -1,6 +1,6 @@
 import { Component, For, Show, createMemo } from "solid-js";
 import { createQuery } from "@tanstack/solid-query";
-import { Role } from "@draftgap/core/src/models/Role";
+import { Role } from "@lockin/core/src/models/Role";
 import {
     KEYSTONE_STYLE,
     RuneSlot,
@@ -8,7 +8,7 @@ import {
     chooseKeystone,
     runePageFor,
     shardIconUrl,
-} from "@draftgap/core/src/coachless/runes";
+} from "@lockin/core/src/coachless/runes";
 import {
     coachlessTier,
     patchQueryOptions,

@@ -3,7 +3,7 @@ import type {
     DdragonChampionFile,
     DdragonItemFile,
     DdragonRuneTree,
-} from "@draftgap/core/src/patch/diff";
+} from "@lockin/core/src/patch/diff";
 
 const DDRAGON = "https://ddragon.leagueoflegends.com";
 

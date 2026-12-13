@@ -6,12 +6,13 @@ import {
     useContext,
 } from "solid-js";
 import { createStore } from "solid-js/store";
-import { Role } from "@draftgap/core/src/models/Role";
-import { DraftGapConfig } from "@draftgap/core/src/models/user/Config";
+import { Role } from "@lockin/core/src/models/Role";
+import { LockInConfig } from "@lockin/core/src/models/user/Config";
+import { STORAGE_KEYS } from "../utils/storage-keys";
 
 type FavouritePick = `${string}:${Role}`;
 
-const DEFAULT_CONFIG: DraftGapConfig = {
+const DEFAULT_CONFIG: LockInConfig = {
     // DRAFT CONFIG
     ignoreChampionWinrates: false,
     riskLevel: "medium",
@@ -33,15 +34,15 @@ const DEFAULT_CONFIG: DraftGapConfig = {
     disableLeagueClientIntegration: false,
 };
 
-const FAVOURITE_PICKS_KEY = "draftgap-favourite-picks";
-const CONFIG_KEY = "draftgap-config";
+const FAVOURITE_PICKS_KEY = STORAGE_KEYS.favouritePicks;
+const CONFIG_KEY = STORAGE_KEYS.config;
 
 function createConfig() {
     const partialInitialConfig = JSON.parse(
         localStorage.getItem(CONFIG_KEY) || "{}",
     );
 
-    const [config, setConfig] = createStore<DraftGapConfig>({
+    const [config, setConfig] = createStore<LockInConfig>({
         ...DEFAULT_CONFIG,
         ...partialInitialConfig,
     });
@@ -61,7 +62,7 @@ function createFavouritePicks() {
     >(new Set(favouriteInitialParsed));
     createEffect(() => {
         localStorage.setItem(
-            "draftgap-favourite-picks",
+            FAVOURITE_PICKS_KEY,
             JSON.stringify([...favouritePicks()]),
         );
     });

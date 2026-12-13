@@ -1,21 +1,22 @@
 import { QueryClient } from "@tanstack/solid-query";
-import { Role } from "@draftgap/core/src/models/Role";
-import { CoachlessTierPreset } from "@draftgap/core/src/coachless/types";
+import { Role } from "@lockin/core/src/models/Role";
+import { CoachlessTierPreset } from "@lockin/core/src/coachless/types";
 import {
     PrewarmLog,
     planPrewarm,
     recordPrewarm,
-} from "@draftgap/core/src/patch/prewarm";
+} from "@lockin/core/src/patch/prewarm";
 import {
     isBuildWpaCached,
     patchQueryOptions,
     prefetchBuildWpa,
 } from "../api/coachless-queries";
+import { STORAGE_KEYS } from "../utils/storage-keys";
 
 /** Pause between champions, to keep Coachless request volume low. */
 export const PREWARM_DELAY_MS = 1500;
 
-const LOG_KEY = "wpa-helper.coachless-prewarm";
+const LOG_KEY = STORAGE_KEYS.coachlessPrewarm;
 
 function readLog(): PrewarmLog {
     try {

@@ -1,6 +1,6 @@
 import { For } from "solid-js";
 import { getPickedChampionKey, useDraft } from "../../contexts/DraftContext";
-import { Team } from "@draftgap/core/src/models/Team";
+import { Team } from "@lockin/core/src/models/Team";
 
 const TEAMS = ["ally", "opponent"] as const;
 

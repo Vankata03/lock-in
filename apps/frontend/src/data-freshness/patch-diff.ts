@@ -7,8 +7,8 @@ import {
     championsToSpellCheck,
     patchDiffKey,
     withSpellCheck,
-} from "@draftgap/core/src/patch/diff";
-import { ddragonVersionFor } from "@draftgap/core/src/patch/version";
+} from "@lockin/core/src/patch/diff";
+import { ddragonVersionFor } from "@lockin/core/src/patch/version";
 import {
     fetchChampionDetail,
     fetchChampions,
