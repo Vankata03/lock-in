@@ -69,13 +69,32 @@ export const createMustSelectToast = () => {
     );
 };
 
-export const createUpdateAvailableToast = (onSubmit: () => void) => {
+export const createUpToDateToast = () => {
+    return toast.custom(
+        (t) => (
+            <Toast
+                t={t}
+                icon={check}
+                title="Up to date"
+                content={`You are on the latest version of Lock-In (v${APP_VERSION}).`}
+            />
+        ),
+        {
+            duration: 3000,
+        },
+    );
+};
+
+export const createUpdateAvailableToast = (
+    onSubmit: () => void,
+    version: string,
+) => {
     return toast.custom((t) => (
         <Toast
             t={t}
             icon={arrowDownTray}
             title="Update available"
-            content="A new version of Lock-In is available. The app will restart after updating."
+            content={`Lock-In v${version} is available. The app will restart after updating.`}
             dismissText="Later"
             okText="Update"
             onSubmit={onSubmit}
