@@ -1,3 +1,5 @@
 node_modules/
 .env
 .turbo
+# Local secrets (updater signing key), never commit
+pass.txt
