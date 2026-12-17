@@ -43,7 +43,7 @@
     },
     "productName": "Lock-In",
     "mainBinaryName": "LockIn",
-    "version": "3.4.0",
+    "version": "3.5.0",
     "identifier": "com.wpahelper.app",
     "plugins": {
         "updater": {
