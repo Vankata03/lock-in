@@ -94,47 +94,79 @@ describe("buildItemSet", () => {
         third: [],
         late: [],
     };
+    const pick = (stat: RankedWpa) => ({ stat, chosen: false });
     const items: ItemWpaByStage = {
         ...empty,
-        first: [r(1, 0.1), r(2, 0.9), r(3, 5, "low")],
-        boots: [r(3006, 0.2)],
+        first: [r(1, 2), r(2, 1.5), r(4, 0.2), r(5, 0.1), r(3, 5, "low")],
+        boots: [r(3006, 0.2), r(3111, -0.5)],
+        second: [r(2, 1.4), r(6, 1)],
+        late: [r(7, 1.1), r(8, 0.9), r(9, 0.5), r(10, 0.1), r(1, 3)],
+    };
+    const path = {
+        first: pick(items.first[0]!),
+        boots: pick(items.boots[0]!),
+        second: pick(items.second[1]!),
+    };
+    const opts = {
+        championId: 222,
+        championName: "Jinx",
+        patchLabel: "16.22",
     };
 
-    test("blocks in build order, reliable only, best WPA first, empty blocks dropped", () => {
-        const set = buildItemSet(items, {
-            championId: 222,
-            championName: "Jinx",
-            patchLabel: "16.22",
-        });
+    test("first block is the recommended build, in buy order", () => {
+        const set = buildItemSet({ path, items }, opts);
         expect(set.title).toBe("Lock-In Jinx");
         expect(set.associatedChampions).toEqual([222]);
         expect(set.uid).toMatch(
             /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
         );
-        expect(set.blocks.map((b) => b.type)).toEqual([
-            "1st item (WPA, patch 16.22)",
-            "Boots (WPA, patch 16.22)",
+        expect(set.blocks[0]).toEqual({
+            type: "Build · patch 16.22",
+            items: [
+                { id: "1", count: 1 },
+                { id: "3006", count: 1 },
+                { id: "6", count: 1 },
+            ],
+        });
+    });
+
+    test("one row per stage; close positive or fitting swaps, reliable only, no starter, each item once", () => {
+        const set = buildItemSet(
+            {
+                path: { ...path, starter: pick(r(1055, 1)) },
+                items: { ...items, starter: [r(1055, 1), r(1054, 0.9)] },
+                badges: (id) => (id === 5 ? ["vs AP"] : []),
+            },
+            opts,
+        );
+        const row = (type: string, ids: number[]) => ({
+            type,
+            items: ids.map((id) => ({ id: String(id), count: 1 })),
+        });
+        expect(set.blocks.slice(1)).toEqual([
+            row("1st alt +1.50 / +0.10 vs AP", [2, 5]),
+            row("4th+ +1.10 / +0.90 / +0.50", [7, 8, 9]),
         ]);
-        expect(set.blocks[0]!.items.map((i) => i.id)).toEqual(["2", "1"]);
+    });
+
+    test("block titles stay short enough for the shop", () => {
+        const set = buildItemSet(
+            { path, items, badges: () => ["vs tanks", "vs AD"] },
+            opts,
+        );
+        for (const b of set.blocks)
+            expect(b.type.length).toBeLessThanOrEqual(30);
     });
 
     test("merge replaces only our set for the same champion", () => {
-        const ours = buildItemSet(items, {
-            championId: 222,
-            championName: "Jinx",
-            patchLabel: "16.22",
-        });
+        const ours = buildItemSet({ path, items }, opts);
         const theirs = { ...ours, uid: "player-made", title: "Mine" };
         const old = { ...ours, title: "old" };
         const merged = mergeItemSets([theirs, old], ours);
         expect(merged.map((s) => s.title)).toEqual(["Mine", "Lock-In Jinx"]);
     });
     test("drops the legacy-id set for the same champion only", () => {
-        const ours = buildItemSet(items, {
-            championId: 222,
-            championName: "Jinx",
-            patchLabel: "16.22",
-        });
+        const ours = buildItemSet({ path, items }, opts);
         const legacyJinx = { ...ours, uid: "wpa-helper-222" };
         const legacyZeri = {
             ...ours,

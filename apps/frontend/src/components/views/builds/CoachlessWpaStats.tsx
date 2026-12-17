@@ -68,7 +68,6 @@ import { RunePageBoard } from "./RunePageBoard";
 import { BuildSummary } from "./BuildSummary";
 import {
     itemsBefore,
-    itemPathIds,
     recommendedItemPath,
 } from "@lockin/core/src/coachless/apply";
 import { formatCount, formatWpa } from "../../../utils/wpa-format";
@@ -628,7 +627,8 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
                             championKey={championKey()!}
                             role={championRole()!}
                             isOwnPick={isOwnPick()}
-                            itemPath={itemPathIds(itemPath())}
+                            itemPath={itemPath()}
+                            itemBadges={itemBadges}
                             runePage={
                                 runeTreesQuery.isPlaceholderData ||
                                 runePage().page?.missing.length
@@ -1045,7 +1045,9 @@ const WpaCard: Component<{
                                                     when={tagOf(s).patchChanged}
                                                 >
                                                     <PatchChangedTag
-                                                        confidence={s.confidence}
+                                                        confidence={
+                                                            s.confidence
+                                                        }
                                                         displayConfidence={
                                                             tagOf(s)
                                                                 .displayConfidence

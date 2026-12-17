@@ -76,17 +76,33 @@ export type LcuItemSet = {
     uid: string;
 };
 
-const BLOCKS: { stage: ItemStage; label: string }[] = [
-    { stage: "starter", label: "Starter" },
-    { stage: "first", label: "1st item" },
-    { stage: "boots", label: "Boots" },
-    { stage: "second", label: "2nd item" },
-    { stage: "third", label: "3rd item" },
-    { stage: "late", label: "4th+ item" },
-];
+/** Short stage names; block titles in the in-game shop have little room. */
+const STAGE_LABEL: Record<ItemStage, string> = {
+    starter: "Start",
+    first: "1st",
+    boots: "Boots",
+    second: "2nd",
+    third: "3rd",
+    late: "4th+",
+};
 
-/** Items per block, best WPA first. Several so the player can still choose. */
-export const ITEMS_PER_BLOCK = 4;
+/** Stages that get a swap row. The starter is bought once, so it gets none. */
+const SWAP_STAGES = [
+    "first",
+    "boots",
+    "second",
+    "third",
+    "late",
+] as const satisfies readonly ItemStage[];
+
+/** A swap within this many WPA points of the build's pick counts as close. */
+export const CLOSE_WPA = 0.5;
+/** Swaps per stage row, at most. */
+export const SWAPS_PER_STAGE = 2;
+/** Items in the 4th+ row. */
+export const LATE_ITEMS = 3;
+/** Longest block title the shop shows whole. */
+export const MAX_TITLE = 30;
 
 export const ITEM_SET_TITLE_PREFIX = "Lock-In";
 
@@ -98,22 +114,99 @@ export function itemSetUid(championId: number) {
     return `0a7e1b00-0000-4000-8000-${String(championId).padStart(12, "0")}`;
 }
 
-/** One item set for the client: a block per build stage, reliable items only, WPA order. */
+/** WPA in percentage points, signed, like the app shows it: +1.04. */
+function wpaText(wpa: number) {
+    return `${wpa > 0 ? "+" : ""}${wpa.toFixed(2)}`;
+}
+
+/**
+ * Items worth showing next to `pick` in the shop: reliable, not already in
+ * the build, and either fitting the enemy team, or with a positive WPA
+ * within `CLOSE_WPA` of the pick. Best WPA first.
+ */
+function swapsFor(
+    stats: RankedWpa[],
+    pick: RankedWpa | undefined,
+    taken: Set<number>,
+    badges: (id: number) => readonly string[],
+    max: number,
+) {
+    return reliable(stats)
+        .filter((s) => !taken.has(s.id))
+        .filter(
+            (s) =>
+                badges(s.id).length > 0 ||
+                (s.wpa > 0 && (!pick || pick.wpa - s.wpa <= CLOSE_WPA)),
+        )
+        .sort((a, b) => b.wpa - a.wpa)
+        .slice(0, max);
+}
+
+/**
+ * The item set for the in-game shop. The shop shows block titles but no
+ * text per item, so:
+ * - The first block is the recommended build, in buy order, exactly as the
+ *   app shows it.
+ * - After it, one row per stage holds that stage's swaps. The title lists
+ *   each swap's WPA, and its Enemy Fit label if it has one, in the same
+ *   order as the items: `2nd alt +0.40 / +0.10 vs AP`.
+ * - The 4th+ stage has no pick in the build, so its row lists the best
+ *   items with a positive WPA.
+ * Titles stay within `MAX_TITLE` characters; a row drops its last swap
+ * rather than run longer.
+ */
 export function buildItemSet(
-    items: ItemWpaByStage,
+    build: {
+        path: Partial<Record<PathStage, PathPick>>;
+        items: ItemWpaByStage;
+        /** Enemy Fit labels for an item; none when the enemy is unknown. */
+        badges?: (id: number) => readonly string[];
+    },
     opts: { championId: number; championName: string; patchLabel: string },
 ): LcuItemSet {
+    const badges = build.badges ?? (() => []);
+    const pathIds = itemPathIds(build.path);
+    const taken = new Set(pathIds);
+
+    const blocks: LcuItemSet["blocks"] = [];
+    if (pathIds.length > 0)
+        blocks.push({
+            type: `Build · patch ${opts.patchLabel}`,
+            items: pathIds.map((id) => ({ id: String(id), count: 1 })),
+        });
+
+    for (const stage of SWAP_STAGES) {
+        const late = stage === "late";
+        let list = swapsFor(
+            build.items[stage] ?? [],
+            late ? undefined : build.path[stage]?.stat,
+            taken,
+            badges,
+            late ? LATE_ITEMS : SWAPS_PER_STAGE,
+        );
+        const title = (l: RankedWpa[]) =>
+            `${STAGE_LABEL[stage]}${late ? "" : " alt"} ${l
+                .map((s) => {
+                    const fit = badges(s.id)[0];
+                    return `${wpaText(s.wpa)}${fit ? ` ${fit}` : ""}`;
+                })
+                .join(" / ")}`;
+        while (list.length > 1 && title(list).length > MAX_TITLE)
+            list = list.slice(0, -1);
+        if (list.length === 0) continue;
+        // An item shows up once, at its earliest stage.
+        list.forEach((s) => taken.add(s.id));
+        blocks.push({
+            type: title(list),
+            items: list.map((s) => ({ id: String(s.id), count: 1 })),
+        });
+    }
+
     return {
         title: `${ITEM_SET_TITLE_PREFIX} ${opts.championName}`,
         associatedChampions: [opts.championId],
         associatedMaps: [11],
-        blocks: BLOCKS.map(({ stage, label }) => ({
-            type: `${label} (WPA, patch ${opts.patchLabel})`,
-            items: reliable(items[stage])
-                .sort((a, b) => b.wpa - a.wpa)
-                .slice(0, ITEMS_PER_BLOCK)
-                .map((s) => ({ id: String(s.id), count: 1 })),
-        })).filter((b) => b.items.length > 0),
+        blocks,
         map: "any",
         mode: "any",
         preferredItemSlots: [],

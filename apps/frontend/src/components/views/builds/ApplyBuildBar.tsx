@@ -8,8 +8,11 @@ import {
 import { BuildWpa } from "@lockin/core/src/coachless/wpa";
 import { Role } from "@lockin/core/src/models/Role";
 import {
+    PathPick,
+    PathStage,
     buildItemSet,
     chooseSummonerSpells,
+    itemPathIds,
 } from "@lockin/core/src/coachless/apply";
 import { useLolClient } from "../../../contexts/LolClientContext";
 import { useDataset } from "../../../contexts/DatasetContext";
@@ -64,8 +67,10 @@ export const ApplyBuildBar: Component<{
     isOwnPick: boolean;
     /** Undefined while the rune page is loading or unavailable. */
     runePage?: RunePageAdvice;
-    /** Recommended item path, in buy order (item ids). */
-    itemPath: number[];
+    /** Recommended item path, one pick per stage. */
+    itemPath: Partial<Record<PathStage, PathPick>>;
+    /** Enemy Fit labels for an item, written into the item set's titles. */
+    itemBadges?: (id: number) => readonly string[];
 }> = (props) => {
     const { clientState, champSelectSession } = useLolClient();
     const { dataset } = useDataset();
@@ -100,7 +105,7 @@ export const ApplyBuildBar: Component<{
             buildWpa: props.data,
             runePage: props.runePage,
             spells: spells(),
-            itemPath: props.itemPath,
+            itemPath: itemPathIds(props.itemPath),
         });
     });
 
@@ -133,11 +138,18 @@ export const ApplyBuildBar: Component<{
 
     const onApplyItemSet = () => {
         const name = championName();
-        const set = buildItemSet(props.data.items, {
-            championId: Number(props.championKey),
-            championName: name,
-            patchLabel: props.data.patch.label,
-        });
+        const set = buildItemSet(
+            {
+                path: props.itemPath,
+                items: props.data.items,
+                badges: props.itemBadges,
+            },
+            {
+                championId: Number(props.championKey),
+                championName: name,
+                patchLabel: props.data.patch.label,
+            },
+        );
         void run(
             `Item set "${set.title}" saved. Find it in the in-game shop.`,
             () => applyItemSet(set),
