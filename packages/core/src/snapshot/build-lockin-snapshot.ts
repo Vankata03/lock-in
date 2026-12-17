@@ -85,6 +85,8 @@ export type LockInSnapshotInput = {
     draft: LockInDraft;
     /** Ignored unless it is for `championKey`. */
     advice?: OwnBuildAdvice;
+    /** See `LockInSnapshot.runesSavedByPlayer`. */
+    runesSavedByPlayer?: boolean;
 };
 
 export function buildLockInSnapshot(
@@ -106,12 +108,35 @@ export function buildLockInSnapshot(
         bans: input.draft.bans,
         coachlessPatch: advice?.buildWpa.patch.label,
         buildWpa: advice?.buildWpa,
+        ...(input.runesSavedByPlayer ? { runesSavedByPlayer: true } : {}),
         recommended: {
             runePage: advice?.runePage,
             spells: advice?.spells,
             itemPath: advice?.itemPath ?? [],
         },
     };
+}
+
+/** The client rune page fields (LCU `lol-perks/v1/currentpage`) a save changes. */
+export type ClientRunePage = {
+    id: number;
+    primaryStyleId: number;
+    subStyleId: number;
+    selectedPerkIds: number[];
+};
+
+/**
+ * Identifies the client's current rune page and its contents. Two reads
+ * differ when the Player saved changes or switched to another page.
+ */
+export function clientRunePageSignature(page: ClientRunePage | null) {
+    if (!page) return null;
+    return JSON.stringify([
+        page.id,
+        page.primaryStyleId,
+        page.subStyleId,
+        page.selectedPerkIds,
+    ]);
 }
 
 /**

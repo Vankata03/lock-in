@@ -16,11 +16,13 @@ import { useCoachlessStatus } from "../hooks/useCoachlessStatus";
 import { coachlessTier, prefetchBuildWpa } from "../api/coachless-queries";
 import {
     buildLockInSnapshot,
+    clientRunePageSignature,
     draftFromChampSelect,
     lockInSnapshotSignature,
 } from "@lockin/core/src/snapshot/build-lockin-snapshot";
 import type { LockInSnapshot } from "@lockin/core/src/snapshot/lockin-snapshot";
 import { ownBuildAdvice, saveLockInSnapshot } from "../api/lockin-snapshot";
+import { getCurrentRunePage } from "../api/lcu-api";
 import { useAdviceEnabled } from "../champ-select/useChampSelectQueue";
 
 /**
@@ -32,6 +34,9 @@ const SNAPSHOT_ADVICE_WAIT_MS = 20_000;
 
 /** A snapshot is written once its content has not changed for this long. */
 const SNAPSHOT_SETTLE_MS = 1500;
+
+/** How often champion select reads the client's current rune page. */
+const RUNE_PAGE_POLL_MS = 2000;
 
 const POSITION_TO_ROLE: Record<string, Role> = {
     top: Role.Top,
@@ -49,6 +54,8 @@ const POSITION_TO_ROLE: Record<string, Role> = {
  *   (final draft and Build Advice) under `snapshots/<gameId>`, again each
  *   time its content changes (an enemy pick after lock-in, a trade, the
  *   Coachless data arriving). Nothing is applied to the client.
+ *   When the Player saves or switches their rune page during champion
+ *   select, the snapshot says so and the in-game rune check stays quiet.
  * Renders nothing.
  */
 export const ChampSelectAutoFocus: Component = () => {
@@ -176,8 +183,66 @@ export const ChampSelectAutoFocus: Component = () => {
             onCleanup(() => clearTimeout(timer));
         }),
     );
+    // Rune page saves: the client's current page is read through champion
+    // select; any change from the first read means the Player chose their
+    // own runes.
+    const [runesSaved, setRunesSaved] = createSignal(false);
+    createEffect(
+        on(
+            () => clientState() === ClientState.InChampSelect,
+            (inChampSelect) => {
+                if (!inChampSelect) return;
+                setRunesSaved(false);
+                let baseline: string | undefined;
+                let stopped = false;
+                const read = async () => {
+                    try {
+                        return clientRunePageSignature(
+                            await getCurrentRunePage(),
+                        );
+                    } catch {
+                        return null;
+                    }
+                };
+                const check = async () => {
+                    const signature = await read();
+                    if (stopped || signature === null) return;
+                    if (baseline === undefined) baseline = signature;
+                    else if (signature !== baseline) setRunesSaved(true);
+                };
+                void check();
+                const timer = setInterval(check, RUNE_PAGE_POLL_MS);
+                onCleanup(() => {
+                    stopped = true;
+                    clearInterval(timer);
+                    // A save in the last seconds of champion select: mark
+                    // the snapshot already written.
+                    if (baseline === undefined || runesSaved()) return;
+                    const before = baseline;
+                    void read().then((signature) => {
+                        if (signature === null || signature === before) return;
+                        setRunesSaved(true);
+                        const last = lastSaved;
+                        if (!last || last.runesSavedByPlayer) return;
+                        lastSaved = { ...last, runesSavedByPlayer: true };
+                        saveLockInSnapshot({
+                            ...lastSaved,
+                            createdAt: Date.now(),
+                        }).catch((e) =>
+                            console.warn(
+                                "Could not save the lock-in snapshot",
+                                e,
+                            ),
+                        );
+                    });
+                });
+            },
+        ),
+    );
+
     // Writes wait until the content has been still for a moment, so data
     // that loads in steps (the rune page after the items) gives one write.
+    let lastSaved: LockInSnapshot | undefined;
     let written: string | undefined;
     let pending: { snapshot: LockInSnapshot; signature: string } | undefined;
     let pendingTimer: ReturnType<typeof setTimeout> | undefined;
@@ -187,6 +252,7 @@ export const ChampSelectAutoFocus: Component = () => {
         pending = undefined;
         if (!p || p.signature === written) return;
         written = p.signature;
+        lastSaved = p.snapshot;
         saveLockInSnapshot({ ...p.snapshot, createdAt: Date.now() }).catch(
             (e) => console.warn("Could not save the lock-in snapshot", e),
         );
@@ -210,6 +276,7 @@ export const ChampSelectAutoFocus: Component = () => {
             role: playerRole(),
             draft: draft(),
             advice,
+            runesSavedByPlayer: runesSaved(),
         });
         const signature = lockInSnapshotSignature(snapshot);
         if (signature === pending?.signature) return;

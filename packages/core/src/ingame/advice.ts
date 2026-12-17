@@ -105,10 +105,13 @@ export function computeAdvice(
         next: nextPurchase(path, items, gold, ctx.book),
         fit,
         teamLabels: teamFitLabels(fit),
-        runeDiffs: compareRunes(
-            data.activePlayer?.fullRunes,
-            ctx.snapshot?.recommended.runePage,
-        ),
+        // Runes the Player saved in champion select are their own choice.
+        runeDiffs: ctx.snapshot?.runesSavedByPlayer
+            ? null
+            : compareRunes(
+                  data.activePlayer?.fullRunes,
+                  ctx.snapshot?.recommended.runePage,
+              ),
     };
 }
 

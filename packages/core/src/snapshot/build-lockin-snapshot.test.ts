@@ -4,6 +4,7 @@ import {
     ChampSelectDraftSource,
     OwnBuildAdvice,
     buildLockInSnapshot,
+    clientRunePageSignature,
     draftFromChampSelect,
     lockInSnapshotSignature,
 } from "./build-lockin-snapshot";
@@ -140,5 +141,41 @@ describe("buildLockInSnapshot", () => {
             draft: draftFromChampSelect(later),
         });
         expect(lockInSnapshotSignature(c)).not.toBe(lockInSnapshotSignature(a));
+    });
+
+    test("marks runes the Player saved; the mark changes the signature", () => {
+        const plain = buildLockInSnapshot({ ...base, advice });
+        expect(plain.runesSavedByPlayer).toBeUndefined();
+        const saved = buildLockInSnapshot({
+            ...base,
+            advice,
+            runesSavedByPlayer: true,
+        });
+        expect(saved.runesSavedByPlayer).toBe(true);
+        expect(lockInSnapshotSignature(saved)).not.toBe(
+            lockInSnapshotSignature(plain),
+        );
+    });
+});
+
+describe("clientRunePageSignature", () => {
+    const page = {
+        id: 5,
+        primaryStyleId: 8000,
+        subStyleId: 8400,
+        selectedPerkIds: [8010, 9111, 9104, 8299, 8444, 8451, 5005, 5008, 5001],
+    };
+
+    test("changes when the page is edited or another page is chosen", () => {
+        const sig = clientRunePageSignature(page);
+        expect(clientRunePageSignature({ ...page })).toBe(sig);
+        expect(
+            clientRunePageSignature({
+                ...page,
+                selectedPerkIds: [8005, ...page.selectedPerkIds.slice(1)],
+            }),
+        ).not.toBe(sig);
+        expect(clientRunePageSignature({ ...page, id: 6 })).not.toBe(sig);
+        expect(clientRunePageSignature(null)).toBeNull();
     });
 });

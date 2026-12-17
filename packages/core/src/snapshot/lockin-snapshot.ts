@@ -25,6 +25,12 @@ export type LockInSnapshot = {
     coachlessPatch?: string;
     /** The Coachless WPA response used for Build Advice, unchanged. */
     buildWpa?: BuildWpa;
+    /**
+     * True when the Player saved or switched their rune page during this
+     * champion select (in the client or with Apply runes). The in-game rune
+     * check is then skipped: the runes are the Player's own choice.
+     */
+    runesSavedByPlayer?: boolean;
     recommended: {
         runePage?: RunePageAdvice;
         spells?: [number, number];

@@ -98,6 +98,10 @@ export async function getRunePages() {
     return lcuGet<LcuRunePage[]>("lol-perks/v1/pages");
 }
 
+export async function getCurrentRunePage() {
+    return lcuGet<LcuRunePage>("lol-perks/v1/currentpage");
+}
+
 export async function getEndOfGameStats() {
     return lcuGet<LcuEndOfGameStats>("lol-end-of-game/v1/eog-stats-block");
 }

@@ -304,6 +304,17 @@ describe("in-game Enemy Fit", () => {
         expect(advice.teamLabels).toContain("anti-heal");
     });
 
+    test("runes the Player saved in champion select are not flagged", () => {
+        expect(computeAdvice(polls[0]!, ctx).runeDiffs?.length).toBeGreaterThan(
+            0,
+        );
+        const advice = computeAdvice(polls[0]!, {
+            ...ctx,
+            snapshot: { ...SNAPSHOT_FIXTURE, runesSavedByPlayer: true },
+        });
+        expect(advice.runeDiffs).toBeNull();
+    });
+
     test("WPA comes from the earliest stage holding the item", () => {
         expect(wpaForItem(3031, SNAPSHOT_FIXTURE)?.wpa).toBe(0.31);
         expect(wpaForItem(9999, SNAPSHOT_FIXTURE)).toBeNull();
