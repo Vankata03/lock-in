@@ -16,10 +16,10 @@ export default defineConfig({
     build: {
         target: "esnext",
         rollupOptions: {
-            // Main window and the in-game window.
+            // Main window and the in-game overlay.
             input: {
                 main: resolve(__dirname, "index.html"),
-                ingame: resolve(__dirname, "ingame.html"),
+                overlay: resolve(__dirname, "overlay.html"),
             },
         },
     },

@@ -12,7 +12,7 @@ Champion select and gameflow updates come from the LCU WebSocket (`src-tauri/src
 
 Games, lock-in snapshots and decision records are JSON files under the app data folder, written by the `local_store_*` commands (`src-tauri/src/local_store.rs`) with an atomic rename. Names are `folder/entry`: `games/{gameId}` (Pool Comfort), `snapshots/{gameId}` (lock-in snapshot, contract in `packages/core/src/snapshot/lockin-snapshot.ts`) and `decisions/{gameId}` (decision log). Records hold only the Player's own data and never another player's name, PUUID or summoner id.
 
-New client code lives in its own modules (`src-tauri/src/*.rs`, `packages/core/src/{client,pool-comfort,champ-select,patch,ingame,snapshot,decision-log}`, `apps/frontend/src/{pool-comfort,champ-select,data-freshness,ingame,decision-log}`), so upstream DraftGap changes stay easy to merge.
+New client code lives in its own modules (`src-tauri/src/*.rs`, `packages/core/src/{client,pool-comfort,champ-select,patch,overlay,snapshot,decision-log}`, `apps/frontend/src/{pool-comfort,champ-select,data-freshness,overlay,decision-log}`), so upstream DraftGap changes stay easy to merge.
 
 ## Considered Options
 
@@ -24,5 +24,5 @@ New client code lives in its own modules (`src-tauri/src/*.rs`, `packages/core/s
 ## Consequences
 
 - Each new read endpoint needs a line in `LCU_READ_PREFIXES` and a Rust rebuild.
-- Tauri v2 does not limit app commands per window without an app manifest in `build.rs`, so the in-game window can call every command, including `lcu_request`. We accept this for a personal tool; adding a manifest would mean listing every command for the main window as well.
+- Tauri v2 does not limit app commands per window without an app manifest in `build.rs`, so the in-game overlay can call every command, including `lcu_request`. We accept this for a personal tool; adding a manifest would mean listing every command for the main window as well.
 - All endpoint shapes come from community documentation. They are listed for a live check in `docs/live-client-checks.md`.

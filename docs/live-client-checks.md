@@ -43,13 +43,15 @@ The client-data features were built and tested against hand-written fixtures onl
 - [ ] On patch day, Data Dragon `versions.json` lists the live patch. If it does not, the diff retries every 30 minutes.
 - [ ] Whether a free Coachless account may request the Gold+ or Platinum+ tier presets. If it may, choosing the preset from `lol-ranked/v1/current-ranked-stats` becomes worth building.
 
-## In-game window (W5)
+## In-game overlay (ADR 0003)
 
-- [ ] The window opens on `InProgress` and closes on `EndOfGame`, and the `gameId` is known when it opens.
-- [ ] Opening the window, which does not take focus, does not disturb a fullscreen game.
-- [ ] Live Client field names: matching `riotId` between `activePlayer` and `allPlayers`, `items[].itemID`, `isDead`, `currentGold`.
-- [ ] `fullRunes.generalRunes` order (keystone, three primary, two secondary) and `statRunes` order.
-- [ ] The Buy Moment threshold of 2000 gold for a finished enemy item, and boots tiers in real recipes.
+- [ ] The overlay opens on `InProgress` and closes on `EndOfGame`, without taking focus from the game.
+- [ ] The overlay covers the client area of `RiotWindowClass` in borderless and windowed mode, at the display's scale factor.
+- [ ] Holding Tab shows the gold panel and the game still opens its scoreboard; Ctrl+Shift+L toggles edit mode and returns focus to the game.
+- [ ] Mouse clicks pass through the overlay outside edit mode.
+- [ ] Live Client field names: matching `riotId` between `activePlayer` and `allPlayers`, `items[].itemID`, `items[].count`, `scores.creepScore` (includes jungle monsters), `currentGold`, `position`.
+- [ ] The scoreboard lists each team by position, so the row diffs line up with the scoreboard rows.
+- [ ] Lolalytics pages still carry the summary labels and the `{ time, timeWin }` game-length object.
 
 ## Decision log (W6)
 

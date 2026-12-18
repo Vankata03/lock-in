@@ -1,6 +1,6 @@
 import { ChampSelectAutoFocus } from "./components/ChampSelectAutoFocus";
 import { PoolComfortSync } from "./pool-comfort/PoolComfortSync";
-import { InGameWindowLauncher } from "./ingame/InGameWindowLauncher";
+import { OverlayLauncher } from "./overlay/OverlayLauncher";
 import { ChampSelectPanel } from "./champ-select/ChampSelectPanel";
 import { DataFreshnessSync } from "./data-freshness/DataFreshnessSync";
 import { DecisionLogSync } from "./decision-log/DecisionLogSync";
@@ -226,7 +226,7 @@ const App: Component = () => {
             <UpdateDialog />
             <ChampSelectAutoFocus />
             <PoolComfortSync />
-            <InGameWindowLauncher />
+            <OverlayLauncher />
             <DataFreshnessSync />
             <DecisionLogSync />
             <Dialog open={showFAQ()} onOpenChange={setShowFAQ}>

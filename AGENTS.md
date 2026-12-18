@@ -1,6 +1,6 @@
 # Lock-In Development Guide
 
-This guide is for agentic coding assistants working in this repository. Lock-In is a personal League of Legends companion (champion select, WPA-ranked builds, in-game window, decision log) built as a Tauri desktop app. It is a fork of DraftGap; keep fork additions in their own modules so upstream changes still merge.
+This guide is for agentic coding assistants working in this repository. Lock-In is a personal League of Legends companion (champion select, WPA-ranked builds, in-game overlay, decision log) built as a Tauri desktop app. It is a fork of DraftGap; keep fork additions in their own modules so upstream changes still merge.
 
 ## Build, Lint, and Test Commands
 

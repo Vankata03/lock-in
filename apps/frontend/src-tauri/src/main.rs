@@ -5,11 +5,13 @@
 #[cfg(target_os = "windows")]
 use std::os::windows::process::CommandExt;
 
+mod benchmarks;
 mod coachless;
 mod lcu_read;
 mod lcu_ws;
 mod live_client;
 mod local_store;
+mod overlay;
 
 use reqwest::Client;
 use serde::Serialize;
@@ -247,7 +249,11 @@ fn main() {
     };
 
     tauri::Builder::default()
-        .plugin(tauri_plugin_window_state::Builder::new().build())
+        .plugin(
+            tauri_plugin_window_state::Builder::new()
+                .with_denylist(&[overlay::OVERLAY_LABEL])
+                .build(),
+        )
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_process::init())
@@ -255,6 +261,7 @@ fn main() {
         .manage(state)
         .manage(coachless::CoachlessState::new())
         .manage(lcu_ws::LcuWsState::default())
+        .manage(overlay::OverlayState::default())
         .setup(|app| {
             lcu_ws::start(app.handle().clone());
             Ok(())
@@ -275,7 +282,11 @@ fn main() {
             local_store::local_store_read,
             local_store::local_store_write,
             local_store::local_store_list,
-            lcu_ws::lcu_ws_status
+            lcu_ws::lcu_ws_status,
+            benchmarks::benchmark_page,
+            overlay::overlay_open,
+            overlay::overlay_close,
+            overlay::overlay_status
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

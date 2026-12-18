@@ -1,0 +1,7 @@
+{
+    "identifier": "overlay-window",
+    "description": "The in-game overlay: core defaults and events only. It calls the app commands live_client_get, lcu_get, benchmark_page, overlay_status and local_store_*, which are not gated by capabilities because the app defines no app command manifest.",
+    "local": true,
+    "windows": ["overlay"],
+    "permissions": ["core:default", "core:event:default"]
+}
