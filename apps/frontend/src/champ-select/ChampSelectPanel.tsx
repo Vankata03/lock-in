@@ -119,14 +119,14 @@ export const ChampSelectPanel: Component = () => {
     return (
         <Show when={clientState() === ClientState.InChampSelect && timer()}>
             {(t) => (
-                <div class="shrink-0 w-full max-w-[90rem] mx-auto px-3 lg:px-5 pt-3 flex flex-col gap-2">
+                <div class="shrink-0 w-full px-2 lg:px-3 pt-2 flex flex-col gap-2">
                     <div class="flex flex-wrap items-center gap-2">
                         <div
                             class={cn(
-                                "inline-flex items-center gap-2 h-8 rounded-full px-3 text-xs ring-1 ring-inset tnum",
+                                "inline-flex items-center gap-2.5 h-7 rounded-sm px-2.5 text-sm border",
                                 t().ownTurn
-                                    ? "bg-amber-300/10 ring-amber-300/50 text-amber-100"
-                                    : "bg-white/[0.04] ring-white/[0.07] text-neutral-300",
+                                    ? "bg-amber-300/10 border-amber-300/60 text-amber-100"
+                                    : "border-line-strong text-neutral-300",
                                 t().urgent && "wpa-pick-urgent bg-amber-300/20",
                             )}
                             data-testid="pick-timer"
@@ -137,7 +137,7 @@ export const ChampSelectPanel: Component = () => {
                             <Show when={t().secondsLeft !== undefined}>
                                 <span
                                     class={cn(
-                                        "font-semibold text-sm",
+                                        "tnum font-semibold text-base",
                                         t().urgent
                                             ? "text-amber-200"
                                             : "text-neutral-100",
@@ -164,7 +164,7 @@ export const ChampSelectPanel: Component = () => {
                         </Show>
                         <Show when={queue()?.adviceEnabled === false}>
                             <span
-                                class="inline-flex items-center h-8 rounded-full px-3 text-xs bg-white/[0.04] ring-1 ring-inset ring-white/[0.07] text-neutral-300"
+                                class="inline-flex items-center h-7 rounded-sm px-2.5 text-sm border border-line-strong text-neutral-300"
                                 data-testid="advice-off"
                             >
                                 {adviceOffText(queue()!.label)}
@@ -172,7 +172,7 @@ export const ChampSelectPanel: Component = () => {
                         </Show>
                         <Show when={itemSetMissing()}>
                             <span
-                                class="inline-flex items-center gap-1 h-8 rounded-full px-3 text-xs bg-rose-400/10 ring-1 ring-inset ring-rose-300/30 text-rose-100"
+                                class="inline-flex items-center gap-1 h-7 rounded-sm px-2.5 text-sm bg-opponent/10 border border-opponent/40 text-neutral-100"
                                 data-testid="item-set-reminder"
                             >
                                 Item set for {lockedName()} not saved yet.

@@ -131,9 +131,9 @@ export function Pick(props: Props) {
         <ContextMenu>
             <ContextMenuTrigger
                 as="div"
-                class="group/pick flex-1 min-h-0 relative overflow-hidden rounded-[10px] bg-white/[0.025] ring-1 ring-inset ring-white/[0.05] cursor-pointer transition duration-200 ease-out hover:ring-white/[0.14] hover:bg-white/[0.04]"
+                class="group/pick flex-1 min-h-0 relative overflow-hidden cursor-pointer transition-colors duration-150 hover:bg-white/[0.03]"
                 classList={{
-                    "ring-2! ring-amber-300/80! bg-amber-300/[0.05]! shadow-[0_0_24px_-6px_rgba(244,198,94,0.45)]":
+                    "bg-amber-300/[0.07]! after:absolute after:inset-0 after:z-[1] after:pointer-events-none after:shadow-[inset_3px_0_0_var(--color-amber-300),inset_0_0_0_1px_color-mix(in_srgb,var(--color-amber-300)_55%,transparent)]":
                         isSelected(),
                 }}
                 onClick={() => select(props.team, props.index)}
@@ -141,9 +141,9 @@ export function Pick(props: Props) {
                 onMouseOut={onMouseOut}
             >
                 <Show when={!champion()}>
-                    <div class="absolute inset-0 flex flex-col justify-center px-3.5">
+                    <div class="absolute inset-0 flex items-center gap-3 px-3">
                         <span
-                            class="text-sm font-medium text-neutral-600 transition-colors"
+                            class="text-base font-medium text-neutral-500 transition-colors"
                             classList={{
                                 "text-neutral-100!": isSelected(),
                             }}
@@ -151,7 +151,7 @@ export function Pick(props: Props) {
                             Pick {props.index + 1}
                         </span>
                         <Show when={isSelected()}>
-                            <span class="mt-0.5 text-[11px] leading-tight text-amber-200/80">
+                            <span class="text-sm leading-tight text-amber-300">
                                 Choose from the list
                             </span>
                         </Show>
@@ -167,32 +167,31 @@ export function Pick(props: Props) {
                                     pick().hover,
                             }}
                             style={{
-                                "background-image": `linear-gradient(100deg, rgba(7, 9, 13, 0.85) 0%, rgba(7, 9, 13, 0.25) 55%, rgba(7, 9, 13, 0) 100%), linear-gradient(to top, rgba(7, 9, 13, 0.85) 0%, rgba(7, 9, 13, 0) 55%),
+                                "background-image": `linear-gradient(90deg, rgba(16, 18, 21, 1) 0%, rgba(16, 18, 21, 0.9) 30%, rgba(16, 18, 21, 0.35) 70%, rgba(16, 18, 21, 0.55) 100%),
                                 url(https://ddragon.leagueoflegends.com/cdn/img/champion/centered/${
                                     champion()!.id === "Fiddlesticks"
                                         ? "FiddleSticks"
                                         : champion()!.id
                                 }_0.jpg)`,
-                                "background-position": "center 20%",
-                                "background-size": "cover",
+                                "background-position": "right 0 top 22%",
+                                "background-size": "72% auto",
+                                "background-repeat": "no-repeat",
                             }}
                         />
 
-                        <span class="absolute top-2.5 left-3.5 right-9 truncate text-[15px] font-semibold tracking-tight leading-tight text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
+                        <span class="absolute top-1/2 -translate-y-1/2 left-3 right-24 truncate text-base font-semibold leading-tight text-neutral-50 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
                             {championName(champion()!, config)}
                         </span>
                         <Show when={pick().hover}>
                             <span
-                                class="absolute top-8 left-3.5 text-[10px] font-semibold uppercase tracking-wider rounded-md bg-black/55 backdrop-blur-sm ring-1 ring-inset ring-white/10 px-1.5 py-0.5 text-neutral-200"
+                                class="absolute bottom-1 left-3 eyebrow text-amber-200!"
                                 title="Hovered in champion select, not locked in yet"
                             >
                                 Hovering
                             </span>
                         </Show>
 
-                        <div
-                            class="absolute bottom-1.5 left-0 right-1 flex justify-end overflow-x-auto pt-1 overflow-y-hidden"
-                        >
+                        <div class="absolute inset-y-0 right-1.5 flex items-center justify-end overflow-hidden">
                             <For
                                 each={[
                                     ...(champion()?.probabilityByRole.entries() ??
@@ -205,7 +204,7 @@ export function Pick(props: Props) {
                             >
                                 {([role, probability]) => (
                                     <div
-                                        class="flex flex-col items-center relative group mx-1"
+                                        class="flex flex-col items-center relative group mx-0.5 min-w-[2.25rem]"
                                         onClick={(e) => {
                                             // Don't select the slot for replacement
                                             e.stopPropagation();
@@ -230,7 +229,7 @@ export function Pick(props: Props) {
                                         <div class="drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
                                             <RoleIcon
                                                 role={role}
-                                                class="h-6 lg:h-7"
+                                                class="h-5"
                                                 classList={{
                                                     "opacity-50":
                                                         teamCompRole() !== role,
@@ -239,7 +238,7 @@ export function Pick(props: Props) {
                                         </div>
                                         <Show when={pick().role === undefined}>
                                             <div
-                                                class="text-[11px] font-semibold tnum leading-tight text-neutral-100 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
+                                                class="text-[0.6875rem] tnum leading-tight text-neutral-100 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
                                                 classList={{
                                                     "opacity-75":
                                                         teamCompRole() !== role,
@@ -279,7 +278,7 @@ export function Pick(props: Props) {
                                             style={{
                                                 filter:
                                                     pick().role !== undefined
-                                                        ? "drop-shadow(2px 0 0 #07090d) drop-shadow(-2px 0 0 #07090d) drop-shadow(0 2px 0 #07090d) drop-shadow(0 -2px 0 #07090d)"
+                                                        ? "drop-shadow(2px 0 0 #101215) drop-shadow(-2px 0 0 #101215) drop-shadow(0 2px 0 #101215) drop-shadow(0 -2px 0 #101215)"
                                                         : undefined,
                                             }}
                                         />
@@ -289,7 +288,6 @@ export function Pick(props: Props) {
                         </div>
                     </>
                 </Show>
-
 
                 <PickOptions team={props.team} index={props.index} />
             </ContextMenuTrigger>

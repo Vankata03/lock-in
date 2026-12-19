@@ -121,10 +121,10 @@ export const PickOrderStrip: Component = () => {
         >
             <div
                 class={cn(
-                    "relative shrink-0 mb-3 overflow-hidden rounded-2xl border px-4 py-3.5 flex flex-wrap items-center gap-x-6 gap-y-3",
+                    "relative shrink-0 mb-2 overflow-hidden rounded-md border px-3 py-2.5 flex flex-wrap items-center gap-x-6 gap-y-3",
                     tone() === "now"
-                        ? "border-amber-300/40 bg-[linear-gradient(110deg,rgba(244,198,94,0.14),rgba(244,198,94,0.03)_60%)] shadow-[0_0_40px_-14px_rgba(244,198,94,0.6)]"
-                        : "border-white/[0.06] bg-primary",
+                        ? "border-amber-300/50 bg-amber-300/[0.06] shadow-[inset_3px_0_0_var(--color-amber-300)]"
+                        : "border-line bg-white/[0.015]",
                 )}
             >
                 <Show when={pickOrder().myPick}>
@@ -171,7 +171,7 @@ export const PickOrderStrip: Component = () => {
                             </div>
                             <Show when={tone() === "done"}>
                                 <button
-                                    class="text-sm font-semibold rounded-lg bg-amber-300 text-neutral-950 px-3.5 h-9 hover:bg-amber-200 whitespace-nowrap shadow-[0_6px_20px_-8px_rgba(244,198,94,0.7)] transition active:scale-[0.98]"
+                                    class="text-base font-semibold rounded-sm bg-amber-300 text-neutral-950 px-3 h-8 hover:bg-amber-200 whitespace-nowrap transition-colors"
                                     onClick={openMyBuild}
                                 >
                                     Open my build →
@@ -185,7 +185,7 @@ export const PickOrderStrip: Component = () => {
                         {(now) => (
                             <span
                                 class={cn(
-                                    "text-[11px] font-semibold rounded-full px-2.5 py-0.5 ring-1 ring-inset",
+                                    "text-[11px] font-semibold rounded-sm px-2 py-0.5 ring-1 ring-inset",
                                     now().team === "ally"
                                         ? "bg-ally/15 text-sky-100 ring-ally/30"
                                         : "bg-opponent/15 text-rose-100 ring-opponent/30",

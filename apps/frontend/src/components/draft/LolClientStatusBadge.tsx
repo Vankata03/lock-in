@@ -19,7 +19,9 @@ export const LolClientStatusBadge: Component = () => {
     return (
         <Switch>
             <Match when={!isDesktop}>
-                <StatusPill tone="off">Client sync: desktop app only</StatusPill>
+                <StatusPill tone="off">
+                    Client sync: desktop app only
+                </StatusPill>
             </Match>
             <Match when={clientState() === ClientState.Disabled}>
                 <StatusPill tone="off">Client sync off</StatusPill>
@@ -49,8 +51,7 @@ export const LolClientStatusBadge: Component = () => {
                         <p class="font-body">
                             Could not find the League of Legends client. Make
                             sure it's running and you're logged in. If that
-                            doesn't work, try starting Lock-In as
-                            administrator.
+                            doesn't work, try starting Lock-In as administrator.
                         </p>
                         <p class="font-body">
                             Admin error:
@@ -83,14 +84,14 @@ const StatusPill: Component<{
 }> = (props) => (
     <span
         class={cn(
-            "text-xs font-medium inline-flex items-center gap-2 rounded-full h-7 px-2.5 ring-1 ring-inset whitespace-nowrap",
+            "text-sm font-medium inline-flex items-center gap-2 rounded-sm h-7 px-2.5 border whitespace-nowrap",
             props.tone === "live"
-                ? "ring-amber-300/30 bg-amber-300/10 text-amber-100"
-                : "ring-white/[0.07] bg-white/[0.04] text-neutral-200",
+                ? "border-amber-300/40 bg-amber-300/[0.08] text-amber-100"
+                : "border-line-strong text-neutral-200",
             props.interactive && "transition hover:bg-white/[0.08]",
         )}
     >
-        <span class={cn("w-1.5 h-1.5 rounded-full shadow-[0_0_8px_currentColor]", DOT[props.tone])} />
+        <span class={cn("w-1.5 h-1.5 rounded-[1px]", DOT[props.tone])} />
         {props.children}
     </span>
 );

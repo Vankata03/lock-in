@@ -106,7 +106,7 @@ export const RunePreview: Component<{ championKey: string; role: Role }> = (
 
     return (
         <div
-            class="flex items-center gap-3 rounded-xl bg-white/[0.025] ring-1 ring-inset ring-white/[0.06] px-3 py-2 text-xs text-neutral-300"
+            class="flex items-center gap-3 rounded-sm border border-line px-3 py-2 text-xs text-neutral-300"
             data-testid="rune-preview"
         >
             <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-500">

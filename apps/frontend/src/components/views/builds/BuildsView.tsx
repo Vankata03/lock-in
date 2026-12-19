@@ -29,13 +29,11 @@ export const BuildsChampionSwitcher = () => {
 
     const Group = (props: { team: Team }) => (
         <Show when={picks(props.team).length > 0}>
-            <div class="flex items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
                 <span
                     class={cn(
                         "eyebrow mr-1 flex items-center gap-1.5",
-                        props.team === "ally"
-                            ? "text-sky-300/80"
-                            : "text-rose-300/80",
+                        props.team === "ally" ? "text-ally" : "text-opponent",
                     )}
                 >
                     {props.team === "ally" ? "Your team" : "Enemies"}
@@ -44,9 +42,9 @@ export const BuildsChampionSwitcher = () => {
                     {(p) => (
                         <button
                             class={cn(
-                                "flex items-center gap-2 rounded-full pl-0.5 pr-3 h-8 ring-1 ring-inset transition duration-150",
+                                "flex items-center gap-2 rounded-sm pl-0.5 pr-2.5 h-7 ring-1 ring-inset transition-colors duration-150",
                                 isSelected(p)
-                                    ? "ring-amber-300/60 bg-amber-300/10 text-neutral-50 shadow-[0_0_20px_-8px_rgba(244,198,94,0.7)]"
+                                    ? "ring-amber-300/70 bg-amber-300/10 text-neutral-50"
                                     : "ring-white/[0.07] bg-white/[0.03] text-neutral-400 hover:text-neutral-100 hover:bg-white/[0.06]",
                             )}
                             aria-pressed={isSelected(p)}
@@ -56,10 +54,10 @@ export const BuildsChampionSwitcher = () => {
                         >
                             <ChampionIcon
                                 championKey={p.key}
-                                size={26}
-                                class="rounded-full"
+                                size={24}
+                                class="rounded-[1px]"
                             />
-                            <span class="text-[13px] font-medium">
+                            <span class="text-base font-medium whitespace-nowrap">
                                 {dataset()!.championData[p.key].name}
                             </span>
                         </button>
@@ -71,8 +69,8 @@ export const BuildsChampionSwitcher = () => {
 
     return (
         <Show when={picks("ally").length + picks("opponent").length > 0}>
-            <div class="shrink-0 px-3 lg:px-5 pt-3 lg:pt-4">
-                <div class="card max-w-[90rem] mx-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-3 py-2">
+            <div class="shrink-0 border-b border-line mt-2">
+                <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5 px-3 py-1.5">
                     <Group team="ally" />
                     <Group team="opponent" />
                 </div>
@@ -110,8 +108,8 @@ export const BuildsView = () => {
     return (
         <>
             <BuildsChampionSwitcher />
-            <div class="py-4 px-3 lg:px-5 h-full overflow-y-auto">
-                <div class="max-w-[90rem] mx-auto h-full">
+            <div class="py-3 px-2 lg:px-3 h-full overflow-y-auto">
+                <div class="max-w-[90rem] h-full">
                     <Show when={buildPick()} fallback={<EmptyBuilds />}>
                         <BuildView />
                     </Show>
@@ -136,7 +134,7 @@ const EmptyBuilds = () => {
     return (
         <div class="h-full grid place-items-center">
             <div class="max-w-md text-center flex flex-col items-center gap-4">
-                <div class="w-14 h-14 rounded-2xl bg-amber-300/10 ring-1 ring-inset ring-amber-300/25 grid place-items-center text-2xl text-amber-300 shadow-[0_0_40px_-10px_rgba(244,198,94,0.6)]">
+                <div class="w-12 h-12 rounded-sm bg-amber-300/10 border border-amber-300/30 grid place-items-center text-xl text-amber-300">
                     ★
                 </div>
                 <h2 class="text-lg font-semibold tracking-tight">

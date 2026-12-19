@@ -27,7 +27,7 @@ export function ButtonGroup<T>(
         <div
             {...externalProps}
             class={cn(
-                "isolate inline-flex items-center gap-0.5 rounded-xl bg-white/[0.04] p-1 ring-1 ring-inset ring-white/[0.06]",
+                "isolate inline-flex items-center rounded-sm border border-line-strong divide-x divide-line-strong overflow-hidden",
                 externalProps.class,
             )}
         >

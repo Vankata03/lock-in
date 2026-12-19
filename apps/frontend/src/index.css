@@ -16,6 +16,13 @@
     --color-ally: #5b93ff;
     --color-opponent: #f2606a;
 
+    /* Lock-In analyst tokens (values set at runtime by analyst/theme.css;
+       these defaults keep the overlay unaffected). */
+    --color-line: rgb(255 255 255 / 0.07);
+    --color-line-strong: rgb(255 255 255 / 0.12);
+    --color-pos: #5b93ff;
+    --color-neg: #f2606a;
+
     /* Cool, slightly blue-tinted neutral scale replaces Tailwind's grey. */
     --color-neutral-50: #f6f7f9;
     --color-neutral-100: #eceef2;
@@ -126,7 +133,8 @@
     }
 
     :focus-visible {
-        outline: 2px solid color-mix(in srgb, var(--color-amber-300) 70%, transparent);
+        outline: 2px solid
+            color-mix(in srgb, var(--color-amber-300) 70%, transparent);
         outline-offset: 2px;
     }
 

@@ -19,11 +19,11 @@ export default function ChampionCell(props: Props) {
     const name = () => championName(championData(), config);
 
     return (
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2">
             <ChampionIcon
                 championKey={props.championKey}
-                size={36}
-                class="rounded-lg ring-1 ring-white/10"
+                size={24}
+                class="rounded-sm"
             />
             <Show when={!props.hideName}>
                 <span class="truncate font-medium text-neutral-100">

@@ -17,7 +17,7 @@ export const ViewTabs = <T,>(props: Props<T>) => {
         <div
             role="tablist"
             class={cn(
-                "inline-flex items-center gap-0.5 rounded-xl bg-white/[0.04] p-1 ring-1 ring-inset ring-white/[0.06]",
+                "inline-flex items-center rounded-sm border border-line-strong divide-x divide-line-strong overflow-hidden",
                 props.class,
             )}
         >
@@ -31,9 +31,9 @@ export const ViewTabs = <T,>(props: Props<T>) => {
                                 : tab.value === props.selected
                         }
                         class={cn(
-                            "relative rounded-lg px-3.5 h-8 text-sm font-medium text-neutral-400 transition duration-150 ease-out hover:text-neutral-100",
+                            "relative px-3 h-7 text-sm font-medium text-neutral-400 transition-colors duration-150 ease-out hover:text-neutral-100 hover:bg-white/[0.04]",
                             {
-                                "bg-white/[0.09] text-neutral-50 hover:text-neutral-50 shadow-[0_1px_0_rgba(255,255,255,0.06)_inset,0_2px_8px_-2px_rgba(0,0,0,0.6)]":
+                                "bg-amber-300/[0.12] text-amber-200 hover:text-amber-100 hover:bg-amber-300/[0.16]":
                                     props.equals
                                         ? props.equals(
                                               tab.value,

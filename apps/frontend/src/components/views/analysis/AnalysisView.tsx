@@ -28,7 +28,7 @@ export default function AnalysisView() {
     return (
         <div class="@container">
             <DraftSummaryCards team="ally" />
-            <DraftSummaryCards team="opponent" class="mb-10 mt-3" />
+            <DraftSummaryCards team="opponent" class="mb-6 mt-1.5" />
 
             <div
                 class="flex-col @[72rem]:flex-row flex gap-4 mb-8 overflow-hidden"
@@ -36,7 +36,7 @@ export default function AnalysisView() {
             >
                 <div class="@[72rem]:w-1/2">
                     <h3
-                        class="text-lg font-semibold tracking-tight mb-1 ml-1"
+                        class="text-lg font-semibold mb-1.5"
                         // @ts-ignore
                         use:tooltip={{
                             content: (
@@ -70,7 +70,7 @@ export default function AnalysisView() {
                 </div>
                 <div class="@[72rem]:w-1/2">
                     <h3
-                        class="text-lg font-semibold tracking-tight mb-1 ml-1"
+                        class="text-lg font-semibold mb-1.5"
                         // @ts-ignore
                         use:tooltip={{
                             content: (
@@ -106,12 +106,12 @@ export default function AnalysisView() {
 
             <Show when={!config.ignoreChampionWinrates}>
                 <div
-                    class="flex-col flex @[40rem]:flex-row gap-4 mb-8"
+                    class="flex-col flex @[40rem]:flex-row gap-4 mb-6"
                     id="champions-result"
                 >
                     <div class="@[40rem]:w-1/2">
                         <h3
-                            class="text-lg font-semibold tracking-tight mb-1 ml-1"
+                            class="text-lg font-semibold mb-1.5"
                             // @ts-ignore
                             use:tooltip={{
                                 content: (
@@ -133,7 +133,7 @@ export default function AnalysisView() {
                     </div>
                     <div class="@[40rem]:w-1/2">
                         <h3
-                            class="text-lg font-semibold tracking-tight mb-1 ml-1"
+                            class="text-lg font-semibold mb-1.5"
                             // @ts-ignore
                             use:tooltip={{
                                 content: (
@@ -162,7 +162,7 @@ export default function AnalysisView() {
             >
                 <div>
                     <h3
-                        class="text-lg font-semibold tracking-tight ml-1"
+                        class="text-lg font-semibold"
                         // @ts-ignore
                         use:tooltip={{
                             content: (
@@ -176,7 +176,7 @@ export default function AnalysisView() {
                         Matchups
                     </h3>
                     <p
-                        class="text-neutral-500 ml-1 text-sm"
+                        class="text-neutral-400 text-sm"
                         // @ts-ignore
                         use:tooltip={{
                             content: (
@@ -203,7 +203,7 @@ export default function AnalysisView() {
                 />
             </div>
             <MatchupResultTable
-                class="w-full mb-8"
+                class="w-full mb-6"
                 showAll={showAllMatchups()}
                 onClickChampion={(team, championKey) =>
                     openChampionDraftAnalysisModal(team, championKey)
@@ -211,12 +211,12 @@ export default function AnalysisView() {
             />
 
             <div
-                class="flex-col @[56rem]:flex-row flex gap-4 mb-8"
+                class="flex-col @[56rem]:flex-row flex gap-4 mb-6"
                 id="duo-result"
             >
                 <div class="@[56rem]:w-1/2">
                     <h3
-                        class="text-lg font-semibold tracking-tight ml-1"
+                        class="text-lg font-semibold"
                         // @ts-ignore
                         use:tooltip={{
                             content: (
@@ -227,7 +227,7 @@ export default function AnalysisView() {
                         Ally duos
                     </h3>
                     <p
-                        class="text-neutral-500 ml-1 mb-2 text-sm"
+                        class="text-neutral-400 mb-2 text-sm"
                         // @ts-ignore
                         use:tooltip={{
                             content: (
@@ -250,7 +250,7 @@ export default function AnalysisView() {
                 </div>
                 <div class="@[56rem]:w-1/2">
                     <h3
-                        class="text-lg font-semibold tracking-tight ml-1"
+                        class="text-lg font-semibold"
                         // @ts-ignore
                         use:tooltip={{
                             content: (
@@ -261,7 +261,7 @@ export default function AnalysisView() {
                         Opponent duos
                     </h3>
                     <p
-                        class="text-neutral-500 ml-1 mb-2 text-sm"
+                        class="text-neutral-400 mb-2 text-sm"
                         // @ts-ignore
                         use:tooltip={{
                             content: (
@@ -295,9 +295,9 @@ export default function AnalysisView() {
             </div> */}
 
             <div>
-                <h3 class="text-lg font-semibold tracking-tight ml-1">Scaling</h3>
+                <h3 class="text-lg font-semibold">Scaling</h3>
                 <span
-                    class="text-neutral-500 ml-1 mb-2 text-sm"
+                    class="text-neutral-400 mb-2 text-sm"
                     // @ts-ignore
                     use:tooltip={{
                         content: (

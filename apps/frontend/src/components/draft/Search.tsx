@@ -60,7 +60,7 @@ export function Search() {
     return (
         <div class="flex flex-1 min-w-0">
             <div class="relative flex grow items-stretch">
-                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2.5">
                     <Icon
                         path={magnifyingGlass}
                         class="h-4 w-4 text-neutral-500"
@@ -70,13 +70,13 @@ export function Search() {
                 <input
                     ref={inputEl}
                     id="draftTableSearch"
-                    class="h-10 block w-full rounded-xl pl-9 pr-16 text-sm bg-white/[0.04] ring-1 ring-inset ring-white/[0.07] placeholder:text-neutral-500 text-neutral-100 outline-none transition focus:bg-white/[0.06] focus:ring-amber-300/50"
+                    class="h-8 block w-full rounded-sm pl-8 pr-16 text-base bg-canvas border border-line-strong placeholder:text-neutral-500 text-neutral-100 outline-none transition-[border-color,background-color] duration-150 focus:border-amber-300/70"
                     placeholder="Search champions"
                     value={search()}
                     onInput={onInput}
                 />
                 <Show when={!search().length}>
-                    <kbd class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 hidden sm:inline-flex items-center rounded-md bg-white/[0.06] ring-1 ring-inset ring-white/[0.08] px-1.5 h-5 text-[10px] font-medium text-neutral-400">
+                    <kbd class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 hidden sm:inline-flex items-center rounded-sm border border-line-strong px-1.5 h-5 text-xs tnum text-neutral-400">
                         Ctrl F
                     </kbd>
                 </Show>
@@ -85,11 +85,7 @@ export function Search() {
                         class="absolute inset-y-0 right-0 flex items-center pr-3 text-neutral-500 hover:text-neutral-200 transition"
                         onClick={() => setSearch("")}
                     >
-                        <Icon
-                            path={xMark}
-                            class="h-4 w-4"
-                            aria-hidden="true"
-                        />
+                        <Icon path={xMark} class="h-4 w-4" aria-hidden="true" />
                     </button>
                 </Show>
             </div>

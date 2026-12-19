@@ -47,7 +47,7 @@ export function ChampionDraftAnalysisDialog(props: Props) {
 
     return (
         <DialogContent class="max-w-3xl">
-            <div class="h-24 -m-6 mb-0 bg-[radial-gradient(40rem_10rem_at_30%_0%,rgba(244,198,94,0.12),transparent_70%)] border-b border-white/[0.05]" />
+            <div class="h-24 -m-6 mb-0 bg-[radial-gradient(40rem_10rem_at_30%_0%,rgba(201,239,79,0.12),transparent_70%)] border-b border-white/[0.05]" />
             <div class="flex gap-4 -mt-[78px] items-center">
                 <div class="rounded-full border-primary border-8">
                     <ChampionIcon

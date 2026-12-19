@@ -56,7 +56,7 @@ function BanSlot(props: { team: Team; index: number }) {
         <ContextMenu>
             <ContextMenuTrigger
                 as="div"
-                class="w-11 min-w-0 shrink"
+                class="w-7 min-w-0 shrink"
                 disabled={!champion()}
             >
                 <DropdownMenu
@@ -73,9 +73,10 @@ function BanSlot(props: { team: Team; index: number }) {
                                 ? `Ban ${props.index + 1}: ${champion()!.name}`
                                 : `Ban ${props.index + 1}`
                         }
-                        class="relative w-full aspect-square rounded-lg overflow-hidden ring-1 ring-inset ring-white/[0.07] bg-white/[0.03] flex items-center justify-center hover:ring-white/20 transition duration-150"
+                        class="relative w-full aspect-square rounded-sm overflow-hidden ring-1 ring-inset ring-line bg-white/[0.02] flex items-center justify-center hover:ring-neutral-500 transition-shadow duration-150"
                         classList={{
-                            "border-white! bg-neutral-700": isSelected(),
+                            "ring-amber-300! ring-2! bg-amber-300/10":
+                                isSelected(),
                         }}
                         onClick={() => {
                             if (!championKey()) {
@@ -103,13 +104,15 @@ function BanSlot(props: { team: Team; index: number }) {
                                 }/img/champion/${champion()!.id}.png`}
                                 alt={champion()!.name}
                                 class="absolute inset-0 w-full h-full object-cover scale-110"
-                                style={{ filter: "grayscale(1) brightness(0.7)" }}
+                                style={{
+                                    filter: "grayscale(1) brightness(0.7)",
+                                }}
                             />
                             <div
                                 class="absolute inset-0"
                                 style={{
                                     background:
-                                        "linear-gradient(to top right, transparent calc(50% - 1px), rgba(242,96,106,0.85) calc(50% - 1px), rgba(242,96,106,0.85) calc(50% + 1px), transparent calc(50% + 1px))",
+                                        "linear-gradient(to top right, transparent calc(50% - 1px), rgba(255,107,79,0.9) calc(50% - 1px), rgba(255,107,79,0.9) calc(50% + 1px), transparent calc(50% + 1px))",
                                 }}
                             />
                         </Show>

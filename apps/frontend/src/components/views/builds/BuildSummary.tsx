@@ -72,7 +72,7 @@ export const BuildSummary: Component<{
     };
 
     return (
-        <section class="rounded-xl border border-amber-200/15 bg-[radial-gradient(120%_140%_at_0%_0%,rgba(251,191,36,0.09),transparent_55%),#181818] shadow-[0_12px_40px_-20px_rgba(0,0,0,0.9)]">
+        <section class="rounded-md border border-line-strong bg-primary">
             <div class="flex flex-wrap items-center gap-x-6 gap-y-3 px-5 pt-5">
                 <div class="flex items-center gap-3.5 min-w-0">
                     <ChampionIcon
@@ -81,7 +81,7 @@ export const BuildSummary: Component<{
                         class="rounded-lg ring-2 ring-amber-300/50 shrink-0"
                     />
                     <div class="min-w-0">
-                        <div class="font-body text-[11px] uppercase tracking-wider text-neutral-400">
+                        <div class="eyebrow">
                             {props.team === "opponent"
                                 ? "Enemy build"
                                 : "Recommended build"}
@@ -105,9 +105,8 @@ export const BuildSummary: Component<{
                     title={patchChangedNote()}
                 >
                     {props.championName} is Patch-Changed: abilities or base
-                    stats changed in{" "}
-                    {displayPatch(freshness.livePatch() ?? "")}, but the WPA
-                    is from {freshness.dataPatchLabel()}.
+                    stats changed in {displayPatch(freshness.livePatch() ?? "")}
+                    , but the WPA is from {freshness.dataPatchLabel()}.
                 </p>
             </Show>
 
@@ -211,9 +210,7 @@ const SlotGroup: Component<{
             props.grow && "flex-1",
         )}
     >
-        <div class="font-body text-[10px] tracking-[0.14em] text-neutral-500 mb-1.5 px-1 text-sm">
-            {props.label}
-        </div>
+        <div class="eyebrow mb-1.5 px-1">{props.label}</div>
         <div class="flex items-start gap-2">{props.children}</div>
     </div>
 );
@@ -240,7 +237,7 @@ const Slot: Component<{
         }
     >
         <Show when={props.label}>
-            <span class="font-body text-[10px] text-neutral-500 mb-1 leading-none">
+            <span class="font-body text-xs text-neutral-400 mb-1 leading-none">
                 {props.label}
             </span>
         </Show>
@@ -273,7 +270,7 @@ const Slot: Component<{
             </Show>
             {props.extra}
         </div>
-        <span class="font-body text-[11px] leading-tight text-neutral-200 mt-1.5 w-full text-center line-clamp-2 min-h-[2lh]">
+        <span class="font-body text-xs leading-tight text-neutral-200 mt-1.5 w-full text-center line-clamp-2 min-h-[2lh]">
             {props.name ?? (props.loading ? "…" : "No data")}
         </span>
         <Show when={props.stat}>

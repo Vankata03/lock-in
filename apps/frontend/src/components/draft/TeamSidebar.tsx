@@ -42,16 +42,30 @@ export function TeamSidebar(props: IProps) {
             ? allyDraftResult()?.totalRating
             : opponentDraftResult()?.totalRating;
 
+    const winrate = () => (rating() ? ratingToWinrate(rating()!) : 0.5);
+
     return (
-        <div class="card flex flex-col h-full min-h-0 relative overflow-hidden p-1.5 gap-1.5">
+        <div class="card flex flex-col h-full min-h-0 relative overflow-hidden">
             <DamageDistributionBar team={props.team} />
             <ContextMenu>
                 <ContextMenuTrigger
                     as="div"
-                    class="peer/header shrink-0 px-3 pt-3.5 pb-3"
+                    class="peer/header shrink-0 h-10 pl-3 pr-9 flex items-center justify-between gap-2 border-b border-line"
                 >
-                    <div
-                        class="flex flex-col"
+                    <span class="flex items-center gap-2 min-w-0">
+                        <span
+                            class="h-3 w-[3px] rounded-[1px] shrink-0"
+                            classList={{
+                                "bg-ally": props.team === "ally",
+                                "bg-opponent": props.team === "opponent",
+                            }}
+                        />
+                        <span class="eyebrow text-neutral-200! truncate">
+                            {props.team === "ally" ? "Your team" : "Enemy team"}
+                        </span>
+                    </span>
+                    <span
+                        class="flex items-baseline gap-1.5"
                         // @ts-ignore
                         use:tooltip={{
                             content: (
@@ -59,60 +73,33 @@ export function TeamSidebar(props: IProps) {
                             ),
                         }}
                     >
-                        <span class="flex items-center gap-2 text-xs font-medium text-neutral-400">
-                            <span
-                                class="h-2 w-2 rounded-full"
-                                classList={{
-                                    "bg-ally shadow-[0_0_10px_var(--color-ally)]":
-                                        props.team === "ally",
-                                    "bg-opponent shadow-[0_0_10px_var(--color-opponent)]":
-                                        props.team === "opponent",
-                                }}
-                            />
-                            {props.team === "ally" ? "Your team" : "Enemy team"}
-                        </span>
+                        <span class="sr-only">Estimated win chance</span>
                         <CountUp
-                            value={rating() ? ratingToWinrate(rating()!) : 0.5}
+                            value={winrate()}
                             formatFn={(value) => `${(value * 100).toFixed(1)}%`}
                             class={`${getRatingClass(
                                 rating() ?? 0,
-                            )} mt-1 text-[2rem] font-semibold tracking-tight leading-none transition-colors duration-500`}
-                            style={{
-                                "font-variant-numeric": "tabular-nums",
-                            }}
+                            )} tnum text-lg font-semibold leading-none transition-colors duration-500`}
                         />
-                        <span class="mt-1.5 text-[11px] text-neutral-500">
-                            Estimated win chance
-                        </span>
-                        <div class="mt-2.5 h-1 w-full rounded-full bg-white/[0.06] overflow-hidden">
-                            <div
-                                class="h-full rounded-full transition-[width] duration-700 ease-out"
-                                classList={{
-                                    "bg-ally": props.team === "ally",
-                                    "bg-opponent": props.team === "opponent",
-                                }}
-                                style={{
-                                    width: `${(rating() ? ratingToWinrate(rating()!) : 0.5) * 100}%`,
-                                }}
-                            />
-                        </div>
-                    </div>
+                    </span>
                 </ContextMenuTrigger>
                 <TeamOptionsContextMenuContent team={props.team} />
             </ContextMenu>
-            <For each={[0, 1, 2, 3, 4]}>
-                {(index) => <Pick team={props.team} index={index} />}
-            </For>
-            <div class="shrink-0 flex items-center justify-center gap-2 px-1.5 pt-1.5 pb-0.5">
-                <span class="eyebrow">Bans</span>
-                <BanRow team={props.team} class="min-w-0" />
+            <div class="flex-1 min-h-0 flex flex-col divide-y divide-line">
+                <For each={[0, 1, 2, 3, 4]}>
+                    {(index) => <Pick team={props.team} index={index} />}
+                </For>
+            </div>
+            <div class="shrink-0 h-9 flex items-center gap-2 pl-3 pr-1.5 border-t border-line">
+                <span class="eyebrow shrink-0">Bans</span>
+                <BanRow team={props.team} class="min-w-0 flex-1 justify-end" />
             </div>
             <TeamOptions
                 team={props.team}
                 class={cn(
                     "transition-opacity [@media(hover:hover)]:opacity-0 peer-hover/header:opacity-100 hover:opacity-100 has-focus-visible:opacity-100 has-data-expanded:opacity-100",
-                    "top-2 right-2",
-                    hasDamageDistribution() && "top-3",
+                    "top-1 right-1",
+                    hasDamageDistribution() && "top-1.5",
                 )}
             />
         </div>
