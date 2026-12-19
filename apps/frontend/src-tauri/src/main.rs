@@ -286,7 +286,9 @@ fn main() {
             benchmarks::benchmark_page,
             overlay::overlay_open,
             overlay::overlay_close,
-            overlay::overlay_status
+            overlay::overlay_status,
+            overlay::overlay_set_hit_rects,
+            overlay::overlay_set_dragging
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

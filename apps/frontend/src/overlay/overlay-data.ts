@@ -109,17 +109,20 @@ export async function loadBenchmark(
 
 /** Panel positions as fractions of the game's client area. */
 export type OverlayLayout = {
-    stats: { x: number; y: number };
-    /** Team totals, placed by the scoreboard's kill counter. */
-    totals: { x: number; y: number };
-    /** First row diff; later rows sit `rowGap` lower each. */
-    rows: { x: number; y: number; rowGap: number };
+    stats: { x: number; y: number; scale: number };
+    /**
+     * Team totals, placed by the scoreboard's kill counter. Always centered
+     * horizontally, like the scoreboard. `scale` also sizes the rows.
+     */
+    totals: { y: number; scale: number };
+    /** First row diff, centered horizontally; later rows sit `rowGap` lower each. */
+    rows: { y: number; rowGap: number };
 };
 
 export const DEFAULT_LAYOUT: OverlayLayout = {
-    stats: { x: 0.37, y: 0.01 },
-    totals: { x: 0.47, y: 0.17 },
-    rows: { x: 0.8, y: 0.25, rowGap: 0.055 },
+    stats: { x: 0.88, y: 0.4, scale: 1 },
+    totals: { y: 0.17, scale: 1 },
+    rows: { y: 0.25, rowGap: 0.055 },
 };
 
 const LAYOUT_STORE = "overlay/layout";
@@ -130,8 +133,14 @@ export async function loadLayout(): Promise<OverlayLayout> {
     );
     return {
         stats: { ...DEFAULT_LAYOUT.stats, ...stored?.stats },
-        totals: { ...DEFAULT_LAYOUT.totals, ...stored?.totals },
-        rows: { ...DEFAULT_LAYOUT.rows, ...stored?.rows },
+        totals: {
+            y: stored?.totals?.y ?? DEFAULT_LAYOUT.totals.y,
+            scale: stored?.totals?.scale ?? DEFAULT_LAYOUT.totals.scale,
+        },
+        rows: {
+            y: stored?.rows?.y ?? DEFAULT_LAYOUT.rows.y,
+            rowGap: stored?.rows?.rowGap ?? DEFAULT_LAYOUT.rows.rowGap,
+        },
     };
 }
 

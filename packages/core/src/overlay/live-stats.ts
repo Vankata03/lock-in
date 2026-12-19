@@ -61,7 +61,29 @@ export type SelfStats = {
      * lower than the real value.
      */
     goldPerMin: number;
+    level: number;
+    /** Kill participation in percent: (kills + assists) / team kills. */
+    killParticipation: number;
+    /** The enemy in the Player's position, when positions are known. */
+    opponent?: { level: number; killParticipation: number };
 };
+
+/** Kill participation of a player in percent; 0 before the team has a kill. */
+export function killParticipation(player: LivePlayer, players: LivePlayer[]) {
+    const teamKills = players
+        .filter((p) => p.team === player.team)
+        .reduce((sum, p) => sum + p.scores.kills, 0);
+    if (teamKills === 0) return 0;
+    return (100 * (player.scores.kills + player.scores.assists)) / teamKills;
+}
+
+/** The enemy in the same position, or undefined when positions are unknown. */
+export function laneOpponent(game: LiveAllGameData, self: LivePlayer) {
+    if (!self.position) return undefined;
+    return game.allPlayers.find(
+        (p) => p.team !== self.team && p.position === self.position,
+    );
+}
 
 export function selfStats(
     game: LiveAllGameData,
@@ -73,6 +95,7 @@ export function selfStats(
         return undefined;
     const minutes = seconds / 60;
     const { kills, deaths, assists, creepScore } = self.scores;
+    const opponent = laneOpponent(game, self);
     return {
         cs: creepScore,
         csPerMin: creepScore / minutes,
@@ -80,6 +103,12 @@ export function selfStats(
         goldPerMin:
             (itemGold(self.items, prices) + game.activePlayer.currentGold) /
             minutes,
+        level: self.level,
+        killParticipation: killParticipation(self, game.allPlayers),
+        opponent: opponent && {
+            level: opponent.level,
+            killParticipation: killParticipation(opponent, game.allPlayers),
+        },
     };
 }
 
@@ -112,6 +141,11 @@ export type GoldRow = {
 };
 
 export type ItemGoldBoard = {
+    /**
+     * The Tab scoreboard is fixed by side, not by team: ORDER (blue side) on
+     * the left, CHAOS (red side) on the right. True when the Player is ORDER.
+     */
+    allyOnLeft: boolean;
     ally: number;
     enemy: number;
     diff: number;
@@ -151,5 +185,11 @@ export function itemGoldBoard(
     }
     const ally = rows.reduce((s, r) => s + r.ally, 0);
     const enemy = rows.reduce((s, r) => s + r.enemy, 0);
-    return { ally, enemy, diff: ally - enemy, rows };
+    return {
+        allyOnLeft: allyTeam === "ORDER",
+        ally,
+        enemy,
+        diff: ally - enemy,
+        rows,
+    };
 }

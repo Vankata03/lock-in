@@ -1,22 +1,27 @@
-//! The in-game overlay: a transparent, always-on-top, click-through window
-//! that covers the game's client area. Windows only.
+//! The in-game overlay: a transparent, always-on-top window that covers the
+//! game's client area. Windows only.
+//!
+//! The window ignores the mouse, except while Tab is held and the cursor is
+//! over one of its panels: then it takes mouse input, so the panel can be
+//! dragged or resized with the wheel. The page reports its panel rectangles
+//! with `overlay_set_hit_rects` and an ongoing drag with
+//! `overlay_set_dragging`. The window never activates on click
+//! (`WS_EX_NOACTIVATE`), so the game keeps keyboard focus.
 //!
 //! One polling thread (every 33 ms, while the overlay exists) keeps the window
-//! on top of the game window, and reads key state with `GetAsyncKeyState`.
-//! Reading key state is passive: the game still receives every key press.
-//! The thread emits to the overlay window:
+//! on top of the game window, and reads key and cursor state with
+//! `GetAsyncKeyState` and `GetCursorPos`. Reading key state is passive: the
+//! game still receives every key press. The thread emits to the overlay:
 //! - `overlay-visible` (bool): the game or the overlay has focus. The overlay
 //!   hides its content otherwise, so it never floats over other apps.
 //! - `overlay-tab` (bool): Tab is held while the game has focus.
-//! - `overlay-edit` (bool): edit mode, toggled with Ctrl+Shift+L. In edit
-//!   mode the window takes mouse input so its panels can be moved.
 //!
 //! The overlay is drawn only when the game runs in borderless or windowed
 //! mode; exclusive fullscreen draws over every other window.
 
 use serde::Serialize;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use tauri::{AppHandle, Manager};
 
 pub const OVERLAY_LABEL: &str = "overlay";
@@ -32,14 +37,15 @@ pub struct OverlayState {
 struct OverlayFlags {
     visible: AtomicBool,
     tab: AtomicBool,
-    edit: AtomicBool,
+    dragging: AtomicBool,
+    /// Panel rectangles as fractions of the client area: [x, y, width, height].
+    hit_rects: Mutex<Vec<[f64; 4]>>,
 }
 
 #[derive(Serialize)]
 pub struct OverlayStatus {
     visible: bool,
     tab: bool,
-    edit: bool,
 }
 
 /// Current flags, for an overlay page that loaded after the last events.
@@ -48,17 +54,36 @@ pub fn overlay_status(state: tauri::State<'_, OverlayState>) -> OverlayStatus {
     OverlayStatus {
         visible: state.flags.visible.load(Ordering::Relaxed),
         tab: state.flags.tab.load(Ordering::Relaxed),
-        edit: state.flags.edit.load(Ordering::Relaxed),
     }
 }
 
-/// Opens the overlay window if it is not open. Does nothing outside Windows.
+/// Where the overlay's panels are, so the window takes the mouse only over them.
 #[tauri::command]
-pub fn overlay_open(app: AppHandle, state: tauri::State<'_, OverlayState>) -> Result<(), String> {
+pub fn overlay_set_hit_rects(state: tauri::State<'_, OverlayState>, rects: Vec<[f64; 4]>) {
+    if let Ok(mut current) = state.flags.hit_rects.lock() {
+        *current = rects;
+    }
+}
+
+/// True while the page drags a panel; the window keeps the mouse until the drag ends.
+#[tauri::command]
+pub fn overlay_set_dragging(state: tauri::State<'_, OverlayState>, dragging: bool) {
+    state.flags.dragging.store(dragging, Ordering::Relaxed);
+}
+
+/// Opens the overlay window if it is not open. Does nothing outside Windows.
+///
+/// Async on purpose: creating a window from a synchronous command runs on
+/// the main thread and deadlocks on Windows.
+#[tauri::command]
+pub async fn overlay_open(
+    app: AppHandle,
+    state: tauri::State<'_, OverlayState>,
+) -> Result<(), String> {
     #[cfg(target_os = "windows")]
     {
         if app.get_webview_window(OVERLAY_LABEL).is_none() {
-            let win = tauri::WebviewWindowBuilder::new(
+            tauri::WebviewWindowBuilder::new(
                 &app,
                 OVERLAY_LABEL,
                 tauri::WebviewUrl::App("overlay.html".into()),
@@ -74,8 +99,6 @@ pub fn overlay_open(app: AppHandle, state: tauri::State<'_, OverlayState>) -> Re
             .inner_size(1.0, 1.0)
             .build()
             .map_err(|e| format!("Could not open overlay: {e}"))?;
-            win.set_ignore_cursor_events(true)
-                .map_err(|e| format!("Could not make overlay click-through: {e}"))?;
         }
         let generation = state.generation.fetch_add(1, Ordering::SeqCst) + 1;
         let current = state.generation.clone();
@@ -89,9 +112,12 @@ pub fn overlay_open(app: AppHandle, state: tauri::State<'_, OverlayState>) -> Re
 
 /// Closes the overlay window and stops the polling thread.
 #[tauri::command]
-pub fn overlay_close(app: AppHandle, state: tauri::State<'_, OverlayState>) -> Result<(), String> {
+pub async fn overlay_close(
+    app: AppHandle,
+    state: tauri::State<'_, OverlayState>,
+) -> Result<(), String> {
     state.generation.fetch_add(1, Ordering::SeqCst);
-    state.flags.edit.store(false, Ordering::Relaxed);
+    state.flags.dragging.store(false, Ordering::Relaxed);
     if let Some(win) = app.get_webview_window(OVERLAY_LABEL) {
         win.close().map_err(|e| format!("Could not close overlay: {e}"))?;
     }
@@ -107,15 +133,13 @@ mod win32 {
     use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize};
     use windows_sys::Win32::Foundation::{HWND, POINT, RECT};
     use windows_sys::Win32::Graphics::Gdi::ClientToScreen;
-    use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
-        GetAsyncKeyState, VK_CONTROL, VK_SHIFT, VK_TAB,
-    };
+    use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_TAB};
     use windows_sys::Win32::UI::WindowsAndMessaging::{
-        FindWindowW, GetClientRect, GetForegroundWindow, SetForegroundWindow,
+        FindWindowW, GetClientRect, GetCursorPos, GetForegroundWindow, GetWindowLongPtrW,
+        SetForegroundWindow, SetWindowLongPtrW, GWL_EXSTYLE, WS_EX_NOACTIVATE,
     };
 
     const POLL: Duration = Duration::from_millis(33);
-    const VK_L: i32 = 0x4C;
 
     fn wide(s: &str) -> Vec<u16> {
         s.encode_utf16().chain(std::iter::once(0)).collect()
@@ -142,6 +166,22 @@ mod win32 {
         Some((origin.x, origin.y, w as u32, h as u32))
     }
 
+    /// True when the cursor is over one of the panels.
+    fn cursor_over_panel(flags: &OverlayFlags, area: (i32, i32, u32, u32)) -> bool {
+        let mut cursor = POINT { x: 0, y: 0 };
+        if unsafe { GetCursorPos(&mut cursor) } == 0 {
+            return false;
+        }
+        let fx = (cursor.x - area.0) as f64 / area.2 as f64;
+        let fy = (cursor.y - area.1) as f64 / area.3 as f64;
+        let Ok(rects) = flags.hit_rects.lock() else {
+            return false;
+        };
+        rects
+            .iter()
+            .any(|[x, y, w, h]| fx >= *x && fx <= x + w && fy >= *y && fy <= y + h)
+    }
+
     fn set_flag(app: &AppHandle, flag: &AtomicBool, event: &str, value: bool) {
         if flag.swap(value, Ordering::Relaxed) != value {
             let _ = app.emit_to(OVERLAY_LABEL, event, value);
@@ -151,7 +191,9 @@ mod win32 {
     pub fn poll(app: AppHandle, current: Arc<AtomicU64>, generation: u64, flags: Arc<OverlayFlags>) {
         let class = wide("RiotWindowClass");
         let mut last_rect = None;
-        let mut hotkey_was_down = false;
+        let mut styled = false;
+        // None until the first update, so the first state is always applied.
+        let mut interactive: Option<bool> = None;
 
         while current.load(Ordering::SeqCst) == generation {
             std::thread::sleep(POLL);
@@ -159,6 +201,15 @@ mod win32 {
                 break;
             };
             let overlay = win.hwnd().map(|h| h.0 as isize).unwrap_or(0);
+            if !styled && overlay != 0 {
+                // Clicking the overlay must never take focus from the game.
+                unsafe {
+                    let hwnd = overlay as HWND;
+                    let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+                    SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex | WS_EX_NOACTIVATE as isize);
+                }
+                styled = true;
+            }
             let game = unsafe { FindWindowW(class.as_ptr(), std::ptr::null()) };
             let foreground = unsafe { GetForegroundWindow() } as isize;
             let focused = !game.is_null()
@@ -168,34 +219,41 @@ mod win32 {
                 let rect = client_rect(game);
                 if rect.is_some() && rect != last_rect {
                     let (x, y, w, h) = rect.unwrap();
-                    let _ = win.set_position(PhysicalPosition::new(x, y));
-                    let _ = win.set_size(PhysicalSize::new(w, h));
+                    if let Err(e) = win.set_position(PhysicalPosition::new(x, y)) {
+                        eprintln!("overlay: could not move window: {e}");
+                    }
+                    if let Err(e) = win.set_size(PhysicalSize::new(w, h)) {
+                        eprintln!("overlay: could not resize window: {e}");
+                    }
                     last_rect = rect;
                 }
             }
 
-            let hotkey_down =
-                focused && key_down(VK_CONTROL as i32) && key_down(VK_SHIFT as i32) && key_down(VK_L);
-            if hotkey_down && !hotkey_was_down {
-                let edit = !flags.edit.load(Ordering::Relaxed);
-                let _ = win.set_ignore_cursor_events(!edit);
-                if edit {
-                    let _ = win.set_focus();
-                } else if !game.is_null() {
-                    unsafe { SetForegroundWindow(game) };
+            let tab = focused && key_down(VK_TAB as i32);
+            let dragging = flags.dragging.load(Ordering::Relaxed);
+            let over_panel = last_rect.is_some_and(|area| cursor_over_panel(&flags, area));
+            let want = focused && (dragging || (tab && over_panel));
+            if interactive != Some(want) {
+                match win.set_ignore_cursor_events(!want) {
+                    Ok(()) => {
+                        // A click may still have activated the overlay; hand focus back.
+                        if !want && overlay != 0 && foreground == overlay && !game.is_null() {
+                            unsafe { SetForegroundWindow(game) };
+                        }
+                        interactive = Some(want);
+                    }
+                    Err(e) => eprintln!("overlay: could not set mouse input: {e}"),
                 }
-                set_flag(&app, &flags.edit, "overlay-edit", edit);
             }
-            hotkey_was_down = hotkey_down;
 
-            let edit = flags.edit.load(Ordering::Relaxed);
-            set_flag(&app, &flags.visible, "overlay-visible", focused || edit);
-            set_flag(&app, &flags.tab, "overlay-tab", focused && key_down(VK_TAB as i32));
+            set_flag(&app, &flags.visible, "overlay-visible", focused);
+            set_flag(&app, &flags.tab, "overlay-tab", tab);
         }
 
         if current.load(Ordering::SeqCst) == generation {
             flags.visible.store(false, Ordering::Relaxed);
             flags.tab.store(false, Ordering::Relaxed);
+            flags.dragging.store(false, Ordering::Relaxed);
         }
     }
 }

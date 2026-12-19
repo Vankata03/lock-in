@@ -156,6 +156,20 @@ describe("live stats", () => {
         expect(s.goldPerMin).toBeCloseTo((300 + prices[1036] + 450) / 10, 5);
     });
 
+    test("kill participation and lane opponent", () => {
+        const g = game(600);
+        g.allPlayers[3].scores.kills = 4;
+        g.allPlayers[3].level = 11;
+        g.allPlayers[0].scores.kills = 1;
+        g.allPlayers[2].scores.kills = 1;
+        const s = selfStats(g, prices)!;
+        // Me: 3 kills + 5 assists of 4 team kills.
+        expect(s.killParticipation).toBe(200);
+        expect(s.level).toBe(1);
+        // EnemyBot: 4 kills of 5 team kills.
+        expect(s.opponent).toEqual({ level: 11, killParticipation: 80 });
+    });
+
     test("no stats in the first minute", () => {
         expect(selfStats(game(30), prices)).toBeUndefined();
     });
@@ -169,10 +183,20 @@ describe("live stats", () => {
             ["Me", "EnemyBot"],
             [undefined, "EnemySupport"],
         ]);
+        expect(board.allyOnLeft).toBe(true);
         expect(board.ally).toBe(600 + prices[1036]);
         expect(board.enemy).toBe(2 * prices[1036]);
         expect(board.diff).toBe(board.ally - board.enemy);
         expect(board.rows[1].diff).toBe(300 + prices[1036] - 2 * prices[1036]);
+    });
+
+    test("a red-side Player's team sits on the right of the scoreboard", () => {
+        const g = game(600);
+        for (const p of g.allPlayers)
+            p.team = p.team === "ORDER" ? "CHAOS" : "ORDER";
+        const board = itemGoldBoard(g, prices)!;
+        expect(board.allyOnLeft).toBe(false);
+        expect(board.rows[1].allyChampion).toBe("Me");
     });
 });
 

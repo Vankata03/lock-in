@@ -32,6 +32,11 @@ const DEFAULT_CONFIG: LockInConfig = {
 
     // LOL CLIENT
     disableLeagueClientIntegration: false,
+
+    // IN-GAME OVERLAY
+    overlayEnabled: true,
+    overlayShowStats: true,
+    overlayShowGold: true,
 };
 
 const FAVOURITE_PICKS_KEY = STORAGE_KEYS.favouritePicks;

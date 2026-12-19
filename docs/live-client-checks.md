@@ -47,8 +47,11 @@ The client-data features were built and tested against hand-written fixtures onl
 
 - [ ] The overlay opens on `InProgress` and closes on `EndOfGame`, without taking focus from the game.
 - [ ] The overlay covers the client area of `RiotWindowClass` in borderless and windowed mode, at the display's scale factor.
-- [ ] Holding Tab shows the gold panel and the game still opens its scoreboard; Ctrl+Shift+L toggles edit mode and returns focus to the game.
-- [ ] Mouse clicks pass through the overlay outside edit mode.
+- [ ] Holding Tab shows the gold panel and the game still opens its scoreboard.
+- [ ] On red side the Player's team total sits on the right, matching the scoreboard, and the arrows point at the side that is ahead.
+- [ ] With Tab held, a panel under the cursor can be dragged and resized with the wheel; clicking it does not take focus from the game.
+- [ ] Mouse clicks pass through the overlay everywhere else, and everywhere when Tab is not held.
+- [ ] The scoreboard is centered in the client area, so the centered gold totals and row badges line up horizontally.
 - [ ] Live Client field names: matching `riotId` between `activePlayer` and `allPlayers`, `items[].itemID`, `items[].count`, `scores.creepScore` (includes jungle monsters), `currentGold`, `position`.
 - [ ] The scoreboard lists each team by position, so the row diffs line up with the scoreboard rows.
 - [ ] Lolalytics pages still carry the summary labels and the `{ time, timeWin }` game-length object.

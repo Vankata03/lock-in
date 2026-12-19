@@ -30,4 +30,11 @@ export type LockInConfig = {
 
     // LOL CLIENT
     disableLeagueClientIntegration: boolean;
+
+    // IN-GAME OVERLAY
+    overlayEnabled: boolean;
+    /** The always-visible CS/min, gold/min, KP, KDA and level panel. */
+    overlayShowStats: boolean;
+    /** Gold in items while Tab is held. */
+    overlayShowGold: boolean;
 };
