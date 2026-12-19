@@ -17,6 +17,31 @@ label, gold bar underneath). Suggestions and Connections use the short labels
 "Picks" and "Client" there so nothing truncates. The dialog never scrolls
 sideways at 420px.
 
+## Search
+
+A search field sits at the top of the rail, under the title (above the tab
+strip at narrow widths). It has focus when settings open, and Ctrl+F or "/"
+moves focus back to it from anywhere in the dialog.
+
+While a query is active the right pane stops showing the selected category
+and lists the matching rows of every category instead, each block under its
+category name. The name is a button: clicking it clears the query and opens
+that category with focus on its rail tab. Matched words in labels and
+descriptions get a faint gold mark. In the rail, categories without matches
+fade to 40% opacity and the others show a match count; the gold selection bar
+is hidden while searching, because the pane is not showing that category.
+
+A row matches when every word of the query appears in its label, description
+or keywords (case- and accent-insensitive). Each row carries a few keywords
+for words people may type that the copy doesn't use, such as "lcu", "op.gg"
+or "kda". "Show the overlay" also matches the text of the options nested under
+it, so searching "gold" with the overlay off still finds the switch that
+reveals them; with the overlay on the nested rows show too.
+
+With no matches the pane shows "No settings found" with a Clear search button.
+Esc clears the query first; a second Esc closes the dialog. The number of
+results is announced through a polite live region ("3 settings found").
+
 ## Scales
 
 Spacing uses a 4px base: 4, 8, 12, 16, 24 and 32px. Rows are padded 16px,
@@ -49,6 +74,18 @@ Group headings are sentence case, not the all-caps `.eyebrow` style.
     real tab list, so arrow keys move between categories and the orientation
     switches with the layout. The last category stays selected when settings
     are reopened.
+- Search (reusing the matcher, match scopes and search field from the inset
+  variant, adapted to this layout):
+  - `match.ts`: `matchesQuery` plus `highlightSegments`, which splits text
+    into matched and plain parts for the highlight. Covered by
+    `match.test.ts`.
+  - `settings-search.ts`: match scopes that count visible rows. Every row
+    registers with its group (which hides when empty) and its category (which
+    drives the pane block and the rail count). Rows behind `isDesktop` or the
+    overlay switch only count while mounted.
+  - `SettingsSearchField.tsx`: the search input with a clear button.
+  - `SettingsRow` takes `label` as a string now, plus optional `keywords` and
+    `childRows`.
 - `components/dialogs/SettingsDialog.tsx` is now a thin default export that
   renders `SettingsWindow`, so `App.tsx` is unchanged.
 - Sections were regrouped. "Draft", "UI" and "Misc" became Draft analysis
@@ -80,6 +117,16 @@ Group headings are sentence case, not the all-caps `.eyebrow` style.
 - Screenshots force the desktop-only categories on with a temporary local
   override that is not committed. The rest of the app still runs in web mode
   in those shots.
+- Kobalte's tab list swallows Esc, so the rail handles Esc itself and closes
+  the dialog through `useDialogContext`. Without that, Esc did nothing while a
+  rail tab had focus (this also affected the first version of this variant).
+- The Coachless row's description is dynamic, so search only finds it by
+  its label and keywords, not by its login-state text.
+- Highlighting is skipped for text whose length changes when accents are
+  stripped, so offsets never misalign. None of the current copy hits this.
+- Clicking a rail category during a search leaves search and opens it; arrow
+  keys move the selection without leaving search, and the selection is shown
+  once the query is cleared.
 - The risk level help still opens the full FAQ dialog rather than an inline
   explanation.
 
@@ -87,4 +134,6 @@ Group headings are sentence case, not the all-caps `.eyebrow` style.
 
 `docs/settings-redesign/rail/`: `desktop-1280-*.png` (each category, overlay
 on and off), `narrow-420-*.png`, `web-1280-analysis.png` (browser, desktop
-categories hidden) and `keyboard-focus.png`.
+categories hidden) and `keyboard-focus.png`. Search: `search-1280-gold.png`
+(overlay on), `search-1280-gold-overlay-off.png` (parent row only),
+`search-1280-empty.png` and `search-420-gold.png`.

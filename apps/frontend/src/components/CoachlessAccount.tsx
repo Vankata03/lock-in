@@ -11,6 +11,7 @@ export const CoachlessAccount: Component = () => {
     return (
         <SettingsRow
             label="Coachless account"
+            keywords="coachless login log in log out sign in premium wpa"
             tone={status.error ? "danger" : "default"}
             description={
                 <Switch fallback="Checking your login…">

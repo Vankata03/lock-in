@@ -19,7 +19,12 @@ import { Button } from "../common/Button";
 import { Dialog, DialogTrigger } from "../common/Dialog";
 import { FAQDialog } from "../dialogs/FAQDialog";
 import { CoachlessAccount } from "../CoachlessAccount";
-import { SettingsGroup, SettingsPane, SettingsRow } from "./SettingsPrimitives";
+import {
+    SettingsGroup,
+    SettingsPane,
+    SettingsRow,
+    SettingsRowText,
+} from "./SettingsPrimitives";
 
 const riskLevelOptions: ButtonGroupOption<RiskLevel>[] = RiskLevel.map(
     (level) => ({
@@ -53,6 +58,7 @@ export function AnalysisPane() {
                 <SettingsRow
                     inline
                     label="Ignore champion win rates"
+                    keywords="base winrate champion score draft"
                     description="Score drafts on duos and matchups only, leaving out each champion's own win rate."
                 >
                     {(ids) => (
@@ -72,6 +78,7 @@ export function AnalysisPane() {
                 <SettingsRow
                     stacked
                     label="Risk level"
+                    keywords="sample size small games confidence prior trust"
                     description="How much to trust duos and matchups with few games. Higher finds niche counters but is less reliable."
                     labelAddon={
                         <Dialog>
@@ -118,6 +125,7 @@ export function SuggestionsPane() {
                 <SettingsRow
                     inline
                     label="Favourites first"
+                    keywords="favorites pinned order sort"
                     description="Pin your favourite champions to the top of the suggestions."
                 >
                     {(ids) => (
@@ -137,6 +145,7 @@ export function SuggestionsPane() {
                 <Show when={isDesktop}>
                     <SettingsRow
                         label="Banned champions"
+                        keywords="bans ban placement order hidden"
                         description="Where champions that are already banned appear in the list."
                     >
                         {(ids) => (
@@ -153,6 +162,7 @@ export function SuggestionsPane() {
                     </SettingsRow>
                     <SettingsRow
                         label="Unowned champions"
+                        keywords="owned not owned placement order hidden"
                         description="Where champions you don't own appear in the list."
                     >
                         {(ids) => (
@@ -176,6 +186,7 @@ export function SuggestionsPane() {
                 <SettingsRow
                     inline
                     label="Advanced win rates"
+                    keywords="winrates columns matchups champions table"
                     description="Add separate Champions and Matchups columns next to the overall rating."
                 >
                     {(ids) => (
@@ -194,6 +205,7 @@ export function SuggestionsPane() {
                 </SettingsRow>
                 <SettingsRow
                     label="Builds site"
+                    keywords="stats site lolalytics u.gg op.gg links external"
                     description="The site that champion build links open on."
                 >
                     {(ids) => (
@@ -229,6 +241,7 @@ export function ConnectionsPane() {
                 <SettingsRow
                     inline
                     label="Turn off client integration"
+                    keywords="lcu league client champ select disable sync import"
                     description="Stop reading champ select from the League client. You enter picks and bans by hand."
                 >
                     {(ids) => (
@@ -253,6 +266,28 @@ export function ConnectionsPane() {
     );
 }
 
+/** Rows nested under "Show the overlay"; it also matches their text. */
+const OVERLAY_ROWS = {
+    stats: {
+        label: "Stats panel",
+        description:
+            "CS per minute, gold per minute, kill participation, KDA and level.",
+        keywords: "cs gold kp kda level hud",
+    },
+    gold: {
+        label: "Item gold on Tab",
+        description:
+            "While you hold Tab, show how much gold each player has in items.",
+        keywords: "scoreboard tab gold items hud",
+    },
+    positions: {
+        label: "Panel positions",
+        description:
+            "Hold Tab and drag a panel to move it; scroll over it to resize.",
+        keywords: "reset layout move drag resize hud",
+    },
+} satisfies Record<string, SettingsRowText>;
+
 /** Desktop only. */
 export function OverlayPane() {
     const { config, setConfig } = useUser();
@@ -267,6 +302,8 @@ export function OverlayPane() {
                 <SettingsRow
                     inline
                     label="Show the overlay"
+                    childRows={Object.values(OVERLAY_ROWS)}
+                    keywords="in-game overlay game hud"
                     description="Draw Lock-In's panels on top of League while you play."
                 >
                     {(ids) => (
@@ -285,11 +322,7 @@ export function OverlayPane() {
             </SettingsGroup>
             <Show when={config.overlayEnabled}>
                 <SettingsGroup title="Panels">
-                    <SettingsRow
-                        inline
-                        label="Stats panel"
-                        description="CS per minute, gold per minute, kill participation, KDA and level."
-                    >
+                    <SettingsRow inline {...OVERLAY_ROWS.stats}>
                         {(ids) => (
                             <Switch
                                 aria-labelledby={ids.labelId}
@@ -304,11 +337,7 @@ export function OverlayPane() {
                             />
                         )}
                     </SettingsRow>
-                    <SettingsRow
-                        inline
-                        label="Item gold on Tab"
-                        description="While you hold Tab, show how much gold each player has in items."
-                    >
+                    <SettingsRow inline {...OVERLAY_ROWS.gold}>
                         {(ids) => (
                             <Switch
                                 aria-labelledby={ids.labelId}
@@ -323,10 +352,7 @@ export function OverlayPane() {
                             />
                         )}
                     </SettingsRow>
-                    <SettingsRow
-                        label="Panel positions"
-                        description="Hold Tab and drag a panel to move it; scroll over it to resize."
-                    >
+                    <SettingsRow {...OVERLAY_ROWS.positions}>
                         {(ids) => (
                             <Button
                                 variant="secondary"
@@ -354,7 +380,8 @@ export function AboutPane() {
         >
             <SettingsGroup>
                 <SettingsRow
-                    label={<span class="tnum">Version {APP_VERSION}</span>}
+                    label={`Version ${APP_VERSION}`}
+                    keywords="about update updates release check"
                     description={
                         isDesktop
                             ? "Updates come from Lock-In's GitHub releases."
