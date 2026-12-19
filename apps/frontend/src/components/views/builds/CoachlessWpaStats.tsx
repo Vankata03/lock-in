@@ -806,9 +806,7 @@ const EnemyProfileBar: Component<{
     const pct = (v: number) => Math.round(v * 100);
     return (
         <div class="font-body text-xs flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-white/[0.06] bg-primary px-4 py-3">
-            <span class="text-neutral-400 uppercase tracking-wider text-[10px]">
-                Enemy team
-            </span>
+            <span class="text-neutral-400 text-xs">Enemy team</span>
             <div class="flex-1 min-w-[12rem] flex flex-col gap-1">
                 <div class="flex h-2 rounded-full overflow-hidden bg-neutral-800">
                     <div

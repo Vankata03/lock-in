@@ -152,7 +152,7 @@ export function DropdownMenuLabel(
         <label
             {...props}
             class={cn(
-                "px-2.5 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-500",
+                "px-2.5 pt-2 pb-1 text-xs font-medium text-neutral-400",
                 props.inset && "pl-8",
                 props.class,
             )}

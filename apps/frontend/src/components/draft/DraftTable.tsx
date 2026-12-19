@@ -1,4 +1,4 @@
-import { WinrateBar } from "../../analyst/WinrateBar";
+import { WinrateBar } from "../../shell/WinrateBar";
 import {
     CellContext,
     ColumnDef,
@@ -44,6 +44,7 @@ import {
     hasStoredGames,
 } from "../../pool-comfort/pool-comfort";
 import { PoolComfortCell } from "../../pool-comfort/PoolComfortCell";
+import { ReasonCell } from "../../shell/ReasonCell";
 
 function PreviewDialogContent(props: { pick: PreviewPick }) {
     // Champion shown in the dialog; starts at the previewed champion and can
@@ -338,6 +339,27 @@ export default function DraftTable() {
                               <RatingText rating={info.getValue<number>()} />
                           </div>
                       ),
+                  },
+              ] as ColumnDef<Suggestion>[])
+            : []),
+        // Fork: a short "why" (biggest win rate movers) next to the win rate.
+        ...(!config.showAdvancedWinrates
+            ? ([
+                  {
+                      id: "reasons",
+                      header: "Why",
+                      accessorFn: (suggestion) => suggestion,
+                      cell: (info) => (
+                          <ReasonCell
+                              suggestion={info.row.original}
+                              team={selection.team ?? "ally"}
+                          />
+                      ),
+                      meta: {
+                          headerClass: "hidden md:table-cell",
+                          cellClass: "hidden md:table-cell",
+                      },
+                      enableSorting: false,
                   },
               ] as ColumnDef<Suggestion>[])
             : []),

@@ -19,13 +19,12 @@ import BanTable from "./components/draft/BanTable";
 import { RoleFilter } from "./components/draft/RoleFilter";
 import { Search } from "./components/draft/Search";
 import { TeamSelector } from "./components/draft/TeamSelector";
-import { DraftBoard } from "./analyst/DraftBoard";
-import { WorkspaceBar } from "./analyst/WorkspaceBar";
+import { DraftBoard } from "./shell/DraftBoard";
+import { WorkspaceBar } from "./shell/WorkspaceBar";
 import { MobileTeamStrip } from "./components/draft/MobileTeamStrip";
 import { cog_6Tooth } from "solid-heroicons/solid";
 import AnalysisView from "./components/views/analysis/AnalysisView";
 import { LolClientStatusBadge } from "./components/draft/LolClientStatusBadge";
-import { PickOrderStrip } from "./components/draft/PickOrderStrip";
 import { ClientState, useLolClient } from "./contexts/LolClientContext";
 import { FilterMenu } from "./components/draft/FilterMenu";
 import { formatDistance } from "date-fns";
@@ -132,7 +131,6 @@ const App: Component = () => {
                                 >
                                     <div class="py-2 px-2 lg:px-3 h-full overflow-y-hidden flex flex-col w-full">
                                         <MobileTeamStrip />
-                                        <PickOrderStrip />
                                         <Show
                                             when={
                                                 draftEmpty() &&
@@ -236,21 +234,32 @@ const App: Component = () => {
                 <div class="flex items-center gap-4 min-w-0">
                     <h1 class="flex items-center gap-2 select-none shrink-0">
                         <span
-                            class="grid place-items-center w-6 h-6 rounded-sm bg-amber-300 text-neutral-950"
+                            class="grid place-items-center w-6 h-6 rounded-md bg-amber-300 text-neutral-950"
                             aria-hidden="true"
                         >
+                            {/* Padlock: the moment you lock in. */}
                             <svg
                                 viewBox="0 0 24 24"
                                 class="w-4 h-4"
                                 fill="none"
-                                stroke="currentColor"
-                                stroke-width="2.6"
-                                stroke-linecap="square"
                             >
-                                <path d="M4 17l5-6 4 3 7-8" />
+                                <path
+                                    d="M8 10.5V8a4 4 0 0 1 8 0v2.5"
+                                    stroke="currentColor"
+                                    stroke-width="2.4"
+                                    stroke-linecap="round"
+                                />
+                                <rect
+                                    x="5"
+                                    y="10.5"
+                                    width="14"
+                                    height="10"
+                                    rx="2"
+                                    fill="currentColor"
+                                />
                             </svg>
                         </span>
-                        <span class="text-base font-bold tracking-tight leading-none text-neutral-50">
+                        <span class="display text-xl leading-none text-neutral-50">
                             Lock-In
                         </span>
                     </h1>
@@ -333,6 +342,7 @@ const App: Component = () => {
                     <For each={viewTabs()}>
                         {(tab) => (
                             <button
+                                data-view-tab={tab.value}
                                 class={cn(
                                     "relative flex-1 h-12 text-base font-medium text-neutral-400 transition-colors hover:text-neutral-200 border-t-2 border-transparent -mt-px",
                                     currentDraftView().type === tab.value &&

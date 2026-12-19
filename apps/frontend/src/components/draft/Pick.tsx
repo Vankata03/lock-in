@@ -167,7 +167,7 @@ export function Pick(props: Props) {
                                     pick().hover,
                             }}
                             style={{
-                                "background-image": `linear-gradient(90deg, rgba(16, 18, 21, 1) 0%, rgba(16, 18, 21, 0.9) 30%, rgba(16, 18, 21, 0.35) 70%, rgba(16, 18, 21, 0.55) 100%),
+                                "background-image": `linear-gradient(90deg, rgba(18, 24, 32, 1) 0%, rgba(18, 24, 32, 0.9) 30%, rgba(18, 24, 32, 0.35) 70%, rgba(18, 24, 32, 0.55) 100%),
                                 url(https://ddragon.leagueoflegends.com/cdn/img/champion/centered/${
                                     champion()!.id === "Fiddlesticks"
                                         ? "FiddleSticks"
@@ -179,7 +179,7 @@ export function Pick(props: Props) {
                             }}
                         />
 
-                        <span class="absolute top-1/2 -translate-y-1/2 left-3 right-24 truncate text-base font-semibold leading-tight text-neutral-50 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
+                        <span class="absolute top-1/2 -translate-y-1/2 left-3 right-24 truncate display text-[1.375rem] text-neutral-50 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
                             {championName(champion()!, config)}
                         </span>
                         <Show when={pick().hover}>
@@ -278,7 +278,7 @@ export function Pick(props: Props) {
                                             style={{
                                                 filter:
                                                     pick().role !== undefined
-                                                        ? "drop-shadow(2px 0 0 #101215) drop-shadow(-2px 0 0 #101215) drop-shadow(0 2px 0 #101215) drop-shadow(0 -2px 0 #101215)"
+                                                        ? "drop-shadow(2px 0 0 #121820) drop-shadow(-2px 0 0 #121820) drop-shadow(0 2px 0 #121820) drop-shadow(0 -2px 0 #121820)"
                                                         : undefined,
                                             }}
                                         />

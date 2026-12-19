@@ -16,7 +16,7 @@
     --color-ally: #5b93ff;
     --color-opponent: #f2606a;
 
-    /* Lock-In analyst tokens (values set at runtime by analyst/theme.css;
+    /* Lock-In analyst tokens (values set at runtime by shell/theme.css;
        these defaults keep the overlay unaffected). */
     --color-line: rgb(255 255 255 / 0.07);
     --color-line-strong: rgb(255 255 255 / 0.12);

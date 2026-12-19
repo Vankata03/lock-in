@@ -3,7 +3,7 @@ import { formatRating, getRatingClass } from "../../utils/rating";
 import { Icon } from "solid-heroicons";
 import { exclamationTriangle } from "solid-heroicons/solid-mini";
 import { tooltip } from "../../directives/tooltip";
-import { ratingHeat } from "../../analyst/heat";
+import { ratingHeat } from "../../shell/heat";
 // eslint-disable-next-line
 tooltip;
 

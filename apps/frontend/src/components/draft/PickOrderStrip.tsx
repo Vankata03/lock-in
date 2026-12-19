@@ -75,11 +75,16 @@ export const PickOrderStrip: Component = () => {
     const nowPicking = () => {
         const live = pickOrder().liveTurn;
         if (!live) return undefined;
-        const side = live.team === "ally" ? "Ally" : "Enemy";
-        const who = live.picks
-            .map((p) => (p.isMe ? "you" : `${side} ${p.teamNumber}`))
-            .join(" & ");
-        return { team: live.team, who };
+        const open = live.picks.filter((p) => !p.completed);
+        if (open.length === 0) return undefined;
+        const who = open
+            .map((p) =>
+                p.isMe
+                    ? "you"
+                    : `${p.team === "ally" ? "ally" : "enemy"} ${p.teamNumber}`,
+            )
+            .join(" and ");
+        return { team: live.team, who: who[0]!.toUpperCase() + who.slice(1) };
     };
 
     const laneText = () => {
@@ -95,7 +100,7 @@ export const PickOrderStrip: Component = () => {
     };
 
     const { setBuildPick } = useBuild();
-    const { setCurrentDraftView } = useDraftView();
+    const { currentDraftView, setCurrentDraftView } = useDraftView();
     const openMyBuild = () => {
         const me = pickOrder().myPick;
         if (!me) return;
@@ -119,30 +124,22 @@ export const PickOrderStrip: Component = () => {
                 pickOrder().turns.length > 0
             }
         >
-            <div
-                class={cn(
-                    "relative shrink-0 mb-2 overflow-hidden rounded-md border px-3 py-2.5 flex flex-wrap items-center gap-x-6 gap-y-3",
-                    tone() === "now"
-                        ? "border-amber-300/50 bg-amber-300/[0.06] shadow-[inset_3px_0_0_var(--color-amber-300)]"
-                        : "border-line bg-white/[0.015]",
-                )}
-            >
+            <div class="flex-1 min-w-0 px-4 py-2.5 flex flex-wrap items-center gap-x-6 gap-y-3">
                 <Show when={pickOrder().myPick}>
                     {(me) => (
                         <div class="flex items-center gap-4 min-w-0">
                             <div class="min-w-0">
-                                <div class="eyebrow">
+                                <div class="text-sm text-neutral-400">
                                     You pick {ordinal(me().teamNumber)}
                                     <Show when={myRole() !== undefined}>
-                                        {" · "}
-                                        {displayNameByRole[myRole()!]}
+                                        , {displayNameByRole[myRole()!]}
                                     </Show>
                                 </div>
                                 <div
                                     class={cn(
-                                        "mt-0.5 text-lg font-semibold tracking-tight leading-tight text-neutral-50",
+                                        "mt-0.5 text-xl font-semibold tracking-tight leading-tight text-neutral-50",
                                         tone() === "now" && "text-amber-200",
-                                        tone() === "done" && "text-emerald-300",
+                                        tone() === "done" && "text-ally",
                                     )}
                                 >
                                     {tone() === "now"
@@ -150,11 +147,11 @@ export const PickOrderStrip: Component = () => {
                                         : status()}
                                 </div>
                                 <Show when={laneText()}>
-                                    <div class="flex items-center gap-2 text-xs text-neutral-300 mt-1.5">
+                                    <div class="flex items-center gap-2 text-sm text-neutral-300 mt-1.5">
                                         <Show
                                             when={laneChampionKey()}
                                             fallback={
-                                                <span class="w-5 h-5 rounded border border-dashed border-neutral-600 grid place-items-center text-neutral-500 text-xs">
+                                                <span class="w-5 h-5 rounded-sm border border-dashed border-neutral-600 grid place-items-center text-neutral-500 text-xs">
                                                     ?
                                                 </span>
                                             }
@@ -162,33 +159,38 @@ export const PickOrderStrip: Component = () => {
                                             <ChampionIcon
                                                 championKey={laneChampionKey()!}
                                                 size={20}
-                                                class="rounded-md ring-1 ring-rose-500/60"
+                                                class="rounded-sm ring-1 ring-opponent/60"
                                             />
                                         </Show>
                                         <span>{laneText()}</span>
                                     </div>
                                 </Show>
                             </div>
-                            <Show when={tone() === "done"}>
+                            <Show
+                                when={
+                                    tone() === "done" &&
+                                    currentDraftView().type !== "builds"
+                                }
+                            >
                                 <button
-                                    class="text-base font-semibold rounded-sm bg-amber-300 text-neutral-950 px-3 h-8 hover:bg-amber-200 whitespace-nowrap transition-colors"
+                                    class="text-base font-semibold rounded-md bg-amber-300 text-neutral-950 px-3.5 h-9 hover:bg-amber-200 whitespace-nowrap transition-colors"
                                     onClick={openMyBuild}
                                 >
-                                    Open my build →
+                                    Open my build
                                 </button>
                             </Show>
                         </div>
                     )}
                 </Show>
-                <div class="ml-auto flex flex-col items-end gap-1.5">
+                <div class="ml-auto hidden sm:flex flex-col items-end gap-1.5">
                     <Show when={nowPicking()}>
                         {(now) => (
                             <span
                                 class={cn(
-                                    "text-[11px] font-semibold rounded-sm px-2 py-0.5 ring-1 ring-inset",
+                                    "text-xs font-medium rounded-sm px-2 py-0.5",
                                     now().team === "ally"
-                                        ? "bg-ally/15 text-sky-100 ring-ally/30"
-                                        : "bg-opponent/15 text-rose-100 ring-opponent/30",
+                                        ? "bg-ally/15 text-sky-100"
+                                        : "bg-opponent/15 text-rose-100",
                                 )}
                             >
                                 Now picking: {now().who}
@@ -200,7 +202,7 @@ export const PickOrderStrip: Component = () => {
                             {(turn) => (
                                 <div
                                     class={cn(
-                                        "flex gap-1 rounded-lg p-1 border transition-opacity",
+                                        "flex gap-1 rounded-md p-1 border transition-opacity",
                                         turn.inProgress
                                             ? "border-amber-300/60 bg-amber-300/10"
                                             : "border-transparent",
@@ -213,7 +215,7 @@ export const PickOrderStrip: Component = () => {
                                                 <div
                                                     title={`${pick.team === "ally" ? "Ally" : "Enemy"} pick ${pick.teamNumber}${pick.isMe ? " (you)" : ""}`}
                                                     class={cn(
-                                                        "relative h-8 w-8 rounded-md flex items-center justify-center text-[10px] font-semibold uppercase border-b-2 overflow-hidden",
+                                                        "relative h-8 w-8 rounded-sm flex items-center justify-center text-xs font-semibold border-b-2 overflow-hidden",
                                                         pick.team === "ally"
                                                             ? "bg-ally/10 text-sky-200 border-ally"
                                                             : "bg-opponent/10 text-rose-200 border-opponent",

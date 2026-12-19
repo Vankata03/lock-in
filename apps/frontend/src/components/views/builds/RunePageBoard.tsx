@@ -536,7 +536,7 @@ const TreeCard: Component<{
                     </div>
                     <Show when={props.role}>
                         <div
-                            class="font-body text-[9px] uppercase tracking-wider font-bold"
+                            class="font-body text-[11px] font-semibold"
                             style={{ color: props.accent }}
                         >
                             {props.role}

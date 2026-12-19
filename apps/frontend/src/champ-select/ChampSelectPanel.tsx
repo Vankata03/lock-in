@@ -10,6 +10,7 @@ import { adviceOffText } from "./AdviceGate";
 import { champSelectStartedAt, itemSetSavedAt } from "./applied-state";
 import { RunePreview } from "./RunePreview";
 import { SwapHints } from "./SwapHints";
+import { PickOrderStrip } from "../components/draft/PickOrderStrip";
 import "./champ-select.css";
 
 const POSITION_TO_ROLE: Record<string, Role> = {
@@ -120,33 +121,55 @@ export const ChampSelectPanel: Component = () => {
         <Show when={clientState() === ClientState.InChampSelect && timer()}>
             {(t) => (
                 <div class="shrink-0 w-full px-2 lg:px-3 pt-2 flex flex-col gap-2">
-                    <div class="flex flex-wrap items-center gap-2">
+                    <div
+                        class={cn(
+                            "flex flex-col sm:flex-row items-stretch rounded-lg border bg-white/[0.015] overflow-hidden",
+                            t().ownTurn
+                                ? "border-amber-300/50 bg-amber-300/[0.05]"
+                                : "border-line",
+                            t().urgent && "wpa-pick-urgent",
+                        )}
+                    >
                         <div
                             class={cn(
-                                "inline-flex items-center gap-2.5 h-7 rounded-sm px-2.5 text-sm border",
+                                "flex sm:flex-col items-baseline sm:items-start justify-between sm:justify-center gap-1 px-4 py-2.5 sm:min-w-[7.5rem] border-b sm:border-b-0 sm:border-r",
                                 t().ownTurn
-                                    ? "bg-amber-300/10 border-amber-300/60 text-amber-100"
-                                    : "border-line-strong text-neutral-300",
-                                t().urgent && "wpa-pick-urgent bg-amber-300/20",
+                                    ? "border-amber-300/30"
+                                    : "border-line",
                             )}
                             data-testid="pick-timer"
                             data-own-turn={t().ownTurn}
                             data-urgent={t().urgent ? "" : undefined}
                         >
-                            <span class="font-semibold">{turnLabel()}</span>
+                            <span
+                                class={cn(
+                                    "text-sm font-medium",
+                                    t().ownTurn
+                                        ? "text-amber-200"
+                                        : "text-neutral-400",
+                                )}
+                            >
+                                {turnLabel()}
+                            </span>
                             <Show when={t().secondsLeft !== undefined}>
                                 <span
                                     class={cn(
-                                        "tnum font-semibold text-base",
+                                        "display tnum text-[1.75rem] sm:text-[2.5rem] leading-none",
                                         t().urgent
-                                            ? "text-amber-200"
-                                            : "text-neutral-100",
+                                            ? "text-amber-300"
+                                            : t().ownTurn
+                                              ? "text-neutral-50"
+                                              : "text-neutral-200",
                                     )}
+                                    aria-label={`${t().secondsLeft} seconds left`}
                                 >
                                     {formatTime(t().secondsLeft!)}
                                 </span>
                             </Show>
                         </div>
+                        <PickOrderStrip />
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 empty:hidden">
                         <Show when={t().urgent && adviceOn()}>
                             <span class="text-xs text-amber-200">
                                 Last seconds: lock in, then apply runes, spells

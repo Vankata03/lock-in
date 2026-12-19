@@ -50,17 +50,17 @@ export function TeamSidebar(props: IProps) {
             <ContextMenu>
                 <ContextMenuTrigger
                     as="div"
-                    class="peer/header shrink-0 h-10 pl-3 pr-9 flex items-center justify-between gap-2 border-b border-line"
+                    class="peer/header shrink-0 h-12 pl-3 pr-9 flex items-center justify-between gap-2 border-b border-line"
                 >
                     <span class="flex items-center gap-2 min-w-0">
                         <span
-                            class="h-3 w-[3px] rounded-[1px] shrink-0"
+                            class="h-3.5 w-1 rounded-full shrink-0"
                             classList={{
                                 "bg-ally": props.team === "ally",
                                 "bg-opponent": props.team === "opponent",
                             }}
                         />
-                        <span class="eyebrow text-neutral-200! truncate">
+                        <span class="text-sm font-medium text-neutral-200 truncate">
                             {props.team === "ally" ? "Your team" : "Enemy team"}
                         </span>
                     </span>
@@ -79,7 +79,7 @@ export function TeamSidebar(props: IProps) {
                             formatFn={(value) => `${(value * 100).toFixed(1)}%`}
                             class={`${getRatingClass(
                                 rating() ?? 0,
-                            )} tnum text-lg font-semibold leading-none transition-colors duration-500`}
+                            )} display tnum text-[1.75rem] transition-colors duration-500`}
                         />
                     </span>
                 </ContextMenuTrigger>
@@ -91,7 +91,7 @@ export function TeamSidebar(props: IProps) {
                 </For>
             </div>
             <div class="shrink-0 h-9 flex items-center gap-2 pl-3 pr-1.5 border-t border-line">
-                <span class="eyebrow shrink-0">Bans</span>
+                <span class="text-xs text-neutral-500 shrink-0">Bans</span>
                 <BanRow team={props.team} class="min-w-0 flex-1 justify-end" />
             </div>
             <TeamOptions

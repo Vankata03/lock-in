@@ -2,7 +2,7 @@
 import { render } from "solid-js/web";
 
 import "./index.css";
-import "./analyst/theme.css";
+import "./shell/theme.css";
 import App from "./App";
 import { DraftProvider } from "./contexts/DraftContext";
 import { LolClientProvider } from "./contexts/LolClientContext";

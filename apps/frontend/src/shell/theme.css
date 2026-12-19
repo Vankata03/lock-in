@@ -1,0 +1,188 @@
+/*
+  Lock-In main-window theme ("redesign2/final").
+
+  Loaded after index.css by the main entry only, so the in-game overlay keeps
+  its own look. It re-points the Tailwind theme variables at runtime: every
+  utility that reads var(--color-*), var(--text-*) or var(--radius-*) picks
+  the new values up without touching upstream components.
+
+  Tokens
+  - Surfaces: slate ink with a blue cast, three steps (canvas < panel < raised).
+  - Accent: lock-in gold. Marks selection, your turn, the primary action and
+    focus. Gold is the game's own currency colour and matches the overlay.
+  - Good/bad: blue = good for you, vermillion = bad for you. Same hues as the
+    team colours on purpose: "good for you" reads as "your side".
+  - Type: Geist for UI and numbers (tabular figures), Barlow Condensed for
+    display moments only (champion names, win chance, the pick timer).
+  - Spacing: Tailwind's 4px scale; panels pad 12px, rows 8px, sections 16px.
+*/
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Geist:wght@400;500;600;700&display=swap");
+
+:root {
+    --color-canvas: #0c1116;
+    --color-primary: #121820;
+    --color-surface: #19212b;
+    --color-line: #222b36;
+    --color-line-strong: #303b48;
+    --color-text: #e6eaef;
+    --color-background: #e6eaef;
+
+    --color-pos: #4ea8ff;
+    --color-neg: #ff6b4f;
+    --color-ally: #4ea8ff;
+    --color-opponent: #ff6b4f;
+    --color-winrate-shiggo: #ff6b4f;
+    --color-winrate-meh: #f7a593;
+    --color-winrate-okay: #d3d9e0;
+    --color-winrate-good: #93c9ff;
+    --color-winrate-great: #4ea8ff;
+    --color-winrate-volxd: #f2b84b;
+
+    /* Slate neutrals. 400 is 6.4:1 and 500 is 4.8:1 on the panel (AA). */
+    --color-neutral-50: #f4f6f8;
+    --color-neutral-100: #e6eaef;
+    --color-neutral-200: #cdd4dc;
+    --color-neutral-300: #aab3be;
+    --color-neutral-400: #8d97a3;
+    --color-neutral-500: #7a8491;
+    --color-neutral-600: #545e6a;
+    --color-neutral-700: #353e49;
+    --color-neutral-800: #222a33;
+    --color-neutral-900: #161c23;
+    --color-neutral-950: #0b0f14;
+
+    /* Upstream calls its accent "amber": here it is lock-in gold. */
+    --color-amber-100: #fcefd2;
+    --color-amber-200: #f8d68f;
+    --color-amber-300: #f2b84b;
+    --color-amber-400: #e2a232;
+    --color-amber-500: #c2861f;
+    --color-amber-600: #976716;
+    --color-secondary: #f2b84b;
+    --color-tertiary: #f8d68f;
+
+    /* Positive deltas read blue, never green. */
+    --color-emerald-300: #8cc6ff;
+    --color-emerald-400: #4ea8ff;
+    --color-emerald-500: #2f8ae6;
+
+    --font-header: "Geist", "Segoe UI", system-ui, sans-serif;
+    --font-body:
+        "Geist", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    --font-display:
+        "Barlow Condensed", "Arial Narrow", "Segoe UI", system-ui, sans-serif;
+    --font-mono: "Geist", "Segoe UI", system-ui, sans-serif;
+
+    /* Type scale (px): 12 / 13 / 14 / 16 / 20 / 28, display 32 and 44. */
+    --text-xs: 0.75rem;
+    --text-xs--line-height: 1rem;
+    --text-sm: 0.8125rem;
+    --text-sm--line-height: 1.125rem;
+    --text-base: 0.875rem;
+    --text-base--line-height: 1.25rem;
+    --text-lg: 1rem;
+    --text-lg--line-height: 1.5rem;
+    --text-xl: 1.25rem;
+    --text-xl--line-height: 1.75rem;
+
+    /* Tight radii. */
+    /* Radii by hierarchy: controls 4, rows 6, panels 8. */
+    --radius-sm: 3px;
+    --radius-md: 4px;
+    --radius-lg: 6px;
+    --radius-xl: 6px;
+    --radius-2xl: 8px;
+    --radius-3xl: 10px;
+    --radius-card: 8px;
+
+    --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+    *,
+    ::after,
+    ::before,
+    ::backdrop {
+        border-color: var(--color-line);
+    }
+
+    body {
+        font-family: var(--font-body);
+        font-size: var(--text-base);
+        line-height: var(--text-base--line-height);
+        letter-spacing: 0;
+        font-feature-settings: normal;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-amber-300);
+        outline-offset: 1px;
+    }
+
+    ::selection {
+        background: color-mix(in srgb, var(--color-amber-300) 30%, transparent);
+    }
+
+    * {
+        scrollbar-color: var(--color-line-strong) transparent;
+    }
+}
+
+@layer utilities {
+    /* Panels: flat graphite, hairline border, no glow. */
+    .card {
+        border-radius: var(--radius-card);
+        background-color: var(--color-primary);
+        border: 1px solid var(--color-line);
+        box-shadow: none;
+    }
+
+    /* Labels: sentence case, quiet, never shouted. */
+    .eyebrow {
+        font-family: var(--font-body);
+        font-size: 0.75rem;
+        line-height: 1rem;
+        font-weight: 500;
+        letter-spacing: 0;
+        text-transform: none;
+        color: var(--color-neutral-400);
+    }
+
+    /* Numbers: tabular figures so columns line up, same face as the UI. */
+    .tnum {
+        font-variant-numeric: tabular-nums;
+        font-feature-settings: "tnum" 1;
+    }
+
+    /* Display: condensed face for the few things read at a glance. */
+    .display {
+        font-family: var(--font-display);
+        font-weight: 600;
+        letter-spacing: 0.005em;
+        line-height: 1;
+    }
+
+    .glass {
+        background-color: color-mix(
+            in srgb,
+            var(--color-primary) 92%,
+            transparent
+        );
+        backdrop-filter: blur(8px);
+    }
+
+    #arrow::before {
+        background-color: var(--color-surface);
+        border-bottom: 1px solid var(--color-line-strong);
+        border-right: 1px solid var(--color-line-strong);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}

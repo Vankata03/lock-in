@@ -72,8 +72,8 @@ export const BuildSummary: Component<{
     };
 
     return (
-        <section class="rounded-md border border-line-strong bg-primary">
-            <div class="flex flex-wrap items-center gap-x-6 gap-y-3 px-5 pt-5">
+        <section class="rounded-lg border border-line-strong bg-primary">
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-3 px-3 pt-4 sm:px-5 sm:pt-5">
                 <div class="flex items-center gap-3.5 min-w-0">
                     <ChampionIcon
                         championKey={props.championKey}
@@ -110,7 +110,7 @@ export const BuildSummary: Component<{
                 </p>
             </Show>
 
-            <div class="flex flex-wrap items-stretch gap-2 px-5 py-4">
+            <div class="flex flex-wrap items-stretch gap-2 px-3 py-4 sm:px-5">
                 <SlotGroup label="Runes and spells">
                     <Slot
                         label="Keystone"
@@ -192,7 +192,7 @@ export const BuildSummary: Component<{
                 </SlotGroup>
             </div>
 
-            <div class="border-t border-neutral-800 px-5 py-3.5">
+            <div class="border-t border-line px-3 py-3.5 sm:px-5">
                 {props.actions}
             </div>
         </section>
@@ -206,12 +206,14 @@ const SlotGroup: Component<{
 }> = (props) => (
     <div
         class={cn(
-            "rounded-lg border border-neutral-800 bg-black/20 px-2 pt-2 pb-2",
+            "min-w-0 basis-full sm:basis-auto rounded-lg border border-line bg-black/20 px-2 pt-2 pb-2",
             props.grow && "flex-1",
         )}
     >
         <div class="eyebrow mb-1.5 px-1">{props.label}</div>
-        <div class="flex items-start gap-2">{props.children}</div>
+        <div class="flex flex-wrap items-start gap-x-2 gap-y-3">
+            {props.children}
+        </div>
     </div>
 );
 

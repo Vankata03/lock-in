@@ -110,7 +110,7 @@ export function PoolComfortCell(props: {
                             {pts(comfort().delta)}
                         </span>
                         <span
-                            class="text-[11px] uppercase text-neutral-500"
+                            class="text-xs text-neutral-500"
                             classList={{
                                 "text-neutral-300!":
                                     comfort().confidence === "high",
