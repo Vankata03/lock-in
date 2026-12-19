@@ -4,6 +4,15 @@ This guide is for agentic coding assistants working in this repository. Lock-In 
 
 ## Build, Lint, and Test Commands
 
+### Checks (what CI runs)
+`.github/workflows/check.yml` runs these on every push, and `release.yml` runs it before building a release. Run them before committing:
+- `bun run typecheck` - at the repository root
+- `bun run lint` - in `apps/frontend`
+- `bun test` - in `packages/core`
+- `bun test src` - in `apps/frontend` (Bun test runner)
+
+Format with `bun run format` in `apps/frontend` or `packages/core`. Prettier is installed per package, not at the root, so `npx prettier` from the root fails.
+
 ### Root Commands
 - `bun typecheck` - Run TypeScript type checking across all packages (uses turbo)
 - `bun dev` - Start frontend development server
@@ -13,10 +22,9 @@ This guide is for agentic coding assistants working in this repository. Lock-In 
 - `bun dev` - Start Vite dev server (port 3000)
 - `bun build` - Build frontend (runs tsc then vite build)
 - `bun serve` - Preview production build
-- `bun test` - Run Vitest tests
-- `bun test -- <test-file>` - Run a specific test file
-- `bun test --run` - Run tests once (non-watch mode)
-- `bun lint` - Run ESLint on src directory
+- `bun test src` - Run the frontend tests (Bun test runner)
+- `bun test <test-file>` - Run a specific test file
+- `bun lint` - Run ESLint
 - `bun typecheck` - TypeScript type checking (tsc --noEmit)
 
 ### Core Package Specific (packages/core)
@@ -33,7 +41,7 @@ This guide is for agentic coding assistants working in this repository. Lock-In 
 - TypeScript with strict mode
 - Tauri v2 for desktop app
 - Vite for bundling
-- Vitest for testing
+- Bun's test runner (`bun:test`) for testing
 - Tailwind CSS for styling
 - Kobalte for component primitives
 

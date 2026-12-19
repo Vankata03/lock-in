@@ -10,7 +10,11 @@ defaults:
         working-directory: apps/frontend
 
 jobs:
+    check:
+        uses: ./.github/workflows/check.yml
+
     release:
+        needs: check
         permissions:
             contents: write
         strategy:
