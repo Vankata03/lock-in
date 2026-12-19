@@ -304,7 +304,7 @@ const StatsPanel: Component<{
             : undefined;
     return (
         <div
-            class="w-[188px] rounded-lg px-3 pt-2 pb-2.5 shadow-[0_6px_24px_rgba(0,0,0,0.5)]"
+            class="w-[204px] rounded-lg px-3 pt-2 pb-2.5 shadow-[0_6px_24px_rgba(0,0,0,0.5)]"
             style={{ background: C.panel, border: `1px solid ${C.border}` }}
         >
             <div
@@ -327,7 +327,7 @@ const StatsPanel: Component<{
                         }
                     >
                         <span
-                            class="text-[17px] font-bold tabular-nums w-11"
+                            class="text-[19px] font-bold tabular-nums w-12"
                             style={{
                                 color: csDiff()! >= 0 ? C.ahead : C.behind,
                             }}
@@ -394,14 +394,14 @@ const Value: Component<{
     };
     return (
         <div class="flex items-baseline gap-1.5 tabular-nums">
-            <span class="text-[17px] font-bold" style={{ color: color() }}>
+            <span class="text-[19px] font-bold" style={{ color: color() }}>
                 {props.value !== undefined
                     ? props.value.toFixed(props.digits)
                     : "–"}
             </span>
             <Show when={props.target !== undefined}>
                 <span
-                    class="text-[13px] font-semibold"
+                    class="text-[14px] font-semibold"
                     style={{ color: C.muted }}
                 >
                     / {props.target!.toFixed(props.digits)}
@@ -500,7 +500,7 @@ const TeamTotals: Component<{
             <div class="flex items-center gap-1.5">
                 <CoinIcon color={C.gold} />
                 <span
-                    class="text-[17px] font-bold tabular-nums"
+                    class="text-[19px] font-bold tabular-nums"
                     style={{ color: side(true).color }}
                 >
                     {formatGold(side(true).gold)}
@@ -513,7 +513,7 @@ const TeamTotals: Component<{
                     size={20}
                 />
                 <span
-                    class="text-[12px] font-bold tabular-nums leading-tight"
+                    class="text-[14px] font-bold tabular-nums leading-tight"
                     style={{ color: diffColor(diff()) }}
                 >
                     {formatGold(Math.abs(diff()))}
@@ -522,7 +522,7 @@ const TeamTotals: Component<{
             <div class="flex items-center gap-1.5">
                 <CoinIcon color={C.gold} />
                 <span
-                    class="text-[17px] font-bold tabular-nums"
+                    class="text-[19px] font-bold tabular-nums"
                     style={{ color: side(false).color }}
                 >
                     {formatGold(side(false).gold)}
@@ -584,7 +584,7 @@ const GoldDiffBadge: Component<{ diff: number; allyOnLeft: boolean }> = (
     <div class="flex flex-col items-center">
         <Diamond diff={props.diff} allyOnLeft={props.allyOnLeft} size={24} />
         <span
-            class="mt-px rounded px-1 text-[12px] font-bold tabular-nums leading-tight"
+            class="mt-px rounded px-1 text-[14px] font-bold tabular-nums leading-tight"
             style={{
                 color: diffColor(props.diff),
                 background: "rgba(6, 10, 16, 0.75)",
