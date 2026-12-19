@@ -14,6 +14,10 @@ const ALLY_BANS = [157, 238, 777];
 const ENEMY_BANS = [11, 35, 25];
 const LOCAL_CELL = 2;
 
+function sceneName() {
+    return new URLSearchParams(location.search).get("mock") || "champselect";
+}
+
 function champSelectSession() {
     const now = Date.now();
     let id = 1;
@@ -31,29 +35,56 @@ function champSelectSession() {
         ...ALLY_BANS.map((c, i) => ban(i, c, true)),
         ...ENEMY_BANS.map((c, i) => ban(5 + i, c, false)),
     ];
-    // Pick order 1-2-2-2-2-1; the last enemy pick is still in progress.
-    const order: [number, boolean][] = [
-        [0, true],
-        [5, false],
-        [6, false],
-        [1, true],
-        [2, true],
-        [7, false],
-        [8, false],
-        [3, true],
-        [4, true],
-        [9, false],
+    // Pick order 1-2-2-2-2-1, one action group per turn like the LCU sends.
+    // Scene "champselect": the last enemy pick is in progress and the local
+    // player is locked in. Scene "myturn": the local player's turn is live.
+    const myTurn = sceneName() === "myturn";
+    const turns: [number, boolean][][] = [
+        [[0, true]],
+        [
+            [5, false],
+            [6, false],
+        ],
+        [
+            [1, true],
+            [2, true],
+        ],
+        [
+            [7, false],
+            [8, false],
+        ],
+        [
+            [3, true],
+            [4, true],
+        ],
+        [[9, false]],
     ];
-    const pickActions = order.map(([cellId, ally], i) => ({
-        actorCellId: cellId,
-        championId: ally ? ALLY[cellId]! : ENEMY[cellId - 5]!,
-        completed: i < order.length - 1,
-        id: id++,
-        isAllyAction: ally,
-        isInProgress: i === order.length - 1,
-        pickTurn: i + 1,
-        type: "pick",
-    }));
+    const liveTurn = myTurn ? 2 : turns.length - 1;
+    let pickTurn = 0;
+    const pickActions = turns.map((turn, t) =>
+        turn.map(([cellId, ally]) => {
+            pickTurn++;
+            const done = t < liveTurn;
+            const live = t === liveTurn;
+            const champion = ally ? ALLY[cellId]! : ENEMY[cellId - 5]!;
+            return {
+                actorCellId: cellId,
+                championId: done || live ? champion : 0,
+                completed: done,
+                id: id++,
+                isAllyAction: ally,
+                isInProgress: live,
+                pickTurn,
+                type: "pick",
+            };
+        }),
+    );
+    // Cells whose champion shows on the board: locked, or hovering live.
+    const picked = (cellId: number) =>
+        turns.some(
+            (turn, t) =>
+                t <= liveTurn && turn.some(([cell]) => cell === cellId),
+        );
     const player = (cellId: number, championId: number, team: number) => ({
         assignedPosition: POSITIONS[cellId % 5]!,
         cellId,
@@ -72,7 +103,7 @@ function champSelectSession() {
         wardSkinId: 0,
     });
     return {
-        actions: [banActions, pickActions],
+        actions: [banActions, ...pickActions],
         allowBattleBoost: false,
         allowDuplicatePicks: false,
         allowLockedEvents: false,
@@ -95,12 +126,12 @@ function champSelectSession() {
         isSpectating: false,
         localPlayerCellId: LOCAL_CELL,
         lockedEventIndex: 0,
-        myTeam: ALLY.map((c, i) => player(i, c, 1)),
+        myTeam: ALLY.map((c, i) => player(i, picked(i) ? c : 0, 1)),
         recoveryCounter: 0,
         rerollsRemaining: 0,
         skipChampionSelect: false,
         theirTeam: ENEMY.map((c, i) =>
-            player(5 + i, i === 4 ? 0 : c, 2),
+            player(5 + i, i === 4 || !picked(5 + i) ? 0 : c, 2),
         ),
         timer: {
             adjustedTimeLeftInPhase: 21_000,
@@ -332,8 +363,7 @@ function liveGame() {
 }
 
 function handle(cmd: string, args: Record<string, unknown>) {
-    const params = new URLSearchParams(location.search);
-    const scene = params.get("mock") || "champselect";
+    const scene = sceneName() === "myturn" ? "champselect" : sceneName();
     switch (cmd) {
         case "get_champ_select_session":
             return scene === "champselect" ? champSelectSession() : null;
@@ -400,6 +430,8 @@ function handle(cmd: string, args: Record<string, unknown>) {
 }
 
 export function installDesktopMocks() {
-    mockIPC((cmd, args) => handle(cmd, (args ?? {}) as Record<string, unknown>));
+    mockIPC((cmd, args) =>
+        handle(cmd, (args ?? {}) as Record<string, unknown>),
+    );
     (window as unknown as { isTauri: boolean }).isTauri = true;
 }
