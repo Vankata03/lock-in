@@ -25,6 +25,7 @@ export function ButtonGroup<T>(
     ]);
     return (
         <div
+            role="group"
             {...externalProps}
             class={cn(
                 "isolate inline-flex items-center rounded-sm border border-line-strong divide-x divide-line-strong overflow-hidden",
@@ -35,6 +36,7 @@ export function ButtonGroup<T>(
                 {(option, i) => (
                     <button
                         type="button"
+                        aria-pressed={props.selected === option.value}
                         class={cn(
                             "relative inline-flex items-center justify-center rounded-lg px-3 h-8 text-sm font-medium text-neutral-400 transition duration-150 ease-out hover:text-neutral-100 hover:bg-white/[0.04] focus:z-10",
                             {
