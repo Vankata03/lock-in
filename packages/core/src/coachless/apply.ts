@@ -4,6 +4,7 @@
 import { Role } from "../models/Role";
 import { ItemStage, ItemWpaByStage, RankedWpa } from "./wpa";
 import { pickBest } from "./runes";
+import { gameItemId } from "./items";
 
 export const FLASH = 4;
 export const SMITE = 11;
@@ -172,7 +173,10 @@ export function buildItemSet(
     if (pathIds.length > 0)
         blocks.push({
             type: `Build · patch ${opts.patchLabel}`,
-            items: pathIds.map((id) => ({ id: String(id), count: 1 })),
+            items: pathIds.map((id) => ({
+                id: String(gameItemId(id)),
+                count: 1,
+            })),
         });
 
     for (const stage of SWAP_STAGES) {
@@ -198,7 +202,10 @@ export function buildItemSet(
         list.forEach((s) => taken.add(s.id));
         blocks.push({
             type: title(list),
-            items: list.map((s) => ({ id: String(s.id), count: 1 })),
+            items: list.map((s) => ({
+                id: String(gameItemId(s.id)),
+                count: 1,
+            })),
         });
     }
 

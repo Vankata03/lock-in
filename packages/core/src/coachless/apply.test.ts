@@ -149,6 +149,18 @@ describe("buildItemSet", () => {
         ]);
     });
 
+    test("exports game item ids for Coachless-only ids (Stormrazor)", () => {
+        const storm = r(3097, 2);
+        const set = buildItemSet(
+            {
+                path: { first: pick(storm) },
+                items: { ...empty, first: [storm], late: [r(3097, 1)] },
+            },
+            opts,
+        );
+        expect(set.blocks[0]!.items).toEqual([{ id: "3095", count: 1 }]);
+    });
+
     test("block titles stay short enough for the shop", () => {
         const set = buildItemSet(
             { path, items, badges: () => ["vs tanks", "vs AD"] },

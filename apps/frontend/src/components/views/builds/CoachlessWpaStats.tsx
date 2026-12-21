@@ -78,6 +78,7 @@ import {
     runeTag,
 } from "../../../data-freshness/state";
 import { PatchChangedTag } from "./PatchChangedTag";
+import { gameItemId } from "@lockin/core/src/coachless/items";
 
 /** Stands in for the patch until it loads; queries using it stay disabled. */
 const NO_PATCH: SelectedPatch = {
@@ -434,18 +435,18 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
     });
 
     const itemBadges = (id: number): FitBadge[] => {
-        const traits = ddragon.data?.itemTraits[id];
+        const traits = ddragon.data?.itemTraits[gameItemId(id)];
         const p = profile();
         return traits && p ? fitBadges(traits, p) : [];
     };
 
     const version = () => dataset()!.version;
     const item: EntityLookup = {
-        name: (id) => dataset()?.itemData[id]?.name ?? `Item ${id}`,
+        name: (id) => dataset()?.itemData[gameItemId(id)]?.name ?? `Item ${id}`,
         icon: (id) =>
-            `https://ddragon.leagueoflegends.com/cdn/${version()}/img/item/${id}.png`,
+            `https://ddragon.leagueoflegends.com/cdn/${version()}/img/item/${gameItemId(id)}.png`,
         badges: itemBadges,
-        tag: itemTag,
+        tag: (stat) => itemTag({ ...stat, id: gameItemId(stat.id) }),
     };
     const rune: EntityLookup = {
         name: (id) => dataset()?.runeData[id]?.name ?? `Rune ${id}`,
