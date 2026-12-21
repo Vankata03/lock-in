@@ -356,8 +356,8 @@ export default function DraftTable() {
                           />
                       ),
                       meta: {
-                          headerClass: "hidden md:table-cell",
-                          cellClass: "hidden md:table-cell",
+                          headerClass: "hidden @3xl:table-cell",
+                          cellClass: "hidden @3xl:table-cell",
                       },
                       enableSorting: false,
                   },

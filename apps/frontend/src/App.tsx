@@ -19,7 +19,7 @@ import BanTable from "./components/draft/BanTable";
 import { RoleFilter } from "./components/draft/RoleFilter";
 import { Search } from "./components/draft/Search";
 import { TeamSelector } from "./components/draft/TeamSelector";
-import { DraftBoard } from "./shell/DraftBoard";
+import { TeamSidebar } from "./components/draft/TeamSidebar";
 import { WorkspaceBar } from "./shell/WorkspaceBar";
 import { MobileTeamStrip } from "./components/draft/MobileTeamStrip";
 import { cog_6Tooth } from "solid-heroicons/solid";
@@ -158,18 +158,18 @@ const App: Component = () => {
                                         </Show>
                                         <div class="shrink-0 mb-2 flex items-center gap-1.5">
                                             <Search />
-                                            <div class="hidden lg:flex">
+                                            <div class="hidden @3xl:flex">
                                                 <TeamSelector />
                                             </div>
-                                            <RoleFilter class="hidden lg:inline-flex" />
-                                            <div class="hidden lg:inline-flex items-center gap-1.5">
+                                            <RoleFilter class="hidden @3xl:inline-flex" />
+                                            <div class="hidden @3xl:inline-flex items-center gap-1.5">
                                                 <FilterMenu />
                                                 <Show when={isDesktop}>
                                                     <AnalyzeHoverToggle />
                                                 </Show>
                                             </div>
                                         </div>
-                                        <div class="flex items-center justify-end mb-2 gap-1.5 lg:hidden">
+                                        <div class="flex items-center justify-end mb-2 gap-1.5 @3xl:hidden">
                                             <RoleFilter class="w-full" />
                                             <FilterMenu />
                                             <AnalyzeHoverToggle />
@@ -314,13 +314,15 @@ const App: Component = () => {
                         class="h-full min-h-0 grid overflow-hidden gap-1.5 p-1.5"
                         style={{
                             "grid-template-columns":
-                                "clamp(15rem, 21vw, 19.5rem) minmax(0, 1fr)",
+                                "clamp(11.5rem, 17vw, 18.5rem) minmax(0, 1fr) clamp(11.5rem, 17vw, 18.5rem)",
                             "grid-template-rows": "minmax(0, 1fr)",
                         }}
                     >
-                        <DraftBoard />
+                        <aside class="min-h-0 min-w-0" aria-label="Your team">
+                            <TeamSidebar team="ally" />
+                        </aside>
                         <section
-                            class="card flex flex-col min-h-0 min-w-0 overflow-hidden"
+                            class="card @container flex flex-col min-h-0 min-w-0 overflow-hidden"
                             aria-label="Workspace"
                         >
                             <WorkspaceBar
@@ -332,10 +334,13 @@ const App: Component = () => {
                             />
                             <MainView />
                         </section>
+                        <aside class="min-h-0 min-w-0" aria-label="Enemy team">
+                            <TeamSidebar team="opponent" />
+                        </aside>
                     </main>
                 }
             >
-                <main class="h-full min-h-0 overflow-hidden">
+                <main class="@container h-full min-h-0 overflow-hidden">
                     <MainView />
                 </main>
                 <nav class="bg-primary border-t border-line flex pb-[env(safe-area-inset-bottom)]">

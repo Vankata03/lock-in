@@ -182,7 +182,7 @@ export const PickOrderStrip: Component = () => {
                         </div>
                     )}
                 </Show>
-                <div class="ml-auto hidden sm:flex flex-col items-end gap-1.5">
+                <div class="ml-auto hidden @xl:flex flex-col items-end gap-1.5">
                     <Show when={nowPicking()}>
                         {(now) => (
                             <span

@@ -45,14 +45,23 @@ export function TeamSidebar(props: IProps) {
     const winrate = () => (rating() ? ratingToWinrate(rating()!) : 0.5);
 
     return (
-        <div class="card flex flex-col h-full min-h-0 relative overflow-hidden">
+        <div class="card @container flex flex-col h-full min-h-0 relative overflow-hidden">
             <DamageDistributionBar team={props.team} />
             <ContextMenu>
                 <ContextMenuTrigger
                     as="div"
-                    class="peer/header shrink-0 h-12 pl-3 pr-9 flex items-center justify-between gap-2 border-b border-line"
+                    class="peer/header shrink-0 h-12 flex items-center justify-between gap-2 border-b border-line"
+                    classList={{
+                        "pl-3 pr-9": props.team === "ally",
+                        "pr-3 pl-9 flex-row-reverse": props.team === "opponent",
+                    }}
                 >
-                    <span class="flex items-center gap-2 min-w-0">
+                    <span
+                        class="flex items-center gap-2 min-w-0"
+                        classList={{
+                            "flex-row-reverse": props.team === "opponent",
+                        }}
+                    >
                         <span
                             class="h-3.5 w-1 rounded-full shrink-0"
                             classList={{
@@ -60,7 +69,7 @@ export function TeamSidebar(props: IProps) {
                                 "bg-opponent": props.team === "opponent",
                             }}
                         />
-                        <span class="text-sm font-medium text-neutral-200 truncate">
+                        <span class="hidden @[13.5rem]:inline text-sm font-medium text-neutral-200 truncate">
                             {props.team === "ally" ? "Your team" : "Enemy team"}
                         </span>
                     </span>
@@ -87,18 +96,38 @@ export function TeamSidebar(props: IProps) {
             </ContextMenu>
             <div class="flex-1 min-h-0 flex flex-col divide-y divide-line">
                 <For each={[0, 1, 2, 3, 4]}>
-                    {(index) => <Pick team={props.team} index={index} />}
+                    {(index) => (
+                        <Pick
+                            team={props.team}
+                            index={index}
+                            mirror={props.team === "opponent"}
+                        />
+                    )}
                 </For>
             </div>
-            <div class="shrink-0 h-9 flex items-center gap-2 pl-3 pr-1.5 border-t border-line">
+            <div
+                class="shrink-0 h-9 flex items-center gap-2 border-t border-line"
+                classList={{
+                    "pl-3 pr-1.5": props.team === "ally",
+                    "pr-3 pl-1.5 flex-row-reverse": props.team === "opponent",
+                }}
+            >
                 <span class="text-xs text-neutral-500 shrink-0">Bans</span>
-                <BanRow team={props.team} class="min-w-0 flex-1 justify-end" />
+                <BanRow
+                    team={props.team}
+                    class={cn(
+                        "min-w-0 flex-1",
+                        props.team === "ally" ? "justify-end" : "justify-start",
+                    )}
+                />
             </div>
             <TeamOptions
                 team={props.team}
                 class={cn(
                     "transition-opacity [@media(hover:hover)]:opacity-0 peer-hover/header:opacity-100 hover:opacity-100 has-focus-visible:opacity-100 has-data-expanded:opacity-100",
-                    "top-1 right-1",
+                    props.team === "ally"
+                        ? "top-1 right-1"
+                        : "top-1 right-auto left-1",
                     hasDamageDistribution() && "top-1.5",
                 )}
             />
