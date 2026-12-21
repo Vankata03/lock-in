@@ -25,6 +25,10 @@ tooltip;
 type Props = {
     team: "ally" | "opponent";
     index: number;
+    /** "row" is the horizontal sidebar slot, "strip" the tall portrait card. */
+    variant?: "row" | "strip";
+    /** Lay the row out right-to-left, for the enemy column on the right. */
+    mirror?: boolean;
 };
 
 export function Pick(props: Props) {
@@ -119,6 +123,80 @@ export function Pick(props: Props) {
         }
     };
 
+    const roleList = () => (
+        <For
+            each={[...(champion()?.probabilityByRole.entries() ?? [])]
+                .filter(([, prob]) => prob > 0.05)
+                .sort(([, probA], [, probB]) => probB - probA)}
+        >
+            {([role, probability]) => (
+                <div
+                    class="flex flex-col items-center relative group mx-0.5 min-w-[2.25rem]"
+                    onClick={(e) => {
+                        // Don't select the slot for replacement
+                        e.stopPropagation();
+                        setPopoverVisible(false);
+                        setRole(pick().role === undefined ? role : undefined);
+                    }}
+                    // @ts-ignore
+                    use:tooltip={{
+                        content: (
+                            <>
+                                {pick().role !== undefined
+                                    ? "The champion is locked in this position, to choose an other position, click to unlock"
+                                    : "Click to lock the champion in this position, the current estimated position is highlighted"}
+                            </>
+                        ),
+                    }}
+                >
+                    <div class="drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
+                        <RoleIcon
+                            role={role}
+                            class="h-5"
+                            classList={{
+                                "opacity-50": teamCompRole() !== role,
+                            }}
+                        />
+                    </div>
+                    <Show when={pick().role === undefined}>
+                        <div
+                            class="text-[0.6875rem] tnum leading-tight text-neutral-100 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
+                            classList={{
+                                "opacity-75": teamCompRole() !== role,
+                            }}
+                            // @ts-ignore
+                            use:tooltip={{
+                                content: (
+                                    <>
+                                        The probability of this champion being
+                                        played in this position
+                                    </>
+                                ),
+                            }}
+                        >
+                            {formatPercentage(probability, 1)}
+                            <span class="text-[0.7em] opacity-70">%</span>
+                        </div>
+                    </Show>
+                    <Icon
+                        path={pick().role === undefined ? lockOpen : lockClosed}
+                        class="absolute -top-1 -right-1.5 w-[14px]"
+                        classList={{
+                            "opacity-0 group-hover:opacity-100 group-hover:text-neutral-300":
+                                pick().role === undefined,
+                        }}
+                        style={{
+                            filter:
+                                pick().role !== undefined
+                                    ? "drop-shadow(2px 0 0 #121820) drop-shadow(-2px 0 0 #121820) drop-shadow(0 2px 0 #121820) drop-shadow(0 -2px 0 #121820)"
+                                    : undefined,
+                        }}
+                    />
+                </div>
+            )}
+        </For>
+    );
+
     function onMouseOver() {
         document.addEventListener("keydown", keyDownListener);
     }
@@ -131,165 +209,181 @@ export function Pick(props: Props) {
         <ContextMenu>
             <ContextMenuTrigger
                 as="div"
-                class="group/pick flex-1 min-h-0 relative overflow-hidden rounded-[10px] bg-white/[0.025] ring-1 ring-inset ring-white/[0.05] cursor-pointer transition duration-200 ease-out hover:ring-white/[0.14] hover:bg-white/[0.04]"
+                class="group/pick min-h-0 relative overflow-hidden cursor-pointer transition-colors duration-150 hover:bg-white/[0.03]"
                 classList={{
-                    "ring-2! ring-amber-300/80! bg-amber-300/[0.05]! shadow-[0_0_24px_-6px_rgba(244,198,94,0.45)]":
-                        isSelected(),
+                    "flex-1": props.variant !== "strip",
+                    "h-full min-w-0 rounded-md bg-surface after:absolute after:inset-0 after:z-[2] after:rounded-md after:pointer-events-none after:shadow-[inset_0_0_0_1px_var(--color-line)]":
+                        props.variant === "strip",
+                    "bg-amber-300/[0.07]! after:absolute after:inset-0 after:z-[1] after:pointer-events-none":
+                        isSelected() && props.variant !== "strip",
+                    "after:shadow-[inset_3px_0_0_var(--color-amber-300),inset_0_0_0_1px_color-mix(in_srgb,var(--color-amber-300)_55%,transparent)]":
+                        isSelected() &&
+                        props.variant !== "strip" &&
+                        !props.mirror,
+                    "after:shadow-[inset_-3px_0_0_var(--color-amber-300),inset_0_0_0_1px_color-mix(in_srgb,var(--color-amber-300)_55%,transparent)]":
+                        isSelected() &&
+                        props.variant !== "strip" &&
+                        !!props.mirror,
+                    "bg-amber-300/[0.07]! after:shadow-[inset_0_0_0_2px_var(--color-amber-300)]!":
+                        isSelected() && props.variant === "strip",
                 }}
                 onClick={() => select(props.team, props.index)}
                 onMouseOver={onMouseOver}
                 onMouseOut={onMouseOut}
             >
-                <Show when={!champion()}>
-                    <div class="absolute inset-0 flex flex-col justify-center px-3.5">
-                        <span
-                            class="text-sm font-medium text-neutral-600 transition-colors"
-                            classList={{
-                                "text-neutral-100!": isSelected(),
-                            }}
-                        >
-                            Pick {props.index + 1}
-                        </span>
-                        <Show when={isSelected()}>
-                            <span class="mt-0.5 text-[11px] leading-tight text-amber-200/80">
-                                Choose from the list
-                            </span>
-                        </Show>
-                    </div>
-                </Show>
-
-                <Show when={champion()}>
-                    <>
-                        <div
-                            class="absolute top-0 bottom-0 left-0 h-full w-full"
-                            classList={{
-                                "animate-pulse saturate-[.35] opacity-70":
-                                    pick().hover,
-                            }}
-                            style={{
-                                "background-image": `linear-gradient(100deg, rgba(7, 9, 13, 0.85) 0%, rgba(7, 9, 13, 0.25) 55%, rgba(7, 9, 13, 0) 100%), linear-gradient(to top, rgba(7, 9, 13, 0.85) 0%, rgba(7, 9, 13, 0) 55%),
-                                url(https://ddragon.leagueoflegends.com/cdn/img/champion/centered/${
-                                    champion()!.id === "Fiddlesticks"
-                                        ? "FiddleSticks"
-                                        : champion()!.id
-                                }_0.jpg)`,
-                                "background-position": "center 20%",
-                                "background-size": "cover",
-                            }}
-                        />
-
-                        <span class="absolute top-2.5 left-3.5 right-9 truncate text-[15px] font-semibold tracking-tight leading-tight text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
-                            {championName(champion()!, config)}
-                        </span>
-                        <Show when={pick().hover}>
-                            <span
-                                class="absolute top-8 left-3.5 text-[10px] font-semibold uppercase tracking-wider rounded-md bg-black/55 backdrop-blur-sm ring-1 ring-inset ring-white/10 px-1.5 py-0.5 text-neutral-200"
-                                title="Hovered in champion select, not locked in yet"
-                            >
-                                Hovering
-                            </span>
-                        </Show>
-
-                        <div
-                            class="absolute bottom-1.5 left-0 right-1 flex justify-end overflow-x-auto pt-1 overflow-y-hidden"
-                        >
-                            <For
-                                each={[
-                                    ...(champion()?.probabilityByRole.entries() ??
-                                        []),
-                                ]
-                                    .filter(([, prob]) => prob > 0.05)
-                                    .sort(
-                                        ([, probA], [, probB]) => probB - probA,
-                                    )}
-                            >
-                                {([role, probability]) => (
-                                    <div
-                                        class="flex flex-col items-center relative group mx-1"
-                                        onClick={(e) => {
-                                            // Don't select the slot for replacement
-                                            e.stopPropagation();
-                                            setPopoverVisible(false);
-                                            setRole(
-                                                pick().role === undefined
-                                                    ? role
-                                                    : undefined,
-                                            );
-                                        }}
-                                        // @ts-ignore
-                                        use:tooltip={{
-                                            content: (
-                                                <>
-                                                    {pick().role !== undefined
-                                                        ? "The champion is locked in this position, to choose an other position, click to unlock"
-                                                        : "Click to lock the champion in this position, the current estimated position is highlighted"}
-                                                </>
-                                            ),
+                <Show
+                    when={props.variant === "strip"}
+                    fallback={
+                        <>
+                            <Show when={!champion()}>
+                                <div
+                                    class="absolute inset-0 flex items-center gap-3 px-3"
+                                    classList={{
+                                        "flex-row-reverse": props.mirror,
+                                    }}
+                                >
+                                    <span
+                                        class="text-base font-medium text-neutral-500 transition-colors"
+                                        classList={{
+                                            "text-neutral-100!": isSelected(),
                                         }}
                                     >
-                                        <div class="drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
-                                            <RoleIcon
-                                                role={role}
-                                                class="h-6 lg:h-7"
-                                                classList={{
-                                                    "opacity-50":
-                                                        teamCompRole() !== role,
-                                                }}
-                                            />
-                                        </div>
-                                        <Show when={pick().role === undefined}>
-                                            <div
-                                                class="text-[11px] font-semibold tnum leading-tight text-neutral-100 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
-                                                classList={{
-                                                    "opacity-75":
-                                                        teamCompRole() !== role,
-                                                }}
-                                                // @ts-ignore
-                                                use:tooltip={{
-                                                    content: (
-                                                        <>
-                                                            The probability of
-                                                            this champion being
-                                                            played in this
-                                                            position
-                                                        </>
-                                                    ),
-                                                }}
-                                            >
-                                                {formatPercentage(
-                                                    probability,
-                                                    1,
-                                                )}
-                                                <span class="text-[0.7em] opacity-70">
-                                                    %
-                                                </span>
-                                            </div>
-                                        </Show>
-                                        <Icon
-                                            path={
-                                                pick().role === undefined
-                                                    ? lockOpen
-                                                    : lockClosed
-                                            }
-                                            class="absolute -top-1 -right-1.5 w-[14px]"
-                                            classList={{
-                                                "opacity-0 group-hover:opacity-100 group-hover:text-neutral-300":
-                                                    pick().role === undefined,
-                                            }}
-                                            style={{
-                                                filter:
-                                                    pick().role !== undefined
-                                                        ? "drop-shadow(2px 0 0 #07090d) drop-shadow(-2px 0 0 #07090d) drop-shadow(0 2px 0 #07090d) drop-shadow(0 -2px 0 #07090d)"
-                                                        : undefined,
-                                            }}
-                                        />
-                                    </div>
-                                )}
-                            </For>
-                        </div>
-                    </>
-                </Show>
+                                        Pick {props.index + 1}
+                                    </span>
+                                    <Show when={isSelected()}>
+                                        <span class="text-sm leading-tight text-amber-300">
+                                            Choose from the list
+                                        </span>
+                                    </Show>
+                                </div>
+                            </Show>
 
+                            <Show when={champion()}>
+                                <>
+                                    <div
+                                        class="absolute top-0 bottom-0 left-0 h-full w-full"
+                                        classList={{
+                                            "animate-pulse saturate-[.35] opacity-70":
+                                                pick().hover,
+                                        }}
+                                        style={{
+                                            "background-image": `linear-gradient(${props.mirror ? 270 : 90}deg, rgba(18, 24, 32, 0.95) 0%, rgba(18, 24, 32, 0.7) 26%, rgba(18, 24, 32, 0.05) 62%, rgba(18, 24, 32, 0.25) 100%),
+                                            url(https://ddragon.leagueoflegends.com/cdn/img/champion/centered/${
+                                                champion()!.id ===
+                                                "Fiddlesticks"
+                                                    ? "FiddleSticks"
+                                                    : champion()!.id
+                                            }_0.jpg)`,
+                                            "background-position": props.mirror
+                                                ? "left 0 top 22%"
+                                                : "right 0 top 22%",
+                                            "background-size": "cover",
+                                            "background-repeat": "no-repeat",
+                                        }}
+                                    />
+
+                                    <span
+                                        class="absolute top-1/2 -translate-y-1/2 truncate display text-xl @[15rem]:text-2xl text-neutral-50 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
+                                        classList={{
+                                            "left-3 right-24": !props.mirror,
+                                            "right-3 left-24 text-right":
+                                                props.mirror,
+                                        }}
+                                    >
+                                        {championName(champion()!, config)}
+                                    </span>
+                                    <Show when={pick().hover}>
+                                        <span
+                                            class="absolute bottom-1.5 eyebrow text-amber-200!"
+                                            classList={{
+                                                "left-3": !props.mirror,
+                                                "right-3": props.mirror,
+                                            }}
+                                            title="Hovered in champion select, not locked in yet"
+                                        >
+                                            Hovering
+                                        </span>
+                                    </Show>
+
+                                    <div
+                                        class="absolute inset-y-0 flex items-center overflow-hidden"
+                                        classList={{
+                                            "right-1.5 justify-end":
+                                                !props.mirror,
+                                            "left-1.5 justify-start flex-row-reverse":
+                                                props.mirror,
+                                        }}
+                                    >
+                                        {roleList()}
+                                    </div>
+                                </>
+                            </Show>
+                        </>
+                    }
+                >
+                    <Show when={!champion()}>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center gap-1 px-2 text-center">
+                            <span
+                                class="display text-xl text-neutral-500 transition-colors"
+                                classList={{
+                                    "text-neutral-100!": isSelected(),
+                                }}
+                            >
+                                Pick {props.index + 1}
+                            </span>
+                            <Show when={isSelected()}>
+                                <span class="text-xs leading-tight text-amber-300">
+                                    Choose from the list
+                                </span>
+                            </Show>
+                        </div>
+                    </Show>
+                    <Show when={champion()}>
+                        <>
+                            <div
+                                class="absolute inset-0 transition-transform duration-300 group-hover/pick:scale-[1.03]"
+                                classList={{
+                                    "animate-pulse saturate-[.35] opacity-70":
+                                        pick().hover,
+                                }}
+                                style={{
+                                    "background-image": `linear-gradient(180deg, rgba(18, 24, 32, 0) 35%, rgba(18, 24, 32, 0.75) 68%, rgba(18, 24, 32, 0.98) 100%),
+                                    url(https://ddragon.leagueoflegends.com/cdn/img/champion/loading/${
+                                        champion()!.id === "Fiddlesticks"
+                                            ? "FiddleSticks"
+                                            : champion()!.id
+                                    }_0.jpg)`,
+                                    "background-position": "center 18%",
+                                    "background-size": "cover",
+                                    "background-repeat": "no-repeat",
+                                }}
+                            />
+                            <Show when={pick().hover}>
+                                <span
+                                    class="absolute top-1.5 left-2 eyebrow text-amber-200! drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
+                                    title="Hovered in champion select, not locked in yet"
+                                >
+                                    Hovering
+                                </span>
+                            </Show>
+                            <div class="absolute inset-x-0 bottom-0 flex flex-col items-center gap-1 px-1.5 pb-2.5">
+                                <div class="flex items-center justify-center overflow-hidden max-w-full">
+                                    {roleList()}
+                                </div>
+                                <span class="max-w-full truncate display text-lg text-neutral-50 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
+                                    {championName(champion()!, config)}
+                                </span>
+                            </div>
+                        </>
+                    </Show>
+                    <span
+                        class="absolute inset-x-0 bottom-0 h-0.5 z-[1]"
+                        classList={{
+                            "bg-ally/70": props.team === "ally",
+                            "bg-opponent/70": props.team === "opponent",
+                        }}
+                    />
+                </Show>
 
                 <PickOptions team={props.team} index={props.index} />
             </ContextMenuTrigger>

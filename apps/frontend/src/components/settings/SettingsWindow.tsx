@@ -7,6 +7,7 @@ import {
     link,
     queueList,
     tv,
+    viewColumns,
 } from "solid-heroicons/outline";
 import { createMemo, createSignal, For, JSX, Show } from "solid-js";
 import { Dynamic } from "solid-js/web";
@@ -18,6 +19,7 @@ import { DialogContent, DialogTitle } from "../common/Dialog";
 import {
     AboutPane,
     AnalysisPane,
+    AppearancePane,
     ConnectionsPane,
     OverlayPane,
     SuggestionsPane,
@@ -53,6 +55,13 @@ const CATEGORIES: Category[] = [
         shortLabel: "Picks",
         icon: queueList,
         pane: SuggestionsPane,
+    },
+    {
+        id: "appearance",
+        label: "Appearance",
+        shortLabel: "Layout",
+        icon: viewColumns,
+        pane: AppearancePane,
     },
     {
         id: "connections",

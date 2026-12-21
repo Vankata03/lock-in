@@ -21,7 +21,7 @@ export function FilterMenu() {
             <PopoverTrigger
                 class={cn(
                     buttonVariants({ variant: "secondary", size: "icon" }),
-                    "h-10 w-10 rounded-xl",
+                    "h-8 w-8",
                 )}
                 aria-label="Filters"
             >

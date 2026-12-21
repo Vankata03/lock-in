@@ -1,3 +1,4 @@
+import { WinrateBar } from "../../shell/WinrateBar";
 import {
     CellContext,
     ColumnDef,
@@ -43,6 +44,7 @@ import {
     hasStoredGames,
 } from "../../pool-comfort/pool-comfort";
 import { PoolComfortCell } from "../../pool-comfort/PoolComfortCell";
+import { ReasonCell } from "../../shell/ReasonCell";
 
 function PreviewDialogContent(props: { pick: PreviewPick }) {
     // Champion shown in the dialog; starts at the previewed champion and can
@@ -234,7 +236,7 @@ export default function DraftTable() {
                 >
                     <Icon
                         path={star}
-                        class="w-6 inline group-hover:opacity-80 transition duration-200 ease-out"
+                        class="w-4 inline group-hover:opacity-80 transition duration-200 ease-out"
                         classList={{
                             "opacity-50": !favouriteFilter(),
                             "opacity-100!": favouriteFilter(),
@@ -253,13 +255,13 @@ export default function DraftTable() {
                         fallback={
                             <Icon
                                 path={starOutline}
-                                class="w-6 opacity-0 group-hover/row:opacity-50 transition duration-200 ease-out group-hover/cell:opacity-80!"
+                                class="w-4 opacity-0 group-hover/row:opacity-50 transition duration-200 ease-out group-hover/cell:opacity-80!"
                             />
                         }
                     >
                         <Icon
                             path={star}
-                            class="w-6 opacity-50 group-hover/cell:opacity-80 transition duration-200 ease-out"
+                            class="w-4 opacity-50 group-hover/cell:opacity-80 transition duration-200 ease-out"
                         />
                     </Show>
                 </div>
@@ -340,14 +342,39 @@ export default function DraftTable() {
                   },
               ] as ColumnDef<Suggestion>[])
             : []),
+        // Fork: a short "why" (biggest win rate movers) next to the win rate.
+        ...(!config.showAdvancedWinrates
+            ? ([
+                  {
+                      id: "reasons",
+                      header: "Why",
+                      accessorFn: (suggestion) => suggestion,
+                      cell: (info) => (
+                          <ReasonCell
+                              suggestion={info.row.original}
+                              team={selection.team ?? "ally"}
+                          />
+                      ),
+                      meta: {
+                          headerClass: "hidden @3xl:table-cell",
+                          cellClass: "hidden @3xl:table-cell",
+                      },
+                      enableSorting: false,
+                  },
+              ] as ColumnDef<Suggestion>[])
+            : []),
         {
             header: "Winrate",
             accessorFn: (suggestion) => suggestion.draftResult.totalRating,
             cell: (info) => (
-                <div class="flex justify-end">
+                <div class="flex justify-end items-center gap-3">
+                    <WinrateBar rating={info.getValue<number>()} />
                     <RatingText rating={info.getValue<number>()} />
                 </div>
             ),
+            meta: {
+                headerClass: "[&>div]:justify-end",
+            },
         },
         ...(hasStoredGames()
             ? ([
@@ -391,11 +418,11 @@ export default function DraftTable() {
                             info.row.original.role,
                         );
                     }}
-                    class="py-2"
+                    class="grid place-items-center h-6 w-6"
                 >
                     <Icon
                         path={informationCircle}
-                        class="w-5 h-5 opacity-40 hover:opacity-80 transition duration-150 ease-in-out"
+                        class="w-4 h-4 opacity-40 hover:opacity-80 transition duration-150 ease-in-out"
                     />
                 </button>
             ),

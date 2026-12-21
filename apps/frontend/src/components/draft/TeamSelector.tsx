@@ -19,21 +19,21 @@ export function TeamSelector() {
               );
 
     return (
-        <span class="isolate inline-flex items-center gap-0.5 rounded-xl bg-white/[0.04] p-1 ring-1 ring-inset ring-white/[0.06]">
+        <span class="isolate inline-flex items-center rounded-sm border border-line-strong divide-x divide-line-strong overflow-hidden">
             <For each={TEAMS}>
                 {(team) => (
                     <button
                         type="button"
-                        class="relative inline-flex items-center gap-1.5 rounded-lg h-8 px-3 text-sm font-medium capitalize text-neutral-400 transition duration-150 hover:text-neutral-100 disabled:pointer-events-none disabled:opacity-30"
+                        class="relative inline-flex items-center gap-1.5 h-[30px] px-3 text-base font-medium capitalize text-neutral-400 transition-colors duration-150 hover:text-neutral-100 hover:bg-white/[0.05] disabled:pointer-events-none disabled:opacity-30"
                         classList={{
-                            ["bg-white/[0.1] text-neutral-50! shadow-[0_1px_0_rgba(255,255,255,0.06)_inset,0_2px_8px_-2px_rgba(0,0,0,0.6)]"]:
+                            ["bg-amber-300/[0.12] text-amber-200! shadow-[inset_0_-2px_0_var(--color-amber-300)]"]:
                                 selection.team === team,
                         }}
                         onClick={() => selectTeam(team)}
                         disabled={isTeamFull(team)}
                     >
                         <span
-                            class="h-1.5 w-1.5 rounded-full"
+                            class="h-2.5 w-[3px] rounded-[1px]"
                             classList={{
                                 "bg-ally": team === "ally",
                                 "bg-opponent": team === "opponent",

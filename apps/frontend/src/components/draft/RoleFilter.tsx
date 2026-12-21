@@ -17,15 +17,19 @@ export function RoleFilter(props: ComponentProps<"span">) {
     return (
         <span
             {...props}
-            class={cn("isolate inline-flex items-center gap-0.5 rounded-xl bg-white/[0.04] p-1 ring-1 ring-inset ring-white/[0.06]", props.class)}
+            class={cn(
+                "isolate inline-flex items-center rounded-sm border border-line-strong divide-x divide-line-strong overflow-hidden",
+                props.class,
+            )}
         >
             <For each={ROLES}>
                 {(role) => (
                     <button
                         type="button"
-                        class="w-full relative inline-flex justify-center items-center rounded-lg h-8 px-1.5 sm:px-2.5 text-neutral-400 transition duration-150 hover:enabled:text-neutral-100 hover:enabled:bg-white/[0.05] focus:z-10 disabled:opacity-30"
+                        class="w-full relative inline-flex justify-center items-center h-[30px] px-1.5 sm:px-2.5 text-neutral-400 transition-colors duration-150 hover:enabled:text-neutral-100 hover:enabled:bg-white/[0.05] focus:z-10 disabled:opacity-30"
                         classList={{
-                            ["bg-white/[0.1] text-neutral-50! shadow-[0_1px_0_rgba(255,255,255,0.06)_inset,0_2px_8px_-2px_rgba(0,0,0,0.6)]"]: roleFilter() === role,
+                            ["bg-amber-300/[0.12] text-amber-200! shadow-[inset_0_-2px_0_var(--color-amber-300)]"]:
+                                roleFilter() === role,
                         }}
                         aria-pressed={roleFilter() === role}
                         onClick={() =>
@@ -35,7 +39,7 @@ export function RoleFilter(props: ComponentProps<"span">) {
                         }
                         disabled={filledRoles().has(role) || !selection.team}
                     >
-                        <RoleIcon role={role} class="h-5" />
+                        <RoleIcon role={role} class="h-[18px]" />
                     </button>
                 )}
             </For>

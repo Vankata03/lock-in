@@ -2,6 +2,7 @@
 import { render } from "solid-js/web";
 
 import "./index.css";
+import "./shell/theme.css";
 import App from "./App";
 import { DraftProvider } from "./contexts/DraftContext";
 import { LolClientProvider } from "./contexts/LolClientContext";
@@ -23,6 +24,11 @@ import { DraftAnalysisProvider } from "./contexts/DraftAnalysisContext";
 import { DatasetProvider } from "./contexts/DatasetContext";
 import { DraftFiltersProvider } from "./contexts/DraftFiltersContext";
 import { ExtraDraftAnalysisProvider } from "./contexts/ExtraDraftAnalysisContext";
+
+// Dev only: `?mock` stands in for the desktop backend (see dev/mock-desktop.ts).
+if (import.meta.env.DEV && new URLSearchParams(location.search).has("mock")) {
+    (await import("./dev/mock-desktop")).installDesktopMocks();
+}
 
 setupMobileVH();
 setupAnalytics();

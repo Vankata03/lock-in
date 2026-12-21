@@ -10,6 +10,7 @@ import { adviceOffText } from "./AdviceGate";
 import { champSelectStartedAt, itemSetSavedAt } from "./applied-state";
 import { RunePreview } from "./RunePreview";
 import { SwapHints } from "./SwapHints";
+import { PickOrderStrip } from "../components/draft/PickOrderStrip";
 import "./champ-select.css";
 
 const POSITION_TO_ROLE: Record<string, Role> = {
@@ -119,34 +120,58 @@ export const ChampSelectPanel: Component = () => {
     return (
         <Show when={clientState() === ClientState.InChampSelect && timer()}>
             {(t) => (
-                <div class="shrink-0 w-full max-w-[90rem] mx-auto px-3 lg:px-5 pt-3 flex flex-col gap-2">
-                    <div class="flex flex-wrap items-center gap-2">
+                <div class="shrink-0 w-full px-2 lg:px-3 pt-2 flex flex-col gap-2">
+                    <div
+                        class={cn(
+                            "flex items-center gap-3 h-10 pl-3 pr-1.5 rounded-lg border bg-white/[0.015] overflow-hidden",
+                            t().ownTurn
+                                ? "border-amber-300/50 bg-amber-300/[0.05]"
+                                : "border-line",
+                            t().urgent && "wpa-pick-urgent",
+                        )}
+                    >
                         <div
-                            class={cn(
-                                "inline-flex items-center gap-2 h-8 rounded-full px-3 text-xs ring-1 ring-inset tnum",
-                                t().ownTurn
-                                    ? "bg-amber-300/10 ring-amber-300/50 text-amber-100"
-                                    : "bg-white/[0.04] ring-white/[0.07] text-neutral-300",
-                                t().urgent && "wpa-pick-urgent bg-amber-300/20",
-                            )}
+                            class="shrink-0 flex items-baseline gap-2"
                             data-testid="pick-timer"
                             data-own-turn={t().ownTurn}
                             data-urgent={t().urgent ? "" : undefined}
                         >
-                            <span class="font-semibold">{turnLabel()}</span>
+                            <span
+                                class={cn(
+                                    "text-sm font-medium whitespace-nowrap",
+                                    t().ownTurn
+                                        ? "text-amber-200"
+                                        : "text-neutral-400",
+                                )}
+                            >
+                                {turnLabel()}
+                            </span>
                             <Show when={t().secondsLeft !== undefined}>
                                 <span
                                     class={cn(
-                                        "font-semibold text-sm",
+                                        "display tnum text-xl leading-none min-w-[2ch]",
                                         t().urgent
-                                            ? "text-amber-200"
-                                            : "text-neutral-100",
+                                            ? "text-amber-300"
+                                            : t().ownTurn
+                                              ? "text-neutral-50"
+                                              : "text-neutral-200",
                                     )}
+                                    aria-label={`${t().secondsLeft} seconds left`}
                                 >
                                     {formatTime(t().secondsLeft!)}
                                 </span>
                             </Show>
                         </div>
+                        <span
+                            class={cn(
+                                "shrink-0 w-px h-5",
+                                t().ownTurn ? "bg-amber-300/30" : "bg-line",
+                            )}
+                            aria-hidden="true"
+                        />
+                        <PickOrderStrip />
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 empty:hidden">
                         <Show when={t().urgent && adviceOn()}>
                             <span class="text-xs text-amber-200">
                                 Last seconds: lock in, then apply runes, spells
@@ -164,7 +189,7 @@ export const ChampSelectPanel: Component = () => {
                         </Show>
                         <Show when={queue()?.adviceEnabled === false}>
                             <span
-                                class="inline-flex items-center h-8 rounded-full px-3 text-xs bg-white/[0.04] ring-1 ring-inset ring-white/[0.07] text-neutral-300"
+                                class="inline-flex items-center h-7 rounded-sm px-2.5 text-sm border border-line-strong text-neutral-300"
                                 data-testid="advice-off"
                             >
                                 {adviceOffText(queue()!.label)}
@@ -172,7 +197,7 @@ export const ChampSelectPanel: Component = () => {
                         </Show>
                         <Show when={itemSetMissing()}>
                             <span
-                                class="inline-flex items-center gap-1 h-8 rounded-full px-3 text-xs bg-rose-400/10 ring-1 ring-inset ring-rose-300/30 text-rose-100"
+                                class="inline-flex items-center gap-1 h-7 rounded-sm px-2.5 text-sm bg-opponent/10 border border-opponent/40 text-neutral-100"
                                 data-testid="item-set-reminder"
                             >
                                 Item set for {lockedName()} not saved yet.

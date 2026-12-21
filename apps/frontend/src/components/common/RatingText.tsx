@@ -3,6 +3,7 @@ import { formatRating, getRatingClass } from "../../utils/rating";
 import { Icon } from "solid-heroicons";
 import { exclamationTriangle } from "solid-heroicons/solid-mini";
 import { tooltip } from "../../directives/tooltip";
+import { ratingHeat } from "../../shell/heat";
 // eslint-disable-next-line
 tooltip;
 
@@ -14,15 +15,15 @@ type Props = {
 export const RatingText: Component<Props> = (props) => {
     return (
         <span
-            class={`relative font-semibold tnum ${getRatingClass(props.rating)}`}
+            class={`relative inline-block min-w-[3.75rem] px-1.5 py-px rounded-sm text-right font-medium tnum ${getRatingClass(props.rating)}`}
             style={{
-                "font-variant-numeric": "tabular-nums",
+                "background-color": ratingHeat(props.rating),
             }}
         >
             {formatRating(props.rating)}
             <Show when={props.games !== undefined && props.games < 1000}>
                 <div
-                    class="absolute -top-1 -right-6"
+                    class="absolute top-1/2 -translate-y-1/2 -left-5"
                     // @ts-ignore
                     use:tooltip={{
                         content:
@@ -33,7 +34,7 @@ export const RatingText: Component<Props> = (props) => {
                 >
                     <Icon
                         path={exclamationTriangle}
-                        class="text-yellow-500 w-5 h-5"
+                        class="text-amber-300 w-4 h-4"
                     />
                 </div>
             </Show>

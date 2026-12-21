@@ -72,8 +72,8 @@ export const BuildSummary: Component<{
     };
 
     return (
-        <section class="rounded-xl border border-amber-200/15 bg-[radial-gradient(120%_140%_at_0%_0%,rgba(251,191,36,0.09),transparent_55%),#181818] shadow-[0_12px_40px_-20px_rgba(0,0,0,0.9)]">
-            <div class="flex flex-wrap items-center gap-x-6 gap-y-3 px-5 pt-5">
+        <section class="rounded-lg border border-line-strong bg-primary">
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-3 px-3 pt-4 sm:px-5 sm:pt-5">
                 <div class="flex items-center gap-3.5 min-w-0">
                     <ChampionIcon
                         championKey={props.championKey}
@@ -81,7 +81,7 @@ export const BuildSummary: Component<{
                         class="rounded-lg ring-2 ring-amber-300/50 shrink-0"
                     />
                     <div class="min-w-0">
-                        <div class="font-body text-[11px] uppercase tracking-wider text-neutral-400">
+                        <div class="eyebrow">
                             {props.team === "opponent"
                                 ? "Enemy build"
                                 : "Recommended build"}
@@ -105,13 +105,12 @@ export const BuildSummary: Component<{
                     title={patchChangedNote()}
                 >
                     {props.championName} is Patch-Changed: abilities or base
-                    stats changed in{" "}
-                    {displayPatch(freshness.livePatch() ?? "")}, but the WPA
-                    is from {freshness.dataPatchLabel()}.
+                    stats changed in {displayPatch(freshness.livePatch() ?? "")}
+                    , but the WPA is from {freshness.dataPatchLabel()}.
                 </p>
             </Show>
 
-            <div class="flex flex-wrap items-stretch gap-2 px-5 py-4">
+            <div class="flex flex-wrap items-stretch gap-2 px-3 py-4 sm:px-5">
                 <SlotGroup label="Runes and spells">
                     <Slot
                         label="Keystone"
@@ -193,7 +192,7 @@ export const BuildSummary: Component<{
                 </SlotGroup>
             </div>
 
-            <div class="border-t border-neutral-800 px-5 py-3.5">
+            <div class="border-t border-line px-3 py-3.5 sm:px-5">
                 {props.actions}
             </div>
         </section>
@@ -207,14 +206,14 @@ const SlotGroup: Component<{
 }> = (props) => (
     <div
         class={cn(
-            "rounded-lg border border-neutral-800 bg-black/20 px-2 pt-2 pb-2",
+            "min-w-0 basis-full sm:basis-auto rounded-lg border border-line bg-black/20 px-2 pt-2 pb-2",
             props.grow && "flex-1",
         )}
     >
-        <div class="font-body text-[10px] tracking-[0.14em] text-neutral-500 mb-1.5 px-1 text-sm">
-            {props.label}
+        <div class="eyebrow mb-1.5 px-1">{props.label}</div>
+        <div class="flex flex-wrap items-start gap-x-2 gap-y-3">
+            {props.children}
         </div>
-        <div class="flex items-start gap-2">{props.children}</div>
     </div>
 );
 
@@ -240,7 +239,7 @@ const Slot: Component<{
         }
     >
         <Show when={props.label}>
-            <span class="font-body text-[10px] text-neutral-500 mb-1 leading-none">
+            <span class="font-body text-xs text-neutral-400 mb-1 leading-none">
                 {props.label}
             </span>
         </Show>
@@ -273,7 +272,7 @@ const Slot: Component<{
             </Show>
             {props.extra}
         </div>
-        <span class="font-body text-[11px] leading-tight text-neutral-200 mt-1.5 w-full text-center line-clamp-2 min-h-[2lh]">
+        <span class="font-body text-xs leading-tight text-neutral-200 mt-1.5 w-full text-center line-clamp-2 min-h-[2lh]">
             {props.name ?? (props.loading ? "…" : "No data")}
         </span>
         <Show when={props.stat}>

@@ -36,15 +36,15 @@ export const SummaryCard = (
         if (!props.team) return "bg-white/[0.06] text-neutral-300";
 
         return props.team === "ally"
-            ? "bg-ally/15 text-sky-300 ring-1 ring-inset ring-ally/30"
-            : "bg-opponent/15 text-rose-300 ring-1 ring-inset ring-opponent/30";
+            ? "text-ally shadow-[inset_2px_0_0_var(--color-ally)] bg-ally/[0.06]"
+            : "text-opponent shadow-[inset_2px_0_0_var(--color-opponent)] bg-opponent/[0.06]";
     };
 
     return (
         <a
             {...props}
             class={cn(
-                "px-4 py-4 flex gap-3.5 items-center text-left transition-colors hover:bg-white/[0.025]",
+                "px-3 py-2.5 flex gap-3 items-center text-left transition-colors hover:bg-white/[0.03]",
                 props.class,
             )}
             // @ts-ignore
@@ -53,16 +53,14 @@ export const SummaryCard = (
             }}
         >
             <div
-                class={`rounded-xl h-10 w-10 shrink-0 flex items-center justify-center ${colorClasses()}`}
+                class={`rounded-sm h-8 w-8 shrink-0 flex items-center justify-center ${colorClasses()}`}
             >
-                <Icon path={props.icon} class="w-5" />
+                <Icon path={props.icon} class="w-4" />
             </div>
             <div>
-                <div class="text-xs font-medium text-neutral-400">
-                    {props.title}
-                </div>
+                <div class="eyebrow">{props.title}</div>
                 <div class="flex items-baseline justify-between md:block lg:flex mt-0.5">
-                    <div class="flex items-baseline text-2xl tracking-tight">
+                    <div class="flex items-baseline text-xl">
                         <Show
                             when={props.rating !== undefined}
                             fallback={props.number}
@@ -90,7 +88,7 @@ export const DraftSummaryCards = (
         <div
             {...props}
             class={cn(
-                "card grid divide-white/[0.05] overflow-hidden grid-cols-2 md:grid-cols-4 md:divide-x",
+                "card grid divide-line overflow-hidden grid-cols-2 md:grid-cols-4 md:divide-x",
                 props.class,
             )}
         >

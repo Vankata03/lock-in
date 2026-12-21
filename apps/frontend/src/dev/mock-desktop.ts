@@ -1,0 +1,437 @@
+// Dev-only stand-in for the Tauri backend, used to take screenshots of the
+// desktop-only views in a plain browser. Loaded from the entry points only
+// when the dev server runs and the URL carries `?mock`. Never bundled into a
+// production build. Every value here is made-up sample data.
+import { mockIPC } from "@tauri-apps/api/mocks";
+
+const GAME_ID = 7_100_000_001;
+
+// Champion ids (Data Dragon numeric keys).
+const ALLY = [86, 64, 103, 222, 412]; // Garen, Lee Sin, Ahri, Jinx, Thresh
+const ENEMY = [122, 254, 134, 145, 111]; // Darius, Vi, Syndra, Kai'Sa, Nautilus
+const POSITIONS = ["top", "jungle", "middle", "bottom", "utility"];
+const ALLY_BANS = [157, 238, 777];
+const ENEMY_BANS = [11, 35, 25];
+const LOCAL_CELL = 2;
+
+function sceneName() {
+    return new URLSearchParams(location.search).get("mock") || "champselect";
+}
+
+function champSelectSession() {
+    const now = Date.now();
+    let id = 1;
+    const ban = (cellId: number, championId: number, ally: boolean) => ({
+        actorCellId: cellId,
+        championId,
+        completed: true,
+        id: id++,
+        isAllyAction: ally,
+        isInProgress: false,
+        pickTurn: 1,
+        type: "ban",
+    });
+    const banActions = [
+        ...ALLY_BANS.map((c, i) => ban(i, c, true)),
+        ...ENEMY_BANS.map((c, i) => ban(5 + i, c, false)),
+    ];
+    // Pick order 1-2-2-2-2-1, one action group per turn like the LCU sends.
+    // Scene "champselect": the last enemy pick is in progress and the local
+    // player is locked in. Scene "myturn": the local player's turn is live.
+    const myTurn = sceneName() === "myturn";
+    const turns: [number, boolean][][] = [
+        [[0, true]],
+        [
+            [5, false],
+            [6, false],
+        ],
+        [
+            [1, true],
+            [2, true],
+        ],
+        [
+            [7, false],
+            [8, false],
+        ],
+        [
+            [3, true],
+            [4, true],
+        ],
+        [[9, false]],
+    ];
+    const liveTurn = myTurn ? 2 : turns.length - 1;
+    let pickTurn = 0;
+    const pickActions = turns.map((turn, t) =>
+        turn.map(([cellId, ally]) => {
+            pickTurn++;
+            const done = t < liveTurn;
+            const live = t === liveTurn;
+            const champion = ally ? ALLY[cellId]! : ENEMY[cellId - 5]!;
+            return {
+                actorCellId: cellId,
+                championId: done || live ? champion : 0,
+                completed: done,
+                id: id++,
+                isAllyAction: ally,
+                isInProgress: live,
+                pickTurn,
+                type: "pick",
+            };
+        }),
+    );
+    // Cells whose champion shows on the board: locked, or hovering live.
+    const picked = (cellId: number) =>
+        turns.some(
+            (turn, t) =>
+                t <= liveTurn && turn.some(([cell]) => cell === cellId),
+        );
+    const player = (cellId: number, championId: number, team: number) => ({
+        assignedPosition: POSITIONS[cellId % 5]!,
+        cellId,
+        championId,
+        championPickIntent: 0,
+        entitledFeatureType: "",
+        nameVisibilityType: "VISIBLE",
+        obfuscatedPuuid: "",
+        obfuscatedSummonerId: 0,
+        puuid: `mock-${cellId}`,
+        selectedSkinId: championId * 1000,
+        spell1Id: 4,
+        spell2Id: 14,
+        summonerId: 1000 + cellId,
+        team,
+        wardSkinId: 0,
+    });
+    return {
+        actions: [banActions, ...pickActions],
+        allowBattleBoost: false,
+        allowDuplicatePicks: false,
+        allowLockedEvents: false,
+        allowSkinSelection: true,
+        bans: {
+            myTeamBans: ALLY_BANS,
+            numBans: 6,
+            theirTeamBans: ENEMY_BANS,
+        },
+        benchChampionIds: [],
+        benchEnabled: false,
+        boostableSkinCount: 0,
+        chatDetails: { chatRoomName: "", chatRoomPassword: "" },
+        counter: 1,
+        entitledFeatureState: { additionalRerolls: 0, unlockedSkinIds: [] },
+        gameId: GAME_ID,
+        hasSimultaneousBans: false,
+        hasSimultaneousPicks: false,
+        isCustomGame: false,
+        isSpectating: false,
+        localPlayerCellId: LOCAL_CELL,
+        lockedEventIndex: 0,
+        myTeam: ALLY.map((c, i) => player(i, picked(i) ? c : 0, 1)),
+        recoveryCounter: 0,
+        rerollsRemaining: 0,
+        skipChampionSelect: false,
+        theirTeam: ENEMY.map((c, i) =>
+            player(5 + i, i === 4 || !picked(5 + i) ? 0 : c, 2),
+        ),
+        timer: {
+            adjustedTimeLeftInPhase: 21_000,
+            internalNowInEpochMs: now,
+            isInfinite: false,
+            phase: "BAN_PICK",
+            totalTimeInPhase: 30_000,
+        },
+        trades: [],
+    };
+}
+
+// Deterministic pseudo-random spread, so every screenshot shows the same numbers.
+function spread(seed: number) {
+    const x = Math.sin(seed * 12.9898) * 43758.5453;
+    return x - Math.floor(x);
+}
+
+const stat = (key: string, id: number, i: number, base = 2.2) => ({
+    [key]: id,
+    wpaOverall: +(base - i * 0.55 + (spread(id + i) - 0.5) * 0.6).toFixed(2),
+    occurrence: Math.round(42_000 / (i + 1) + spread(id) * 3_000) - i * 900,
+});
+
+const ITEMS_BY_TYPE: Record<number, number[]> = {
+    // Starter
+    6: [1056, 1082, 2003, 1036],
+    // Boots
+    2: [3020, 3158, 3111, 3047, 3009],
+    // Legendaries
+    1: [6655, 3118, 4646, 4645, 3089, 3157, 3135, 3100, 3102, 4629],
+};
+
+const RUNE_ROWS: Record<number, number[][]> = {
+    8000: [
+        [9101, 9111, 8009],
+        [9104, 9105, 9103],
+        [8014, 8017, 8299],
+    ],
+    8100: [
+        [8126, 8139, 8143],
+        [8137, 8140, 8141],
+        [8135, 8105, 8106],
+    ],
+    8200: [
+        [8224, 8226, 8275],
+        [8210, 8234, 8233],
+        [8237, 8232, 8236],
+    ],
+    8300: [
+        [8306, 8304, 8321],
+        [8313, 8352, 8345],
+        [8347, 8410, 8316],
+    ],
+    8400: [
+        [8446, 8463, 8401],
+        [8429, 8444, 8473],
+        [8451, 8453, 8242],
+    ],
+};
+
+function coachless(path: string, body: Record<string, unknown> | null) {
+    if (path.endsWith("GetPatches")) {
+        return [
+            { label: "15.23", major: 15, patch: 23, matchCount: 1_800_000 },
+            { label: "15.24", major: 15, patch: 24, matchCount: 950_000 },
+        ];
+    }
+    if (path.endsWith("GetKeystoneData")) {
+        return [8112, 8369, 8229, 8230, 8128, 8021].map((id, i) =>
+            stat("rune", id, i, 1.4),
+        );
+    }
+    if (path.endsWith("GetGlobalSummonerSpellStatistics")) {
+        return [4, 14, 12, 21, 3, 1].map((id, i) =>
+            stat("summonerSpell", id, i, 1.1),
+        );
+    }
+    if (path.endsWith("GetGlobalItemStatistics")) {
+        const type = Number(body?.itemType ?? 1);
+        const slots = (body?.itemSlots as number[] | undefined) ?? [];
+        const ids = [...(ITEMS_BY_TYPE[type] ?? ITEMS_BY_TYPE[1]!)];
+        // Rotate per slot so later stages rank items differently.
+        const shift = (slots[0] ?? 0) % ids.length;
+        const rotated = [...ids.slice(shift), ...ids.slice(0, shift)];
+        return rotated.map((id, i) => stat("itemId", id, i, 2.4));
+    }
+    if (path.endsWith("GetSecondaryTreePlaycount")) {
+        return [
+            { tree: 8300, occurrence: 46 },
+            { tree: 8200, occurrence: 31 },
+            { tree: 8400, occurrence: 14 },
+            { tree: 8000, occurrence: 9 },
+        ];
+    }
+    if (path.endsWith("GetRunesForKeystoneAndTree")) {
+        const rows = RUNE_ROWS[Number(body?.treeToLoad)] ?? RUNE_ROWS[8100]!;
+        const row = (ids: number[]) =>
+            ids.map((id, i) => stat("rune", id, i, 0.9));
+        return {
+            rowOnes: row(rows[0]!),
+            rowTwos: row(rows[1]!),
+            rowThrees: row(rows[2]!),
+        };
+    }
+    if (path.endsWith("GetShardsForKeystoneAndTree")) {
+        const row = (ids: number[]) =>
+            ids.map((id, i) => stat("rune", id, i, 0.5));
+        return {
+            offense: row([5008, 5005, 5007]),
+            flex: row([5008, 5010, 5001]),
+            defense: row([5011, 5013, 5001]),
+        };
+    }
+    return null;
+}
+
+const ranked = (id: number, wpa: number, occurrence: number) => ({
+    id,
+    wpa,
+    occurrence,
+    confidence:
+        occurrence >= 5000 ? "high" : occurrence >= 1000 ? "medium" : "low",
+});
+
+function snapshot() {
+    return {
+        version: 1,
+        gameId: GAME_ID,
+        createdAt: Date.now() - 15 * 60_000,
+        queueId: 420,
+        championKey: "103",
+        role: 2,
+        allyChampionKeys: ALLY.map(String),
+        enemyChampionKeys: ENEMY.map(String),
+        bans: { ally: ALLY_BANS.map(String), enemy: ENEMY_BANS.map(String) },
+        coachlessPatch: "15.23",
+        buildWpa: {
+            patch: {
+                filter: { major: 15, patch: 23, patchAdditions: 0 },
+                label: "15.23",
+                previousPatch: true,
+            },
+            items: {
+                starter: [ranked(1056, 1.12, 38_000)],
+                first: [ranked(6655, 2.31, 21_400), ranked(3118, 1.6, 9_800)],
+                second: [ranked(3020, 0.84, 30_100)],
+                boots: [ranked(3020, 0.84, 30_100)],
+                third: [ranked(4645, 1.48, 6_200), ranked(3089, 1.9, 4_100)],
+                late: [ranked(3089, 1.9, 4_100), ranked(3157, 0.62, 2_900)],
+            },
+            keystones: [ranked(8112, 1.4, 40_000)],
+            summonerSpells: [ranked(4, 1.1, 60_000), ranked(14, 0.6, 44_000)],
+        },
+        recommended: {
+            spells: [4, 14],
+            itemPath: [1056, 6655, 3020, 4645, 3089, 3157],
+        },
+    };
+}
+
+function liveGame() {
+    const champs = [
+        "Garen",
+        "LeeSin",
+        "Ahri",
+        "Jinx",
+        "Thresh",
+        "Darius",
+        "Vi",
+        "Syndra",
+        "Kaisa",
+        "Nautilus",
+    ];
+    const items: Record<string, number[]> = {
+        Ahri: [1056, 3020, 1052, 2003],
+        Syndra: [1056, 3020, 3102],
+        Darius: [1055, 3047, 3071],
+        Kaisa: [1055, 3006, 6672],
+        Vi: [3047, 6692],
+        Nautilus: [3860, 3047, 3190],
+    };
+    return {
+        activePlayer: {
+            riotId: "Mock#EUW",
+            summonerName: "Mock",
+            currentGold: 1240,
+            level: 11,
+            fullRunes: {
+                keystone: { id: 8112, displayName: "Electrocute" },
+                primaryRuneTree: { id: 8100, displayName: "Domination" },
+                secondaryRuneTree: { id: 8300, displayName: "Inspiration" },
+                generalRunes: [8112, 8143, 8140, 8106, 8304, 8347].map(
+                    (id) => ({ id, displayName: "" }),
+                ),
+                statRunes: [{ id: 5008 }, { id: 5008 }, { id: 5011 }],
+            },
+        },
+        allPlayers: champs.map((name, i) => ({
+            riotId: i === 2 ? "Mock#EUW" : `Player${i}#EUW`,
+            summonerName: i === 2 ? "Mock" : `Player${i}`,
+            championName: name,
+            team: i < 5 ? "ORDER" : "CHAOS",
+            position: ["TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"][i % 5],
+            level: 10 + (i % 3),
+            isDead: false,
+            items: (items[name] ?? [1055]).map((itemID, slot) => ({
+                itemID,
+                count: 1,
+                slot,
+            })),
+            scores: { kills: 3, deaths: 2, assists: 4, creepScore: 120 },
+        })),
+        events: {
+            Events: [
+                { EventID: 0, EventName: "GameStart", EventTime: 0 },
+                {
+                    EventID: 1,
+                    EventName: "ChampionKill",
+                    EventTime: 830,
+                    KillerName: "Mock",
+                    VictimName: "Player7",
+                    Assisters: [],
+                },
+            ],
+        },
+        gameData: { gameTime: 845, gameMode: "CLASSIC", mapNumber: 11 },
+    };
+}
+
+function handle(cmd: string, args: Record<string, unknown>) {
+    const scene = sceneName() === "myturn" ? "champselect" : sceneName();
+    switch (cmd) {
+        case "get_champ_select_session":
+            return scene === "champselect" ? champSelectSession() : null;
+        case "get_gameflow_phase":
+            return scene === "champselect" ? "ChampSelect" : "None";
+        case "get_current_summoner":
+            return {
+                accountId: "1",
+                displayName: "Mock",
+                internalName: "Mock",
+                summonerId: 1002,
+                summonerLevel: 214,
+                puuid: "mock-2",
+                profileIconId: 29,
+            };
+        case "get_grid_champions":
+            return null;
+        case "get_pickable_champion_ids":
+            return null;
+        case "lcu_ws_status":
+            return false;
+        case "lcu_get":
+            return null;
+        case "lcu_request":
+            return null;
+        case "coachless_status":
+            return {
+                loggedIn: true,
+                subscribed: false,
+                expiresAt: Math.floor(Date.now() / 1000) + 3600,
+            };
+        case "coachless_request":
+            return coachless(
+                String(args.path),
+                (args.body as Record<string, unknown> | null) ?? null,
+            );
+        case "live_client_get": {
+            if (scene !== "ingame") return null;
+            const game = liveGame();
+            const path = String(args.path);
+            if (path.endsWith("allgamedata")) return game;
+            if (path.endsWith("activeplayer")) return game.activePlayer;
+            if (path.endsWith("playerlist")) return game.allPlayers;
+            return null;
+        }
+        case "local_store_read":
+            return String(args.name) === `snapshots/${GAME_ID}`
+                ? snapshot()
+                : null;
+        case "local_store_list":
+            return String(args.prefix).startsWith("snapshots")
+                ? [`snapshots/${GAME_ID}`]
+                : [];
+        case "local_store_write":
+            return null;
+        default:
+            // Event listeners and plugins (updater, window state, webviews)
+            // are unavailable, like a backend that is still starting.
+            if (cmd.startsWith("plugin:event|")) {
+                throw new Error("events are not mocked");
+            }
+            return null;
+    }
+}
+
+export function installDesktopMocks() {
+    mockIPC((cmd, args) =>
+        handle(cmd, (args ?? {}) as Record<string, unknown>),
+    );
+    (window as unknown as { isTauri: boolean }).isTauri = true;
+}

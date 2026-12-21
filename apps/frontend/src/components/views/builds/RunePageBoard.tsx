@@ -189,14 +189,14 @@ export const RunePageBoard: Component<Props> = (props) => {
                     when={changes() > 0}
                     fallback={
                         <span
-                            class="font-body text-[11px] rounded-full bg-amber-400/10 text-amber-300 px-2 py-0.5"
+                            class="font-body text-[11px] rounded-sm bg-amber-400/10 text-amber-300 px-2 py-0.5"
                             title={`★ marks the best WPA in each row among runes with ${RUNE_MIN_GAMES.toLocaleString()}+ games. Click any rune to swap it.`}
                         >
                             ★ Best WPA page
                         </span>
                     }
                 >
-                    <span class="font-body text-[11px] rounded-full bg-sky-500/15 text-sky-200 px-2 py-0.5">
+                    <span class="font-body text-[11px] rounded-sm bg-sky-500/15 text-sky-200 px-2 py-0.5">
                         Custom · {changes()} change{changes() === 1 ? "" : "s"}
                     </span>
                     <button
@@ -536,7 +536,7 @@ const TreeCard: Component<{
                     </div>
                     <Show when={props.role}>
                         <div
-                            class="font-body text-[9px] uppercase tracking-wider font-bold"
+                            class="font-body text-[11px] font-semibold"
                             style={{ color: props.accent }}
                         >
                             {props.role}

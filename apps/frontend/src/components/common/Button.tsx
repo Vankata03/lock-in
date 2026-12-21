@@ -3,21 +3,21 @@ import { JSX, splitProps } from "solid-js";
 import { cn } from "../../utils/style";
 
 export const buttonVariants = cva(
-    "inline-flex items-center justify-center gap-2 font-medium rounded-lg transition duration-150 ease-out select-none disabled:opacity-50 disabled:pointer-events-none active:scale-[0.98]",
+    "inline-flex items-center justify-center gap-1.5 font-medium whitespace-nowrap rounded-sm transition-[background-color,color,border-color] duration-150 ease-out select-none disabled:opacity-50 disabled:pointer-events-none",
     {
         variants: {
             variant: {
                 primary:
-                    "bg-amber-300 text-neutral-950 font-semibold shadow-[0_1px_0_rgba(255,255,255,0.35)_inset,0_6px_20px_-8px_rgba(244,198,94,0.6)] hover:bg-amber-200",
+                    "bg-amber-300 text-neutral-950 font-semibold hover:bg-amber-200 active:bg-amber-400",
                 secondary:
-                    "text-neutral-200 border border-white/[0.08] bg-white/[0.04] hover:bg-white/[0.08] hover:text-neutral-50",
+                    "text-neutral-100 border border-line-strong bg-surface hover:bg-neutral-800 hover:border-neutral-600 hover:text-neutral-50",
                 transparent:
-                    "text-neutral-300 hover:text-neutral-50 hover:bg-white/[0.07]",
+                    "text-neutral-300 hover:text-neutral-50 hover:bg-white/[0.06]",
             },
             size: {
-                default: "px-3.5 h-9 text-sm",
-                sm: "px-2.5 h-7 text-xs",
-                icon: "h-9 w-9 p-0",
+                default: "px-3 h-8 text-base",
+                sm: "px-2 h-6 text-sm",
+                icon: "h-8 w-8 p-0",
             },
         },
         defaultVariants: {

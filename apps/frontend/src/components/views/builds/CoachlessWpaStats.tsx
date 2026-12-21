@@ -144,8 +144,8 @@ const CoachlessWpaPanel: Component = () => {
                     </Notice>
                 </Match>
                 <Match when={status() && !status()!.loggedIn}>
-                    <div class="rounded-xl border border-amber-200/15 bg-[radial-gradient(120%_140%_at_0%_0%,rgba(251,191,36,0.09),transparent_55%),#181818] p-8 flex flex-col items-center text-center gap-4">
-                        <div class="w-12 h-12 rounded-2xl bg-amber-300/10 border border-amber-300/30 grid place-items-center text-amber-300 text-xl">
+                    <div class="rounded-md border border-line-strong bg-primary p-8 flex flex-col items-center text-center gap-4">
+                        <div class="w-12 h-12 rounded-sm bg-amber-300/10 border border-amber-300/30 grid place-items-center text-amber-300 text-xl">
                             ★
                         </div>
                         <div>
@@ -488,7 +488,7 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
 
     const controls = (
         <>
-            <label class="rounded-full border border-neutral-700 bg-neutral-800/60 pl-3 pr-1.5 py-0.5 flex items-center gap-1 hover:border-neutral-500 transition-colors">
+            <label class="rounded-sm border border-neutral-700 bg-neutral-800/60 pl-3 pr-1.5 py-0.5 flex items-center gap-1 hover:border-neutral-500 transition-colors">
                 <span class="text-neutral-400">Rank</span>
                 <select
                     class="bg-transparent text-neutral-100 py-0.5 outline-none cursor-pointer"
@@ -806,9 +806,7 @@ const EnemyProfileBar: Component<{
     const pct = (v: number) => Math.round(v * 100);
     return (
         <div class="font-body text-xs flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-white/[0.06] bg-primary px-4 py-3">
-            <span class="text-neutral-400 uppercase tracking-wider text-[10px]">
-                Enemy team
-            </span>
+            <span class="text-neutral-400 text-xs">Enemy team</span>
             <div class="flex-1 min-w-[12rem] flex flex-col gap-1">
                 <div class="flex h-2 rounded-full overflow-hidden bg-neutral-800">
                     <div
@@ -1166,7 +1164,7 @@ const BuildPathBar: Component<{
                         const id = () => props.path[step.key]!;
                         return (
                             <button
-                                class="flex items-center gap-1.5 rounded-full border border-sky-500/50 bg-sky-500/10 text-sky-100 pl-1 pr-2 py-0.5 hover:border-rose-400/60 hover:bg-rose-500/10"
+                                class="flex items-center gap-1.5 rounded-sm border border-sky-500/50 bg-sky-500/10 text-sky-100 pl-1 pr-2 py-0.5 hover:border-rose-400/60 hover:bg-rose-500/10"
                                 title="Remove from the build path"
                                 onClick={() => props.onRemove(step.key, id())}
                             >
@@ -1248,7 +1246,7 @@ const Chip: Component<{
     <span
         title={props.title}
         class={cn(
-            "rounded-full border px-3 py-1",
+            "rounded-sm border px-3 py-1",
             props.tone === "warn"
                 ? "border-amber-700/60 bg-amber-500/10 text-amber-300"
                 : "border-neutral-700 bg-neutral-800/60 text-neutral-100",
@@ -1272,7 +1270,7 @@ const Toggle: Component<{
         aria-pressed={props.checked}
         onClick={() => props.onChange(!props.checked)}
         class={cn(
-            "rounded-full border px-3 py-1 transition-colors",
+            "rounded-sm border px-3 py-1 transition-colors",
             props.checked
                 ? "border-sky-500/60 bg-sky-500/15 text-sky-200"
                 : "border-neutral-700 bg-neutral-800/60 text-neutral-400 hover:text-neutral-200",
