@@ -24,6 +24,7 @@ const DEFAULT_CONFIG: LockInConfig = {
     banPlacement: "bottom",
     unownedPlacement: "bottom",
     showAdvancedWinrates: false,
+    teamLayout: "top",
     language: "en_US",
 
     // MISC

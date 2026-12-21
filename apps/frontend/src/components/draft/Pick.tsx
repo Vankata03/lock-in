@@ -283,7 +283,7 @@ export function Pick(props: Props) {
                                     />
 
                                     <span
-                                        class="absolute top-1/2 -translate-y-1/2 truncate display text-[1.5rem] text-neutral-50 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
+                                        class="absolute top-1/2 -translate-y-1/2 truncate display text-xl @[15rem]:text-2xl text-neutral-50 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
                                         classList={{
                                             "left-3 right-24": !props.mirror,
                                             "right-3 left-24 text-right":

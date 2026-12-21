@@ -8,6 +8,7 @@ import {
 import {
     DraftTablePlacement,
     StatsSite,
+    TeamLayout,
 } from "@lockin/core/src/models/user/Config";
 import { useUser } from "../../contexts/UserContext";
 import { useMedia } from "../../hooks/useMedia";
@@ -37,6 +38,11 @@ const placementOptions = [
     { value: DraftTablePlacement.Bottom, label: "Bottom" },
     { value: DraftTablePlacement.InPlace, label: "In place" },
     { value: DraftTablePlacement.Hidden, label: "Hidden" },
+] as const;
+
+const teamLayoutOptions = [
+    { value: "top", label: "Portraits on top" },
+    { value: "sides", label: "Columns on the sides" },
 ] as const;
 
 const statsSiteOptions = [
@@ -218,6 +224,40 @@ export function SuggestionsPane() {
                             size="sm"
                             onChange={(value: StatsSite) =>
                                 setConfig({ defaultStatsSite: value })
+                            }
+                        />
+                    )}
+                </SettingsRow>
+            </SettingsGroup>
+        </SettingsPane>
+    );
+}
+
+export function AppearancePane() {
+    const { config, setConfig } = useUser();
+
+    return (
+        <SettingsPane
+            id="settings-appearance"
+            title="Appearance"
+            intro="How the main window is laid out."
+        >
+            <SettingsGroup title="Layout">
+                <SettingsRow
+                    label="Team layout"
+                    keywords="layout teams picks portraits strips sidebar columns sides top"
+                    description="Show both teams as portraits above the workspace, or as columns on its left and right. Narrow windows always use the compact layout."
+                >
+                    {(ids) => (
+                        <ButtonGroup
+                            aria-labelledby={ids.labelId}
+                            aria-describedby={ids.descriptionId}
+                            class="max-w-full flex-wrap"
+                            options={teamLayoutOptions}
+                            selected={config.teamLayout}
+                            size="sm"
+                            onChange={(value: TeamLayout) =>
+                                setConfig({ teamLayout: value })
                             }
                         />
                     )}

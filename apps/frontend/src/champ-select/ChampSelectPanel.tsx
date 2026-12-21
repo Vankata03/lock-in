@@ -123,7 +123,7 @@ export const ChampSelectPanel: Component = () => {
                 <div class="shrink-0 w-full px-2 lg:px-3 pt-2 flex flex-col gap-2">
                     <div
                         class={cn(
-                            "flex flex-col @2xl:flex-row items-stretch rounded-lg border bg-white/[0.015] overflow-hidden",
+                            "flex items-center gap-3 h-10 pl-3 pr-1.5 rounded-lg border bg-white/[0.015] overflow-hidden",
                             t().ownTurn
                                 ? "border-amber-300/50 bg-amber-300/[0.05]"
                                 : "border-line",
@@ -131,19 +131,14 @@ export const ChampSelectPanel: Component = () => {
                         )}
                     >
                         <div
-                            class={cn(
-                                "flex @2xl:flex-col items-baseline @2xl:items-start justify-between @2xl:justify-center gap-1 px-4 py-2.5 @2xl:min-w-[7.5rem] border-b @2xl:border-b-0 @2xl:border-r",
-                                t().ownTurn
-                                    ? "border-amber-300/30"
-                                    : "border-line",
-                            )}
+                            class="shrink-0 flex items-baseline gap-2"
                             data-testid="pick-timer"
                             data-own-turn={t().ownTurn}
                             data-urgent={t().urgent ? "" : undefined}
                         >
                             <span
                                 class={cn(
-                                    "text-sm font-medium",
+                                    "text-sm font-medium whitespace-nowrap",
                                     t().ownTurn
                                         ? "text-amber-200"
                                         : "text-neutral-400",
@@ -154,7 +149,7 @@ export const ChampSelectPanel: Component = () => {
                             <Show when={t().secondsLeft !== undefined}>
                                 <span
                                     class={cn(
-                                        "display tnum text-[1.75rem] @2xl:text-[2.5rem] leading-none",
+                                        "display tnum text-xl leading-none min-w-[2ch]",
                                         t().urgent
                                             ? "text-amber-300"
                                             : t().ownTurn
@@ -167,6 +162,13 @@ export const ChampSelectPanel: Component = () => {
                                 </span>
                             </Show>
                         </div>
+                        <span
+                            class={cn(
+                                "shrink-0 w-px h-5",
+                                t().ownTurn ? "bg-amber-300/30" : "bg-line",
+                            )}
+                            aria-hidden="true"
+                        />
                         <PickOrderStrip />
                     </div>
                     <div class="flex flex-wrap items-center gap-2 empty:hidden">

@@ -10,6 +10,9 @@ export const DraftTablePlacement = {
 type DraftTablePlacement =
     (typeof DraftTablePlacement)[keyof typeof DraftTablePlacement];
 
+/** Where the two teams sit around the workspace on a wide window. */
+export type TeamLayout = "top" | "sides";
+
 export type LockInConfig = {
     // DRAFT ANALYSIS
     ignoreChampionWinrates: boolean;
@@ -22,6 +25,7 @@ export type LockInConfig = {
     banPlacement: DraftTablePlacement;
     unownedPlacement: DraftTablePlacement;
     showAdvancedWinrates: boolean;
+    teamLayout: TeamLayout;
     language: string;
 
     // MISC

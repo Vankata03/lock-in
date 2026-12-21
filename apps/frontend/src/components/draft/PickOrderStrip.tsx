@@ -5,7 +5,6 @@ import { ClientState, useLolClient } from "../../contexts/LolClientContext";
 import { useDataset } from "../../contexts/DatasetContext";
 import { useDraftAnalysis } from "../../contexts/DraftAnalysisContext";
 import { ChampionIcon } from "../icons/ChampionIcon";
-import { RoleIcon } from "../icons/roles/RoleIcon";
 import { cn } from "../../utils/style";
 import { useBuild } from "../../contexts/BuildContext";
 import { useDraftView } from "../../contexts/DraftViewContext";
@@ -124,48 +123,45 @@ export const PickOrderStrip: Component = () => {
                 pickOrder().turns.length > 0
             }
         >
-            <div class="flex-1 min-w-0 px-4 py-2.5 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <div class="flex-1 min-w-0 flex items-center gap-3 overflow-hidden">
                 <Show when={pickOrder().myPick}>
                     {(me) => (
-                        <div class="flex items-center gap-4 min-w-0">
-                            <div class="min-w-0">
-                                <div class="text-sm text-neutral-400">
-                                    You pick {ordinal(me().teamNumber)}
-                                    <Show when={myRole() !== undefined}>
-                                        , {displayNameByRole[myRole()!]}
+                        <>
+                            <span
+                                class={cn(
+                                    "shrink-0 text-sm font-semibold whitespace-nowrap text-neutral-50",
+                                    tone() === "now" && "text-amber-200",
+                                    tone() === "done" && "text-ally",
+                                )}
+                                title={`You pick ${ordinal(me().teamNumber)}${
+                                    myRole() !== undefined
+                                        ? `, ${displayNameByRole[myRole()!]}`
+                                        : ""
+                                }`}
+                            >
+                                {tone() === "now"
+                                    ? "Your turn to pick"
+                                    : status()}
+                            </span>
+                            <Show when={laneText()}>
+                                <span class="hidden @xl:flex items-center gap-1.5 min-w-0 text-sm text-neutral-300">
+                                    <Show
+                                        when={laneChampionKey()}
+                                        fallback={
+                                            <span class="shrink-0 w-[18px] h-[18px] rounded-sm border border-dashed border-neutral-600 grid place-items-center text-neutral-500 text-[0.6875rem]">
+                                                ?
+                                            </span>
+                                        }
+                                    >
+                                        <ChampionIcon
+                                            championKey={laneChampionKey()!}
+                                            size={18}
+                                            class="shrink-0 rounded-sm ring-1 ring-opponent/60"
+                                        />
                                     </Show>
-                                </div>
-                                <div
-                                    class={cn(
-                                        "mt-0.5 text-xl font-semibold tracking-tight leading-tight text-neutral-50",
-                                        tone() === "now" && "text-amber-200",
-                                        tone() === "done" && "text-ally",
-                                    )}
-                                >
-                                    {tone() === "now"
-                                        ? "Your turn to pick"
-                                        : status()}
-                                </div>
-                                <Show when={laneText()}>
-                                    <div class="flex items-center gap-2 text-sm text-neutral-300 mt-1.5">
-                                        <Show
-                                            when={laneChampionKey()}
-                                            fallback={
-                                                <span class="w-5 h-5 rounded-sm border border-dashed border-neutral-600 grid place-items-center text-neutral-500 text-xs">
-                                                    ?
-                                                </span>
-                                            }
-                                        >
-                                            <ChampionIcon
-                                                championKey={laneChampionKey()!}
-                                                size={20}
-                                                class="rounded-sm ring-1 ring-opponent/60"
-                                            />
-                                        </Show>
-                                        <span>{laneText()}</span>
-                                    </div>
-                                </Show>
-                            </div>
+                                    <span class="truncate">{laneText()}</span>
+                                </span>
+                            </Show>
                             <Show
                                 when={
                                     tone() === "done" &&
@@ -173,93 +169,77 @@ export const PickOrderStrip: Component = () => {
                                 }
                             >
                                 <button
-                                    class="text-base font-semibold rounded-md bg-amber-300 text-neutral-950 px-3.5 h-9 hover:bg-amber-200 whitespace-nowrap transition-colors"
+                                    class="shrink-0 text-sm font-semibold rounded-md bg-amber-300 text-neutral-950 px-2.5 h-7 hover:bg-amber-200 whitespace-nowrap transition-colors"
                                     onClick={openMyBuild}
                                 >
                                     Open my build
                                 </button>
                             </Show>
-                        </div>
+                        </>
                     )}
                 </Show>
-                <div class="ml-auto hidden @xl:flex flex-col items-end gap-1.5">
-                    <Show when={nowPicking()}>
-                        {(now) => (
-                            <span
+                <div
+                    class="ml-auto hidden @4xl:flex items-center gap-1 shrink-0"
+                    aria-label="Pick order"
+                    title={
+                        nowPicking()
+                            ? `Now picking: ${nowPicking()!.who}`
+                            : undefined
+                    }
+                >
+                    <For each={pickOrder().turns}>
+                        {(turn) => (
+                            <div
                                 class={cn(
-                                    "text-xs font-medium rounded-sm px-2 py-0.5",
-                                    now().team === "ally"
-                                        ? "bg-ally/15 text-sky-100"
-                                        : "bg-opponent/15 text-rose-100",
+                                    "flex gap-0.5 rounded-sm p-0.5 ring-1 ring-inset transition-opacity",
+                                    turn.inProgress
+                                        ? "ring-amber-300/70 bg-amber-300/10"
+                                        : "ring-transparent",
+                                    turn.completed && "opacity-60",
                                 )}
                             >
-                                Now picking: {now().who}
-                            </span>
-                        )}
-                    </Show>
-                    <div class="flex items-center gap-2">
-                        <For each={pickOrder().turns}>
-                            {(turn) => (
-                                <div
-                                    class={cn(
-                                        "flex gap-1 rounded-md p-1 border transition-opacity",
-                                        turn.inProgress
-                                            ? "border-amber-300/60 bg-amber-300/10"
-                                            : "border-transparent",
-                                        turn.completed && "opacity-70",
-                                    )}
-                                >
-                                    <For each={turn.picks}>
-                                        {(pick) => (
-                                            <div class="flex flex-col items-center gap-0.5">
-                                                <div
-                                                    title={`${pick.team === "ally" ? "Ally" : "Enemy"} pick ${pick.teamNumber}${pick.isMe ? " (you)" : ""}`}
-                                                    class={cn(
-                                                        "relative h-8 w-8 rounded-sm flex items-center justify-center text-xs font-semibold border-b-2 overflow-hidden",
-                                                        pick.team === "ally"
-                                                            ? "bg-ally/10 text-sky-200 border-ally"
-                                                            : "bg-opponent/10 text-rose-200 border-opponent",
-                                                        pick.isMe &&
-                                                            "ring-2 ring-amber-300",
+                                <For each={turn.picks}>
+                                    {(pick) => (
+                                        <div
+                                            title={`${pick.team === "ally" ? "Ally" : "Enemy"} pick ${pick.teamNumber}${pick.isMe ? " (you)" : ""}${
+                                                pickRole(pick) !== undefined
+                                                    ? `, ${displayNameByRole[pickRole(pick)!]}`
+                                                    : ""
+                                            }`}
+                                            class={cn(
+                                                "relative h-6 w-6 rounded-[3px] flex items-center justify-center text-[0.6875rem] font-semibold border-b-2 overflow-hidden",
+                                                pick.team === "ally"
+                                                    ? "bg-ally/10 text-sky-200 border-ally"
+                                                    : "bg-opponent/10 text-rose-200 border-opponent",
+                                                pick.isMe &&
+                                                    "ring-1 ring-amber-300",
+                                            )}
+                                        >
+                                            <Show
+                                                when={hasChampion(pick)}
+                                                fallback={
+                                                    pick.isMe
+                                                        ? "you"
+                                                        : pick.teamNumber
+                                                }
+                                            >
+                                                <ChampionIcon
+                                                    championKey={String(
+                                                        pick.championId,
                                                     )}
-                                                >
-                                                    <Show
-                                                        when={hasChampion(pick)}
-                                                        fallback={
-                                                            pick.isMe
-                                                                ? "you"
-                                                                : pick.teamNumber
-                                                        }
-                                                    >
-                                                        <ChampionIcon
-                                                            championKey={String(
-                                                                pick.championId,
-                                                            )}
-                                                            size={32}
-                                                            class={cn(
-                                                                !pick.completed &&
-                                                                    "opacity-40",
-                                                            )}
-                                                        />
-                                                    </Show>
-                                                </div>
-                                                <div class="h-3.5 w-3.5 flex items-center justify-center">
-                                                    <Show when={pickRole(pick)}>
-                                                        {(role) => (
-                                                            <RoleIcon
-                                                                role={role()}
-                                                                class="h-3.5 w-3.5 opacity-70"
-                                                            />
-                                                        )}
-                                                    </Show>
-                                                </div>
-                                            </div>
-                                        )}
-                                    </For>
-                                </div>
-                            )}
-                        </For>
-                    </div>
+                                                    size={24}
+                                                    class={cn(
+                                                        !pick.completed &&
+                                                            "opacity-40",
+                                                    )}
+                                                />
+                                            </Show>
+                                        </div>
+                                    )}
+                                </For>
+                            </div>
+                        )}
+                    </For>
                 </div>
             </div>
         </Show>
