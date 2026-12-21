@@ -19,7 +19,7 @@ import BanTable from "./components/draft/BanTable";
 import { RoleFilter } from "./components/draft/RoleFilter";
 import { Search } from "./components/draft/Search";
 import { TeamSelector } from "./components/draft/TeamSelector";
-import { DraftBoard } from "./shell/DraftBoard";
+import { DraftStrips } from "./shell/DraftStrips";
 import { WorkspaceBar } from "./shell/WorkspaceBar";
 import { MobileTeamStrip } from "./components/draft/MobileTeamStrip";
 import { cog_6Tooth } from "solid-heroicons/solid";
@@ -310,17 +310,10 @@ const App: Component = () => {
             <Show
                 when={isMobileLayout()}
                 fallback={
-                    <main
-                        class="h-full min-h-0 grid overflow-hidden gap-1.5 p-1.5"
-                        style={{
-                            "grid-template-columns":
-                                "clamp(15rem, 21vw, 19.5rem) minmax(0, 1fr)",
-                            "grid-template-rows": "minmax(0, 1fr)",
-                        }}
-                    >
-                        <DraftBoard />
+                    <main class="h-full min-h-0 flex flex-col overflow-hidden gap-1.5 p-1.5">
+                        <DraftStrips />
                         <section
-                            class="card flex flex-col min-h-0 min-w-0 overflow-hidden"
+                            class="card flex-1 flex flex-col min-h-0 min-w-0 overflow-hidden"
                             aria-label="Workspace"
                         >
                             <WorkspaceBar
