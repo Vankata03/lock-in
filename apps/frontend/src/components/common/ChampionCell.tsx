@@ -19,14 +19,14 @@ export default function ChampionCell(props: Props) {
     const name = () => championName(championData(), config);
 
     return (
-        <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-3">
             <ChampionIcon
                 championKey={props.championKey}
-                size={30}
+                size={36}
                 class="rounded-[4px]"
             />
             <Show when={!props.hideName}>
-                <span class="truncate font-medium text-neutral-100">
+                <span class="truncate text-[1.0625rem] font-semibold text-neutral-50">
                     {props.nameMaxLength
                         ? overflowEllipsis(name(), props.nameMaxLength)
                         : name()}

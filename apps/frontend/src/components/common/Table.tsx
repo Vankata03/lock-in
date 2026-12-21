@@ -19,7 +19,7 @@ export function Table<T>(props: Props<T> & JSX.HTMLAttributes<HTMLDivElement>) {
 
     const rowVirtualizer = createVirtualizer<Element, Element>({
         getScrollElement: () => tableEl!,
-        estimateSize: () => 33,
+        estimateSize: () => 48,
         get count() {
             return rows().length;
         },
@@ -42,7 +42,7 @@ export function Table<T>(props: Props<T> & JSX.HTMLAttributes<HTMLDivElement>) {
             {...props}
             class={cn("card overflow-auto max-h-full max-w-full", props.class)}
         >
-            <table class="min-w-full text-[0.9375rem] leading-5">
+            <table class="min-w-full text-base leading-6">
                 <thead class="sticky top-0 z-1 bg-surface shadow-[0_1px_0_var(--color-line-strong)]">
                     <For each={props.table.getHeaderGroups()}>
                         {(headerGroup) => (
@@ -52,10 +52,10 @@ export function Table<T>(props: Props<T> & JSX.HTMLAttributes<HTMLDivElement>) {
                                         <th
                                             scope="col"
                                             class={cn(
-                                                "h-9 px-2.5 text-left eyebrow w-full whitespace-nowrap transition-colors",
+                                                "h-10 px-3 text-left eyebrow text-[0.8125rem]! w-full whitespace-nowrap transition-colors",
                                                 {
-                                                    "pl-3": i() === 0,
-                                                    "pr-3":
+                                                    "pl-4": i() === 0,
+                                                    "pr-4":
                                                         i() ===
                                                         headerGroup.headers
                                                             .length -
@@ -138,10 +138,10 @@ export function Table<T>(props: Props<T> & JSX.HTMLAttributes<HTMLDivElement>) {
                                         {(cell, i) => (
                                             <td
                                                 class={cn(
-                                                    "whitespace-nowrap h-10 py-1 px-2.5 group/cell transition-colors",
+                                                    "whitespace-nowrap h-12 py-1 px-3 group/cell transition-colors",
                                                     {
-                                                        "pl-3": i() === 0,
-                                                        "pr-3":
+                                                        "pl-4": i() === 0,
+                                                        "pr-4":
                                                             i() ===
                                                             row.getVisibleCells()
                                                                 .length -
@@ -215,10 +215,10 @@ export function Table<T>(props: Props<T> & JSX.HTMLAttributes<HTMLDivElement>) {
                                             <th
                                                 scope="col"
                                                 class={cn(
-                                                    "h-10 px-2.5 text-left font-semibold tnum w-full",
+                                                    "h-12 px-3 text-left font-semibold tnum w-full",
                                                     {
-                                                        "pl-3": i() === 0,
-                                                        "pr-3":
+                                                        "pl-4": i() === 0,
+                                                        "pr-4":
                                                             i() ===
                                                             footerGroup.headers
                                                                 .length -

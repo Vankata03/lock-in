@@ -30,12 +30,12 @@ export const RatingText: Component<Props> = (props) => {
                 >
                     <Icon
                         path={exclamationTriangle}
-                        class="text-amber-300 w-4 h-4"
+                        class="text-amber-300 w-[1.125rem] h-[1.125rem]"
                     />
                 </span>
             </Show>
             <span
-                class={`inline-block min-w-[3.75rem] px-1.5 py-px rounded-sm text-right font-medium tnum ${getRatingClass(props.rating)}`}
+                class={`inline-block min-w-[4.25rem] px-2 py-0.5 rounded-sm text-right font-semibold tnum ${getRatingClass(props.rating)}`}
                 style={{
                     "background-color": ratingHeat(props.rating),
                 }}

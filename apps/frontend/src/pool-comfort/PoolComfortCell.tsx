@@ -78,7 +78,7 @@ export function PoolComfortCell(props: {
                 when={props.comfort}
                 fallback={
                     <span
-                        class="text-xs text-neutral-500 whitespace-nowrap"
+                        class="text-[0.8125rem] text-neutral-500 whitespace-nowrap"
                         // @ts-ignore
                         use:tooltip={{
                             content:
@@ -110,7 +110,7 @@ export function PoolComfortCell(props: {
                             {pts(comfort().delta)}
                         </span>
                         <span
-                            class="text-xs text-neutral-500"
+                            class="text-[0.8125rem] text-neutral-500"
                             classList={{
                                 "text-neutral-300!":
                                     comfort().confidence === "high",

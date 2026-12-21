@@ -53,7 +53,7 @@ export function ReasonCell(props: { suggestion: Suggestion; team: Team }) {
     };
 
     return (
-        <div class="flex items-center gap-4 text-sm whitespace-nowrap">
+        <div class="flex items-center gap-5 text-[0.9375rem] whitespace-nowrap">
             <For
                 each={reasons()}
                 fallback={
