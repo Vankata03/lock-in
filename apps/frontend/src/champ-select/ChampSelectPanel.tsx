@@ -123,7 +123,7 @@ export const ChampSelectPanel: Component = () => {
                 <div class="shrink-0 w-full px-2 lg:px-3 pt-2 flex flex-col gap-2">
                     <div
                         class={cn(
-                            "flex flex-col sm:flex-row items-stretch rounded-lg border bg-white/[0.015] overflow-hidden",
+                            "flex flex-col @2xl:flex-row items-stretch rounded-lg border bg-white/[0.015] overflow-hidden",
                             t().ownTurn
                                 ? "border-amber-300/50 bg-amber-300/[0.05]"
                                 : "border-line",
@@ -132,7 +132,7 @@ export const ChampSelectPanel: Component = () => {
                     >
                         <div
                             class={cn(
-                                "flex sm:flex-col items-baseline sm:items-start justify-between sm:justify-center gap-1 px-4 py-2.5 sm:min-w-[7.5rem] border-b sm:border-b-0 sm:border-r",
+                                "flex @2xl:flex-col items-baseline @2xl:items-start justify-between @2xl:justify-center gap-1 px-4 py-2.5 @2xl:min-w-[7.5rem] border-b @2xl:border-b-0 @2xl:border-r",
                                 t().ownTurn
                                     ? "border-amber-300/30"
                                     : "border-line",
@@ -154,7 +154,7 @@ export const ChampSelectPanel: Component = () => {
                             <Show when={t().secondsLeft !== undefined}>
                                 <span
                                     class={cn(
-                                        "display tnum text-[1.75rem] sm:text-[2.5rem] leading-none",
+                                        "display tnum text-[1.75rem] @2xl:text-[2.5rem] leading-none",
                                         t().urgent
                                             ? "text-amber-300"
                                             : t().ownTurn

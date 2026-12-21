@@ -27,6 +27,8 @@ type Props = {
     index: number;
     /** "row" is the horizontal sidebar slot, "strip" the tall portrait card. */
     variant?: "row" | "strip";
+    /** Lay the row out right-to-left, for the enemy column on the right. */
+    mirror?: boolean;
 };
 
 export function Pick(props: Props) {
@@ -212,8 +214,16 @@ export function Pick(props: Props) {
                     "flex-1": props.variant !== "strip",
                     "h-full min-w-0 rounded-md bg-surface after:absolute after:inset-0 after:z-[2] after:rounded-md after:pointer-events-none after:shadow-[inset_0_0_0_1px_var(--color-line)]":
                         props.variant === "strip",
-                    "bg-amber-300/[0.07]! after:absolute after:inset-0 after:z-[1] after:pointer-events-none after:shadow-[inset_3px_0_0_var(--color-amber-300),inset_0_0_0_1px_color-mix(in_srgb,var(--color-amber-300)_55%,transparent)]":
+                    "bg-amber-300/[0.07]! after:absolute after:inset-0 after:z-[1] after:pointer-events-none":
                         isSelected() && props.variant !== "strip",
+                    "after:shadow-[inset_3px_0_0_var(--color-amber-300),inset_0_0_0_1px_color-mix(in_srgb,var(--color-amber-300)_55%,transparent)]":
+                        isSelected() &&
+                        props.variant !== "strip" &&
+                        !props.mirror,
+                    "after:shadow-[inset_-3px_0_0_var(--color-amber-300),inset_0_0_0_1px_color-mix(in_srgb,var(--color-amber-300)_55%,transparent)]":
+                        isSelected() &&
+                        props.variant !== "strip" &&
+                        !!props.mirror,
                     "bg-amber-300/[0.07]! after:shadow-[inset_0_0_0_2px_var(--color-amber-300)]!":
                         isSelected() && props.variant === "strip",
                 }}
@@ -226,7 +236,12 @@ export function Pick(props: Props) {
                     fallback={
                         <>
                             <Show when={!champion()}>
-                                <div class="absolute inset-0 flex items-center gap-3 px-3">
+                                <div
+                                    class="absolute inset-0 flex items-center gap-3 px-3"
+                                    classList={{
+                                        "flex-row-reverse": props.mirror,
+                                    }}
+                                >
                                     <span
                                         class="text-base font-medium text-neutral-500 transition-colors"
                                         classList={{
@@ -252,32 +267,53 @@ export function Pick(props: Props) {
                                                 pick().hover,
                                         }}
                                         style={{
-                                            "background-image": `linear-gradient(90deg, rgba(18, 24, 32, 1) 0%, rgba(18, 24, 32, 0.9) 30%, rgba(18, 24, 32, 0.35) 70%, rgba(18, 24, 32, 0.55) 100%),
-                                        url(https://ddragon.leagueoflegends.com/cdn/img/champion/centered/${
-                                            champion()!.id === "Fiddlesticks"
-                                                ? "FiddleSticks"
-                                                : champion()!.id
-                                        }_0.jpg)`,
-                                            "background-position":
-                                                "right 0 top 22%",
-                                            "background-size": "72% auto",
+                                            "background-image": `linear-gradient(${props.mirror ? 270 : 90}deg, rgba(18, 24, 32, 0.95) 0%, rgba(18, 24, 32, 0.7) 26%, rgba(18, 24, 32, 0.05) 62%, rgba(18, 24, 32, 0.25) 100%),
+                                            url(https://ddragon.leagueoflegends.com/cdn/img/champion/centered/${
+                                                champion()!.id ===
+                                                "Fiddlesticks"
+                                                    ? "FiddleSticks"
+                                                    : champion()!.id
+                                            }_0.jpg)`,
+                                            "background-position": props.mirror
+                                                ? "left 0 top 22%"
+                                                : "right 0 top 22%",
+                                            "background-size": "cover",
                                             "background-repeat": "no-repeat",
                                         }}
                                     />
 
-                                    <span class="absolute top-1/2 -translate-y-1/2 left-3 right-24 truncate display text-[1.375rem] text-neutral-50 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
+                                    <span
+                                        class="absolute top-1/2 -translate-y-1/2 truncate display text-[1.5rem] text-neutral-50 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
+                                        classList={{
+                                            "left-3 right-24": !props.mirror,
+                                            "right-3 left-24 text-right":
+                                                props.mirror,
+                                        }}
+                                    >
                                         {championName(champion()!, config)}
                                     </span>
                                     <Show when={pick().hover}>
                                         <span
-                                            class="absolute bottom-1 left-3 eyebrow text-amber-200!"
+                                            class="absolute bottom-1.5 eyebrow text-amber-200!"
+                                            classList={{
+                                                "left-3": !props.mirror,
+                                                "right-3": props.mirror,
+                                            }}
                                             title="Hovered in champion select, not locked in yet"
                                         >
                                             Hovering
                                         </span>
                                     </Show>
 
-                                    <div class="absolute inset-y-0 right-1.5 flex items-center justify-end overflow-hidden">
+                                    <div
+                                        class="absolute inset-y-0 flex items-center overflow-hidden"
+                                        classList={{
+                                            "right-1.5 justify-end":
+                                                !props.mirror,
+                                            "left-1.5 justify-start flex-row-reverse":
+                                                props.mirror,
+                                        }}
+                                    >
                                         {roleList()}
                                     </div>
                                 </>
