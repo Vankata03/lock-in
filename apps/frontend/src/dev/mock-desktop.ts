@@ -3,6 +3,7 @@
 // when the dev server runs and the URL carries `?mock`. Never bundled into a
 // production build. Every value here is made-up sample data.
 import { mockIPC } from "@tauri-apps/api/mocks";
+import { startReplay } from "./replay";
 
 const GAME_ID = 7_100_000_001;
 
@@ -429,9 +430,29 @@ function handle(cmd: string, args: Record<string, unknown>) {
     }
 }
 
-export function installDesktopMocks() {
-    mockIPC((cmd, args) =>
-        handle(cmd, (args ?? {}) as Record<string, unknown>),
-    );
+export async function installDesktopMocks() {
     (window as unknown as { isTauri: boolean }).isTauri = true;
+    if (sceneName() !== "replay") {
+        mockIPC((cmd, args) =>
+            handle(cmd, (args ?? {}) as Record<string, unknown>),
+        );
+        return;
+    }
+    // `?mock=replay`: a recorded champion select drives the client state;
+    // everything else (Coachless, local store) keeps the sample data.
+    // Events are mocked so the replay can push LCU events.
+    const replay: { handle?: Awaited<ReturnType<typeof startReplay>> } = {};
+    mockIPC(
+        (cmd, args) => {
+            const a = (args ?? {}) as Record<string, unknown>;
+            const answer = replay.handle?.(cmd, a);
+            if (answer) return answer.value;
+            // Before the recording loads, report no champion select.
+            if (!replay.handle && cmd === "get_champ_select_session")
+                return null;
+            return handle(cmd, a);
+        },
+        { shouldMockEvents: true },
+    );
+    replay.handle = await startReplay();
 }

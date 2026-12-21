@@ -108,9 +108,11 @@ async fn run(app: AppHandle) {
             return;
         }
     };
+    // Outlives reconnects, so a recording survives a dropped connection.
+    let mut recorder = crate::lcu_record::Recorder::from_env();
     loop {
         if let Some((port, password)) = credentials(&app).await {
-            let _result = listen(&app, port, &password, tls.clone()).await;
+            let _result = listen(&app, port, &password, tls.clone(), &mut recorder).await;
             #[cfg(debug_assertions)]
             if let Err(e) = &_result {
                 eprintln!("lcu-ws: disconnected: {e}");
@@ -159,6 +161,7 @@ async fn listen(
     port: u16,
     password: &str,
     tls: Arc<rustls::ClientConfig>,
+    recorder: &mut Option<crate::lcu_record::Recorder>,
 ) -> Result<(), String> {
     let mut request = format!("wss://127.0.0.1:{port}/")
         .into_client_request()
@@ -190,6 +193,9 @@ async fn listen(
         match message.map_err(|e| format!("read failed: {e}"))? {
             Message::Text(text) => {
                 if let Some(event) = parse_event(text.as_str()) {
+                    if let Some(recorder) = recorder.as_mut() {
+                        recorder.record(&event);
+                    }
                     let _ = app.emit(LCU_EVENT, event);
                 }
             }

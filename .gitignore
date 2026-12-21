@@ -3,3 +3,6 @@ node_modules/
 .turbo
 # Local secrets (updater signing key), never commit
 pass.txt
+
+# Champion select recordings from debug builds (summoner ids, PUUIDs)
+apps/frontend/dev-recordings/

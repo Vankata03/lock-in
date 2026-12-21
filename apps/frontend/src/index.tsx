@@ -27,7 +27,7 @@ import { ExtraDraftAnalysisProvider } from "./contexts/ExtraDraftAnalysisContext
 
 // Dev only: `?mock` stands in for the desktop backend (see dev/mock-desktop.ts).
 if (import.meta.env.DEV && new URLSearchParams(location.search).has("mock")) {
-    (await import("./dev/mock-desktop")).installDesktopMocks();
+    await (await import("./dev/mock-desktop")).installDesktopMocks();
 }
 
 setupMobileVH();

@@ -104,5 +104,6 @@ Format with `bun run format` in `apps/frontend` or `packages/core`. Prettier is 
 - This is a Tauri v2 desktop app with League of Legends client integration
 - LCU API functions invoke Tauri commands
 - Desktop-specific code checks `isDesktop` from `useMedia` hook
+- `?mock` on the dev server stands in for the desktop backend (`src/dev/mock-desktop.ts`). Debug builds record each champion select's LCU events to `apps/frontend/dev-recordings/*.jsonl` (`src-tauri/src/lcu_record.rs`; `LOCKIN_RECORD=0` turns it off; git-ignored because recordings hold PUUIDs). `?mock=replay` plays the newest recording back in the browser, `&rec=<file>` picks another one and `&speed=4` plays it faster (`src/dev/replay.ts`)
 - Workspace package references use `workspace:*` protocol
 - All packages use bun@1.3.6

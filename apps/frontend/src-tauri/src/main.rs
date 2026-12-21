@@ -8,6 +8,7 @@ use std::os::windows::process::CommandExt;
 mod benchmarks;
 mod coachless;
 mod lcu_read;
+mod lcu_record;
 mod lcu_ws;
 mod live_client;
 mod local_store;
