@@ -14,16 +14,12 @@ type Props = {
 
 export const RatingText: Component<Props> = (props) => {
     return (
-        <span
-            class={`relative inline-block min-w-[3.75rem] px-1.5 py-px rounded-sm text-right font-medium tnum ${getRatingClass(props.rating)}`}
-            style={{
-                "background-color": ratingHeat(props.rating),
-            }}
-        >
-            {formatRating(props.rating)}
+        // The warning sits in the flow, left of the number, so it can never
+        // overlap the cell before it (it used to hang outside at -left-5).
+        <span class="inline-flex items-center justify-end gap-1">
             <Show when={props.games !== undefined && props.games < 1000}>
-                <div
-                    class="absolute top-1/2 -translate-y-1/2 -left-5"
+                <span
+                    class="shrink-0 grid place-items-center"
                     // @ts-ignore
                     use:tooltip={{
                         content:
@@ -36,8 +32,16 @@ export const RatingText: Component<Props> = (props) => {
                         path={exclamationTriangle}
                         class="text-amber-300 w-4 h-4"
                     />
-                </div>
+                </span>
             </Show>
+            <span
+                class={`inline-block min-w-[3.75rem] px-1.5 py-px rounded-sm text-right font-medium tnum ${getRatingClass(props.rating)}`}
+                style={{
+                    "background-color": ratingHeat(props.rating),
+                }}
+            >
+                {formatRating(props.rating)}
+            </span>
         </span>
     );
 };

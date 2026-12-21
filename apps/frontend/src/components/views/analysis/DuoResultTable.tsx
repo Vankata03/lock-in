@@ -124,14 +124,20 @@ export function DuoResultTable(
             header: "Winrate",
             accessorFn: (duo) => duo.rating,
             cell: (info) => (
-                <RatingText
-                    rating={info.getValue<number>()}
-                    games={info.row.original.games}
-                />
+                <div class="flex justify-end">
+                    <RatingText
+                        rating={info.getValue<number>()}
+                        games={info.row.original.games}
+                    />
+                </div>
             ),
-            footer: () => <RatingText rating={rating() ?? 0} />,
+            footer: () => (
+                <div class="flex justify-end">
+                    <RatingText rating={rating() ?? 0} />
+                </div>
+            ),
             meta: {
-                headerClass: "w-1",
+                headerClass: "w-1 [&>div]:justify-end",
                 footerClass: "w-1",
                 onClickCell: (
                     e: MouseEvent,

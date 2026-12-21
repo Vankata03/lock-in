@@ -42,7 +42,7 @@ export function Table<T>(props: Props<T> & JSX.HTMLAttributes<HTMLDivElement>) {
             {...props}
             class={cn("card overflow-auto max-h-full max-w-full", props.class)}
         >
-            <table class="min-w-full text-base">
+            <table class="min-w-full text-[0.9375rem] leading-5">
                 <thead class="sticky top-0 z-1 bg-surface shadow-[0_1px_0_var(--color-line-strong)]">
                     <For each={props.table.getHeaderGroups()}>
                         {(headerGroup) => (
@@ -52,7 +52,7 @@ export function Table<T>(props: Props<T> & JSX.HTMLAttributes<HTMLDivElement>) {
                                         <th
                                             scope="col"
                                             class={cn(
-                                                "h-8 px-2 text-left eyebrow w-full whitespace-nowrap transition-colors",
+                                                "h-9 px-2.5 text-left eyebrow w-full whitespace-nowrap transition-colors",
                                                 {
                                                     "pl-3": i() === 0,
                                                     "pr-3":
@@ -138,7 +138,7 @@ export function Table<T>(props: Props<T> & JSX.HTMLAttributes<HTMLDivElement>) {
                                         {(cell, i) => (
                                             <td
                                                 class={cn(
-                                                    "whitespace-nowrap h-8 py-0.5 px-2 group/cell transition-colors",
+                                                    "whitespace-nowrap h-10 py-1 px-2.5 group/cell transition-colors",
                                                     {
                                                         "pl-3": i() === 0,
                                                         "pr-3":
@@ -215,7 +215,7 @@ export function Table<T>(props: Props<T> & JSX.HTMLAttributes<HTMLDivElement>) {
                                             <th
                                                 scope="col"
                                                 class={cn(
-                                                    "h-8 px-2 text-left font-semibold tnum w-full",
+                                                    "h-10 px-2.5 text-left font-semibold tnum w-full",
                                                     {
                                                         "pl-3": i() === 0,
                                                         "pr-3":

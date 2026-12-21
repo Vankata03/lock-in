@@ -84,14 +84,20 @@ export function IndividualChampionsResultTable(
             header: "Winrate",
             accessorFn: (result) => result.rating,
             cell: (info) => (
-                <RatingText
-                    rating={info.getValue<number>()}
-                    games={info.row.original.games}
-                />
+                <div class="flex justify-end">
+                    <RatingText
+                        rating={info.getValue<number>()}
+                        games={info.row.original.games}
+                    />
+                </div>
             ),
-            footer: () => <RatingText rating={allyRating() ?? 0} />,
+            footer: () => (
+                <div class="flex justify-end">
+                    <RatingText rating={allyRating() ?? 0} />
+                </div>
+            ),
             meta: {
-                headerClass: "w-1",
+                headerClass: "w-1 [&>div]:justify-end",
                 footerClass: "w-1",
                 onClickCell: (
                     e: MouseEvent,

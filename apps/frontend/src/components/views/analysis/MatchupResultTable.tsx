@@ -87,14 +87,20 @@ export function MatchupResultTable(
             accessorFn: (result) => result.rating,
 
             cell: (info) => (
-                <RatingText
-                    rating={info.getValue<number>()}
-                    games={info.row.original.games}
-                />
+                <div class="flex justify-end">
+                    <RatingText
+                        rating={info.getValue<number>()}
+                        games={info.row.original.games}
+                    />
+                </div>
             ),
-            footer: () => <RatingText rating={allyRating() ?? 0} />,
+            footer: () => (
+                <div class="flex justify-end">
+                    <RatingText rating={allyRating() ?? 0} />
+                </div>
+            ),
             meta: {
-                headerClass: "w-1",
+                headerClass: "w-1 [&>div]:justify-end",
                 footerClass: "w-1",
                 onClickCell: (
                     e: MouseEvent,
@@ -159,13 +165,20 @@ export function MatchupResultTable(
             header: "Winrate",
             accessorFn: (result) => -result.rating,
             cell: (info) => (
-                <RatingText
-                    rating={info.getValue<number>()}
-                    games={info.row.original.games}
-                />
+                <div class="flex justify-end">
+                    <RatingText
+                        rating={info.getValue<number>()}
+                        games={info.row.original.games}
+                    />
+                </div>
             ),
-            footer: () => <RatingText rating={opponentRating()} />,
+            footer: () => (
+                <div class="flex justify-end">
+                    <RatingText rating={opponentRating()} />
+                </div>
+            ),
             meta: {
+                headerClass: "[&>div]:justify-end",
                 onClickCell: (
                     e: MouseEvent,
                     info: CellContext<AnalyzeMatchupResult, unknown>,

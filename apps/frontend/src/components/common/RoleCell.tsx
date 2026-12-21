@@ -4,7 +4,7 @@ import { RoleIcon } from "../icons/roles/RoleIcon";
 export function RoleCell(props: { role: Role }) {
     return (
         <div class="flex items-center justify-center">
-            <RoleIcon role={props.role} class="h-[18px] opacity-70" />
+            <RoleIcon role={props.role} class="h-5 opacity-75" />
         </div>
     );
 }
