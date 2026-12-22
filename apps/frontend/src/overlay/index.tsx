@@ -5,5 +5,8 @@ import { render } from "solid-js/web";
 
 import "../index.css";
 import { OverlayApp } from "./OverlayApp";
+import { disableBrowserUi } from "./browser-ui";
+
+disableBrowserUi(window);
 
 render(() => <OverlayApp />, document.getElementById("root")!);

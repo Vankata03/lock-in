@@ -50,6 +50,7 @@ The client-data features were built and tested against hand-written fixtures onl
 - [ ] Holding Tab shows the gold panel and the game still opens its scoreboard.
 - [ ] On red side the Player's team total sits on the right, matching the scoreboard, and the arrows point at the side that is ahead.
 - [ ] With Tab held, a panel under the cursor can be dragged and resized with the wheel; clicking it does not take focus from the game.
+- [ ] With Tab held, a right click, middle click or Ctrl + wheel over a panel opens no browser menu, does not scroll and does not zoom.
 - [ ] Mouse clicks pass through the overlay everywhere else, and everywhere when Tab is not held.
 - [ ] The scoreboard is centered in the client area, so the centered gold totals and row badges line up horizontally.
 - [ ] Live Client field names: matching `riotId` between `activePlayer` and `allPlayers`, `items[].itemID`, `items[].count`, `scores.creepScore` (includes jungle monsters), `currentGold`, `position`.
