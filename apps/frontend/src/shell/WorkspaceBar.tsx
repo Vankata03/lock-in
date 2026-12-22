@@ -8,11 +8,11 @@ type Props<T extends string> = {
 };
 
 /**
- * Tab strip of the workspace pane. Keys 1, 2 and 3 switch views; each tab
+ * Tab strip of the workspace pane. The number keys switch views; each tab
  * shows its key. Win chance lives in the team headers, not here.
  */
 export function WorkspaceBar<T extends string>(props: Props<T>) {
-    // 1, 2, 3 switch views, unless the player is typing or a dialog is open.
+    // Number keys switch views, unless the player is typing or a dialog is open.
     onMount(() => {
         const onKey = (e: KeyboardEvent) => {
             if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;

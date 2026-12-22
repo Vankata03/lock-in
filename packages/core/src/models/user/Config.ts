@@ -1,3 +1,4 @@
+import type { FocusGoal } from "../../progress/progress";
 import { RiskLevel } from "../../risk/risk-level";
 
 export type StatsSite = "op.gg" | "u.gg" | "lolalytics";
@@ -41,4 +42,12 @@ export type LockInConfig = {
     overlayShowStats: boolean;
     /** Gold in items while Tab is held. */
     overlayShowGold: boolean;
+    /** Options for the next item, with WPA and Enemy Fit, while Tab is held. */
+    overlayShowItems: boolean;
+    /** The always-visible dragon and Baron pit countdowns. */
+    overlayShowTimers: boolean;
+
+    // MY GAMES
+    /** Shown in the My games view and in the overlay's stats panel. */
+    focusGoal: FocusGoal | null;
 };

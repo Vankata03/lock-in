@@ -294,6 +294,40 @@ function snapshot() {
     };
 }
 
+/** Sample match history: mostly Jinx and Aphelios, slowly improving. */
+function gameRecords() {
+    const champions = [222, 523, 222, 498, 222, 523, 145, 412];
+    return Array.from({ length: 40 }, (_, i) => {
+        const championId = champions[i % champions.length]!;
+        const support = championId === 412;
+        const durationSec = 1500 + Math.round(spread(i) * 900);
+        const csPerMin = support ? 1.2 : 6 + i * 0.04 + spread(i + 50);
+        const teamDamage = 80_000 + Math.round(spread(i + 90) * 40_000);
+        return {
+            version: 1,
+            gameId: 7_000_000_000 + i,
+            gameCreation: Date.now() - (40 - i) * 20 * 3_600_000,
+            queueId: 420,
+            mapId: 11,
+            championId,
+            role: support ? 4 : 3,
+            lane: "BOTTOM",
+            laneRole: support ? "DUO_SUPPORT" : "DUO_CARRY",
+            win: spread(i + 7) > 0.48,
+            durationSec,
+            kills: Math.round(spread(i + 1) * 12),
+            deaths: Math.round(3 + spread(i + 2) * 6 - i * 0.05),
+            assists: Math.round(spread(i + 3) * 14),
+            cs: Math.round((csPerMin * durationSec) / 60),
+            damageToChampions: Math.round(
+                teamDamage * (support ? 0.1 : 0.2 + spread(i + 4) * 0.15),
+            ),
+            teamDamageToChampions: i < 6 ? null : teamDamage,
+            source: "lcu-match-history",
+        };
+    });
+}
+
 function liveGame() {
     const champs = [
         "Garen",
@@ -357,6 +391,15 @@ function liveGame() {
                     VictimName: "Player7",
                     Assisters: [],
                 },
+                {
+                    EventID: 2,
+                    EventName: "DragonKill",
+                    EventTime: 590,
+                    DragonType: "Fire",
+                    Stolen: "False",
+                    KillerName: "Player1",
+                    Assisters: ["Mock"],
+                },
             ],
         },
         gameData: { gameTime: 845, gameMode: "CLASSIC", mapNumber: 11 },
@@ -387,7 +430,24 @@ function handle(cmd: string, args: Record<string, unknown>) {
         case "lcu_ws_status":
             return false;
         case "lcu_get":
-            return null;
+            return scene === "ingame" &&
+                String(args.path) === "lol-gameflow/v1/session"
+                ? { phase: "InProgress", gameData: { gameId: GAME_ID } }
+                : null;
+        case "overlay_status":
+            // Tab held, so every overlay panel shows.
+            return { visible: scene === "ingame", tab: true };
+        case "opgg_matchup":
+            return JSON.stringify({
+                position: args.position,
+                data: {
+                    opponent_champion_tip:
+                        "Sample tip: step back while the enemy's main ability is up.",
+                    lane_advantage_champion: "Syndra",
+                    lane_solo_kill_advantage_champion: "EVEN",
+                    recommended_play_style: "defensive",
+                },
+            });
         case "lcu_request":
             return null;
         case "coachless_status":
@@ -410,14 +470,20 @@ function handle(cmd: string, args: Record<string, unknown>) {
             if (path.endsWith("playerlist")) return game.allPlayers;
             return null;
         }
-        case "local_store_read":
-            return String(args.name) === `snapshots/${GAME_ID}`
-                ? snapshot()
-                : null;
-        case "local_store_list":
-            return String(args.prefix).startsWith("snapshots")
-                ? [`snapshots/${GAME_ID}`]
-                : [];
+        case "local_store_read": {
+            const name = String(args.name);
+            if (name === `snapshots/${GAME_ID}`) return snapshot();
+            return (
+                gameRecords().find((r) => `games/${r.gameId}` === name) ?? null
+            );
+        }
+        case "local_store_list": {
+            const prefix = String(args.prefix);
+            if (prefix.startsWith("snapshots")) return [`snapshots/${GAME_ID}`];
+            if (prefix.startsWith("games"))
+                return gameRecords().map((r) => `games/${r.gameId}`);
+            return [];
+        }
         case "local_store_write":
             return null;
         default:
@@ -433,8 +499,10 @@ function handle(cmd: string, args: Record<string, unknown>) {
 export async function installDesktopMocks() {
     (window as unknown as { isTauri: boolean }).isTauri = true;
     if (sceneName() !== "replay") {
-        mockIPC((cmd, args) =>
-            handle(cmd, (args ?? {}) as Record<string, unknown>),
+        mockIPC(
+            (cmd, args) => handle(cmd, (args ?? {}) as Record<string, unknown>),
+            // The overlay reads its state only after its listeners are set.
+            { shouldMockEvents: sceneName() === "ingame" },
         );
         return;
     }

@@ -12,6 +12,7 @@ mod lcu_record;
 mod lcu_ws;
 mod live_client;
 mod local_store;
+mod opgg;
 mod overlay;
 
 use reqwest::Client;
@@ -285,6 +286,7 @@ fn main() {
             local_store::local_store_list,
             lcu_ws::lcu_ws_status,
             benchmarks::benchmark_page,
+            opgg::opgg_matchup,
             overlay::overlay_open,
             overlay::overlay_close,
             overlay::overlay_status,

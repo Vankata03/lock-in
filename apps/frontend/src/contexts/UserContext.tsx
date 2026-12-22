@@ -38,6 +38,11 @@ const DEFAULT_CONFIG: LockInConfig = {
     overlayEnabled: true,
     overlayShowStats: true,
     overlayShowGold: true,
+    overlayShowItems: true,
+    overlayShowTimers: true,
+
+    // MY GAMES
+    focusGoal: null,
 };
 
 const FAVOURITE_PICKS_KEY = STORAGE_KEYS.favouritePicks;

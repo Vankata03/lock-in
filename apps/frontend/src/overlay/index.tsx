@@ -9,4 +9,9 @@ import { disableBrowserUi } from "./browser-ui";
 
 disableBrowserUi(window);
 
+// Dev only: `?mock=ingame` stands in for the desktop backend (see dev/mock-desktop.ts).
+if (import.meta.env.DEV && new URLSearchParams(location.search).has("mock")) {
+    await (await import("../dev/mock-desktop")).installDesktopMocks();
+}
+
 render(() => <OverlayApp />, document.getElementById("root")!);

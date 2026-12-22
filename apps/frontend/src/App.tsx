@@ -30,6 +30,8 @@ import { ClientState, useLolClient } from "./contexts/LolClientContext";
 import { FilterMenu } from "./components/draft/FilterMenu";
 import { formatDistance } from "date-fns";
 import { BuildsView } from "./components/views/builds/BuildsView";
+import { MatchupView } from "./components/views/matchup/MatchupView";
+import { MyGamesView } from "./components/views/games/MyGamesView";
 import { useDraftView } from "./contexts/DraftViewContext";
 import { useUser } from "./contexts/UserContext";
 import { useDataset } from "./contexts/DatasetContext";
@@ -199,6 +201,16 @@ const App: Component = () => {
                                 >
                                     <BuildsView />
                                 </Match>
+                                <Match
+                                    when={currentDraftView().type === "matchup"}
+                                >
+                                    <MatchupView />
+                                </Match>
+                                <Match
+                                    when={currentDraftView().type === "games"}
+                                >
+                                    <MyGamesView />
+                                </Match>
                             </Switch>
                         </div>
                     </Match>
@@ -213,6 +225,11 @@ const App: Component = () => {
             { label: "Analysis", value: "analysis" },
             // Fork: builds hold the Coachless WPA panel, so always show them.
             { label: "Builds", value: "builds" },
+            { label: "Matchup", value: "matchup" },
+            // The game store exists only in the desktop app.
+            ...(isDesktop
+                ? [{ label: "My games", value: "games" } as const]
+                : []),
         ] as const;
 
     const Workspace = (props: { class?: string }) => (

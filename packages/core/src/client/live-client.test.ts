@@ -78,7 +78,14 @@ describe("sanitizeAllGameData", () => {
                 victimName: "Enemy",
                 assisters: ["Ally"],
             },
-            { id: 6, name: "DragonKill", time: 700.5 },
+            {
+                id: 6,
+                name: "DragonKill",
+                time: 700.5,
+                killerName: "Ally",
+                assisters: [],
+                dragonType: "Fire",
+            },
         ]);
     });
 
@@ -131,6 +138,48 @@ describe("single endpoint sanitizers", () => {
                 ],
             }),
         ).toEqual([{ id: 1, name: "FirstBlood", time: 90 }]);
+    });
+
+    test("epic monster kills keep who did it, dragons their type", () => {
+        expect(
+            sanitizeEventData({
+                Events: [
+                    {
+                        EventID: 2,
+                        EventName: "DragonKill",
+                        EventTime: 400,
+                        DragonType: "Earth",
+                        Stolen: "False",
+                        KillerName: "Ally",
+                        Assisters: ["Player", 3],
+                    },
+                    {
+                        EventID: 3,
+                        EventName: "BaronKill",
+                        EventTime: 1500,
+                        Stolen: "False",
+                        KillerName: "Enemy",
+                        Assisters: [],
+                    },
+                ],
+            }),
+        ).toEqual([
+            {
+                id: 2,
+                name: "DragonKill",
+                time: 400,
+                killerName: "Ally",
+                assisters: ["Player"],
+                dragonType: "Earth",
+            },
+            {
+                id: 3,
+                name: "BaronKill",
+                time: 1500,
+                killerName: "Enemy",
+                assisters: [],
+            },
+        ]);
     });
 
     test("gamestats keeps only time, mode and map", () => {

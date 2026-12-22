@@ -1,6 +1,7 @@
 import {
     Component,
     For,
+    Index,
     JSX,
     Show,
     createEffect,
@@ -19,14 +20,30 @@ import {
     itemGoldBoard,
     selfStats,
 } from "@lockin/core/src/overlay/live-stats";
+import {
+    enemyFitFromItems,
+    itemFitLabels,
+} from "@lockin/core/src/overlay/enemy-fit-items";
+import {
+    NextItemOption,
+    nextItemOptions,
+} from "@lockin/core/src/overlay/next-items";
+import {
+    ObjectiveKind,
+    ObjectiveTimer,
+    formatClock,
+    objectiveTimers,
+} from "@lockin/core/src/overlay/objectives";
+import { FocusGoal, goalMet } from "@lockin/core/src/progress/progress";
 import type { LiveAllGameData } from "@lockin/core/src/client/live-client";
 import { getAllGameData } from "../api/live-client-api";
 import {
     DEFAULT_LAYOUT,
     OverlayLayout,
-    fetchItemPrices,
+    fetchGameData,
     fetchSoloTier,
     loadBenchmark,
+    loadCurrentSnapshot,
     loadLayout,
     saveLayout,
 } from "./overlay-data";
@@ -34,6 +51,7 @@ import {
     OVERLAY_RESET_LAYOUT_EVENT,
     readOverlaySettings,
 } from "./overlay-settings";
+import { formatWpa } from "../utils/wpa-format";
 
 const POLL_MS = 1000;
 /** CS/min history is sampled this often (game seconds) for the sparkline. */
@@ -67,7 +85,8 @@ export const OverlayApp: Component = () => {
     const [layout, setLayout] = createStore<OverlayLayout>(
         structuredClone(DEFAULT_LAYOUT),
     );
-    const [prices] = createResource(fetchItemPrices);
+    const [gameData] = createResource(fetchGameData);
+    const prices = () => gameData()?.prices;
     const [tier] = createResource(fetchSoloTier);
     // Re-read every poll: the main window changes them in Settings.
     const [settings, setSettings] = createSignal(readOverlaySettings());
@@ -173,6 +192,52 @@ export const OverlayApp: Component = () => {
         return g && p ? itemGoldBoard(g, p) : undefined;
     });
 
+    const timers = createMemo(() => {
+        const g = game();
+        return g ? objectiveTimers(g) : [];
+    });
+
+    // The overlay window lives for one game, so its snapshot is loaded once.
+    const [snapshot] = createResource(
+        () => game() !== null || undefined,
+        loadCurrentSnapshot,
+    );
+    const nextItems = createMemo(() => {
+        const g = game();
+        const self = g && findSelf(g);
+        const data = gameData();
+        const snap = snapshot();
+        if (!self || !g.activePlayer || !data || !snap?.buildWpa) return [];
+        const fit = enemyFitFromItems(
+            g.allPlayers
+                .filter((p) => p.team !== self.team)
+                .map((p) => ({
+                    championName: p.championName,
+                    items: p.items.map((i) => i.itemID),
+                })),
+            data.items,
+            data.champions,
+        );
+        return nextItemOptions({
+            items: snap.buildWpa.items,
+            itemPath: snap.recommended.itemPath,
+            self,
+            gold: g.activePlayer.currentGold,
+            book: data.items,
+            fit: (id) => itemFitLabels(id, data.items, fit),
+        });
+    });
+
+    /** The Focus Goal, unless it is a CS goal and the Player is support. */
+    const goal = createMemo(() => {
+        const g = game();
+        const self = g && findSelf(g);
+        const value = settings().focusGoal;
+        if (value?.metric === "csPerMin" && self?.position === "UTILITY")
+            return null;
+        return value;
+    });
+
     // CS/min samples for the sparkline; cleared when a new game starts.
     const [csHistory, setCsHistory] = createSignal<{ t: number; v: number }[]>(
         [],
@@ -219,6 +284,62 @@ export const OverlayApp: Component = () => {
                         stats={stats()}
                         targets={targets() ?? undefined}
                         csHistory={csHistory()}
+                        goal={goal()}
+                    />
+                </Draggable>
+            </Show>
+
+            <Show when={settings().overlayShowTimers && timers().length > 0}>
+                <Draggable
+                    active={status.tab}
+                    ref={register}
+                    pos={layout.timers}
+                    scale={layout.timers.scale}
+                    onMove={(x, y) =>
+                        setLayout(
+                            "timers",
+                            produce((p) => Object.assign(p, { x, y })),
+                        )
+                    }
+                    onWheel={(dy) =>
+                        setLayout("timers", "scale", (s) =>
+                            clamp(s + step(dy, 0.05), 0.6, 2),
+                        )
+                    }
+                    onDrop={persistLayout}
+                >
+                    <TimersPanel timers={timers()} />
+                </Draggable>
+            </Show>
+
+            <Show
+                when={
+                    status.tab &&
+                    settings().overlayShowItems &&
+                    nextItems().length > 0
+                }
+            >
+                <Draggable
+                    active
+                    ref={register}
+                    pos={layout.items}
+                    scale={layout.items.scale}
+                    onMove={(x, y) =>
+                        setLayout(
+                            "items",
+                            produce((p) => Object.assign(p, { x, y })),
+                        )
+                    }
+                    onWheel={(dy) =>
+                        setLayout("items", "scale", (s) =>
+                            clamp(s + step(dy, 0.05), 0.6, 2),
+                        )
+                    }
+                    onDrop={persistLayout}
+                >
+                    <NextItemsPanel
+                        options={nextItems()}
+                        version={gameData()?.version ?? ""}
                     />
                 </Draggable>
             </Show>
@@ -297,6 +418,7 @@ const StatsPanel: Component<{
     stats: ReturnType<typeof selfStats>;
     targets: ReturnType<typeof targetsFromBenchmark> | undefined;
     csHistory: { t: number; v: number }[];
+    goal: FocusGoal | null;
 }> = (props) => {
     const csDiff = () =>
         props.stats && props.targets
@@ -368,9 +490,161 @@ const StatsPanel: Component<{
                     neutralWhenEqual
                 />
             </div>
+            <Show when={props.goal}>
+                {(goal) => <GoalRow goal={goal()} stats={props.stats} />}
+            </Show>
         </div>
     );
 };
+
+/** The Focus Goal from My games against this game so far. */
+const GoalRow: Component<{
+    goal: FocusGoal;
+    stats: ReturnType<typeof selfStats>;
+}> = (props) => {
+    const value = () =>
+        props.goal.metric === "deaths"
+            ? props.stats?.deaths
+            : props.stats?.csPerMin;
+    const digits = () => (props.goal.metric === "deaths" ? 0 : 1);
+    const color = () => {
+        const v = value();
+        if (v === undefined) return "#eceef2";
+        return goalMet(props.goal, v) ? C.ahead : C.behind;
+    };
+    return (
+        <div
+            class="mt-2 flex items-baseline justify-between pt-1.5 text-[14px] font-semibold tabular-nums"
+            style={{ "border-top": `1px solid ${C.border}`, color: C.muted }}
+        >
+            <span style={{ color: C.gold }}>Goal</span>
+            <span>
+                <span class="text-[16px] font-bold" style={{ color: color() }}>
+                    {value()?.toFixed(digits()) ?? "–"}
+                </span>{" "}
+                {props.goal.metric === "deaths" ? "/ max" : "/ min"}{" "}
+                {props.goal.target.toFixed(digits())}{" "}
+                {props.goal.metric === "deaths" ? "deaths" : "CSM"}
+            </span>
+        </div>
+    );
+};
+
+// ── Objective timers ──────────────────────────────────────────────────────
+
+const OBJECTIVE_LABEL: Record<ObjectiveKind, string> = {
+    dragon: "Dragon",
+    elder: "Elder",
+    grubs: "Voidgrubs",
+    herald: "Herald",
+    baron: "Baron",
+};
+/** A countdown turns gold this many seconds before the spawn. */
+const SOON_S = 60;
+
+const TimersPanel: Component<{ timers: ObjectiveTimer[] }> = (props) => (
+    <div
+        class="w-[204px] rounded-lg px-3 py-1.5 shadow-[0_6px_24px_rgba(0,0,0,0.5)]"
+        style={{ background: C.panel, border: `1px solid ${C.border}` }}
+    >
+        <Index each={props.timers}>
+            {(t) => (
+                <div class="flex items-baseline justify-between">
+                    <span class="text-[14px] font-bold text-neutral-100">
+                        {OBJECTIVE_LABEL[t().kind]}
+                    </span>
+                    <span
+                        class="text-[17px] font-bold tabular-nums"
+                        style={{
+                            color: t().up
+                                ? C.ahead
+                                : t().seconds <= SOON_S
+                                  ? C.gold
+                                  : "#eceef2",
+                        }}
+                    >
+                        {t().up ? "Up" : formatClock(t().seconds)}
+                    </span>
+                </div>
+            )}
+        </Index>
+    </div>
+);
+
+// ── Next items ────────────────────────────────────────────────────────────
+
+const NextItemsPanel: Component<{
+    options: NextItemOption[];
+    version: string;
+}> = (props) => (
+    <div
+        class="w-[270px] rounded-lg px-3 pt-2 pb-1.5 shadow-[0_6px_24px_rgba(0,0,0,0.5)]"
+        style={{ background: C.panel, border: `1px solid ${C.border}` }}
+    >
+        <div
+            class="mb-1 flex items-baseline justify-between text-[13px] font-bold"
+            style={{ color: C.gold }}
+        >
+            <span>Next item options</span>
+            <span class="font-semibold" style={{ color: C.muted }}>
+                WPA
+            </span>
+        </div>
+        <Index each={props.options}>
+            {(option) => (
+                <div class="flex items-center gap-2.5 py-1">
+                    <img
+                        class="h-9 w-9 shrink-0 rounded"
+                        style={{ border: `1px solid ${C.border}` }}
+                        src={`https://ddragon.leagueoflegends.com/cdn/${props.version}/img/item/${option().itemId}.png`}
+                        alt=""
+                    />
+                    <div class="min-w-0 flex-1 leading-tight">
+                        <div class="truncate text-[14px] font-bold text-neutral-100">
+                            {option().name}
+                        </div>
+                        <div
+                            class="truncate text-[12.5px] font-semibold tabular-nums"
+                            style={{ color: C.muted }}
+                        >
+                            <span
+                                style={{
+                                    color: option().affordable
+                                        ? C.ahead
+                                        : C.muted,
+                                }}
+                            >
+                                {formatGold(option().remaining)} g
+                            </span>
+                            <Show when={option().inBuild}> · your build</Show>
+                            <For each={option().fit}>
+                                {(label) => (
+                                    <span style={{ color: C.gold }}>
+                                        {" "}
+                                        · {label}
+                                    </span>
+                                )}
+                            </For>
+                        </div>
+                    </div>
+                    <span
+                        class="text-[17px] font-bold tabular-nums"
+                        style={{
+                            color:
+                                option().wpa > 0
+                                    ? C.ahead
+                                    : option().wpa < 0
+                                      ? C.behind
+                                      : C.muted,
+                        }}
+                    >
+                        {formatWpa(option().wpa)}
+                    </span>
+                </div>
+            )}
+        </Index>
+    </div>
+);
 
 const Label: Component<{ children: JSX.Element }> = (props) => (
     <span class="text-[14px] font-extrabold tracking-wide text-neutral-100">

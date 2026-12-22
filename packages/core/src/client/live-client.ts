@@ -4,8 +4,9 @@
  *
  * Only scoreboard-visible data passes: champion, team, position, level,
  * items, KDA, CS and whether a player is dead, plus the Player's own gold,
- * level and runes. Everything else is dropped by building new objects from an
- * allowlist of fields. Respawn timers, summoner spells, enemy runes, champion
+ * level and runes, and kills the game announces to both teams (champions,
+ * dragons, Voidgrubs, Rift Herald, Baron). Everything else is dropped by
+ * building new objects from an allowlist of fields. Respawn timers, summoner spells, enemy runes, champion
  * stats and abilities never pass.
  *
  * Field names follow Riot's Live Client Data documentation; they still need a
@@ -70,7 +71,10 @@ export type LiveGameData = {
     mapNumber: number;
 };
 
-/** A kill feed entry. Only champion kill fields are kept. */
+/**
+ * A kill feed entry. Champion kills and epic monster kills keep who did it;
+ * every other event keeps only its name and time.
+ */
 export type LiveGameEvent = {
     id: number;
     name: string;
@@ -79,6 +83,8 @@ export type LiveGameEvent = {
     killerName?: string;
     victimName?: string;
     assisters?: string[];
+    /** Dragon kills only: "Fire", "Earth", ..., "Elder" (needs live check). */
+    dragonType?: string;
 };
 
 export type LiveAllGameData = {
@@ -183,6 +189,13 @@ export function sanitizeGameData(raw: unknown): LiveGameData | null {
     };
 }
 
+const EPIC_MONSTER_KILLS: ReadonlySet<string> = new Set([
+    "DragonKill",
+    "HordeKill",
+    "HeraldKill",
+    "BaronKill",
+]);
+
 function sanitizeEvent(raw: unknown): LiveGameEvent | null {
     if (!isObject(raw)) return null;
     const event: LiveGameEvent = {
@@ -190,9 +203,12 @@ function sanitizeEvent(raw: unknown): LiveGameEvent | null {
         name: str(raw.EventName),
         time: num(raw.EventTime),
     };
-    if (event.name === "ChampionKill") {
+    const isChampionKill = event.name === "ChampionKill";
+    if (isChampionKill || EPIC_MONSTER_KILLS.has(event.name)) {
         event.killerName = optStr(raw.KillerName);
-        event.victimName = optStr(raw.VictimName);
+        if (isChampionKill) event.victimName = optStr(raw.VictimName);
+        if (event.name === "DragonKill")
+            event.dragonType = optStr(raw.DragonType);
         event.assisters = list(raw.Assisters).filter(
             (a): a is string => typeof a === "string",
         );

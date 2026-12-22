@@ -57,6 +57,16 @@ The client-data features were built and tested against hand-written fixtures onl
 - [ ] The scoreboard lists each team by position, so the row diffs line up with the scoreboard rows.
 - [ ] Lolalytics pages still carry the summary labels and the `{ time, timeWin }` game-length object.
 
+## Overlay options and timers (ADR 0004)
+
+- [ ] `lol-gameflow/v1/session` answers during the game with the same `gameData.gameId` as the lock-in snapshot, so the next-item options appear on Tab.
+- [ ] The options move on after an item is finished, and the remaining gold matches the in-game shop.
+- [ ] `DragonKill` events carry `DragonType` (`"Elder"` for the Elder Dragon) and a `KillerName` that matches a scoreboard name with or without the tag.
+- [ ] Each Voidgrub gives one `HordeKill` event. If not, the timer shows Voidgrubs as up until 14:45.
+- [ ] The timers match the game: dragon 5:00 after a kill, Elder 6:00 after the soul dragon, Baron 6:00 after a kill.
+- [ ] The `gameMode` of ranked and normal games is `CLASSIC`, and Swiftplay reports something else.
+- [ ] The default panel places do not cover the minimap, the scoreboard or the item shop.
+
 ## Decision log (W6)
 
 - [ ] `lol-end-of-game/v1/eog-stats-block`: `localPlayer` and team `players` with `puuid`, `summonerId`, `items` (6 slots plus trinket), `spell1Id`, `spell2Id`.

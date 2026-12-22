@@ -1,13 +1,18 @@
 import { emitTo } from "@tauri-apps/api/event";
 import { isTauri } from "@tauri-apps/api/core";
 import type { LockInConfig } from "@lockin/core/src/models/user/Config";
+import { parseFocusGoal } from "@lockin/core/src/progress/progress";
 import { OVERLAY_WINDOW_LABEL } from "@lockin/core/src/overlay/window-lifecycle";
 import { STORAGE_KEYS } from "../utils/storage-keys";
 
 /** Overlay settings the overlay window reads; part of the app config. */
 export type OverlaySettings = Pick<
     LockInConfig,
-    "overlayShowStats" | "overlayShowGold"
+    | "overlayShowStats"
+    | "overlayShowGold"
+    | "overlayShowItems"
+    | "overlayShowTimers"
+    | "focusGoal"
 >;
 
 export const OVERLAY_RESET_LAYOUT_EVENT = "overlay-reset-layout";
@@ -26,6 +31,9 @@ export function readOverlaySettings(): OverlaySettings {
     return {
         overlayShowStats: stored.overlayShowStats ?? true,
         overlayShowGold: stored.overlayShowGold ?? true,
+        overlayShowItems: stored.overlayShowItems ?? true,
+        overlayShowTimers: stored.overlayShowTimers ?? true,
+        focusGoal: parseFocusGoal(stored.focusGoal),
     };
 }
 

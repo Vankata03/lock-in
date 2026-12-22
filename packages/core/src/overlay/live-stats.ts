@@ -55,6 +55,7 @@ export type SelfStats = {
     cs: number;
     csPerMin: number;
     kda: number;
+    deaths: number;
     /**
      * (gold in items + current gold) per minute. The Live Client API gives no
      * total gold earned, so selling items and using consumables make this
@@ -100,6 +101,7 @@ export function selfStats(
         cs: creepScore,
         csPerMin: creepScore / minutes,
         kda: (kills + assists) / Math.max(1, deaths),
+        deaths,
         goldPerMin:
             (itemGold(self.items, prices) + game.activePlayer.currentGold) /
             minutes,

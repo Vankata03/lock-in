@@ -320,6 +320,18 @@ const OVERLAY_ROWS = {
             "While you hold Tab, show how much gold each player has in items.",
         keywords: "scoreboard tab gold items hud",
     },
+    items: {
+        label: "Next items on Tab",
+        description:
+            "While you hold Tab, show up to three options for your next item with their WPA, what they still cost and whether they fit the enemy team.",
+        keywords: "scoreboard tab item build wpa buy hud",
+    },
+    timers: {
+        label: "Objective timers",
+        description:
+            "Count down to the next dragon and the next Voidgrubs, Rift Herald or Baron.",
+        keywords: "dragon baron herald grubs elder timer objective hud",
+    },
     positions: {
         label: "Panel positions",
         description:
@@ -387,6 +399,36 @@ export function OverlayPane() {
                                     setConfig({
                                         overlayShowGold:
                                             !config.overlayShowGold,
+                                    })
+                                }
+                            />
+                        )}
+                    </SettingsRow>
+                    <SettingsRow inline {...OVERLAY_ROWS.items}>
+                        {(ids) => (
+                            <Switch
+                                aria-labelledby={ids.labelId}
+                                aria-describedby={ids.descriptionId}
+                                checked={config.overlayShowItems}
+                                onChange={() =>
+                                    setConfig({
+                                        overlayShowItems:
+                                            !config.overlayShowItems,
+                                    })
+                                }
+                            />
+                        )}
+                    </SettingsRow>
+                    <SettingsRow inline {...OVERLAY_ROWS.timers}>
+                        {(ids) => (
+                            <Switch
+                                aria-labelledby={ids.labelId}
+                                aria-describedby={ids.descriptionId}
+                                checked={config.overlayShowTimers}
+                                onChange={() =>
+                                    setConfig({
+                                        overlayShowTimers:
+                                            !config.overlayShowTimers,
                                     })
                                 }
                             />

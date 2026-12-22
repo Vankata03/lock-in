@@ -26,7 +26,7 @@ A label on every recommendation that says how far its number can be trusted, bas
 
 ## Buy Moment
 
-A point in a game when the Player can actually spend gold: dead, in base, or holding enough gold for a meaningful purchase. An enemy finishing an item also counts. Build Advice is re-ranked only at Buy Moments.
+A point in a game when the Player can actually spend gold: dead, in base, or holding enough gold for a meaningful purchase. An enemy finishing an item also counts. The overlay no longer detects Buy Moments (ADR 0003); its next-item options are shown whenever Tab is held (ADR 0004).
 
 ## Blindability
 
@@ -39,6 +39,10 @@ How well the Player plays each champion in the Champion Pool, taken from the Pla
 ## Patch-Changed
 
 Describes a champion, item or rune whose stats changed between the patch the data comes from and the live patch. A recommendation that involves anything Patch-Changed gets lower Confidence.
+
+## Focus Goal
+
+The one target the Player works on across games: at most N deaths, or at least N CS per minute. It is set in the My games view and shown in the overlay. It never affects advice.
 
 ## Enemy Fit
 
