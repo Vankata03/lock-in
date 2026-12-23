@@ -1,7 +1,7 @@
 import { LcuItemSet, mergeItemSets } from "@lockin/core/src/coachless/apply";
 import {
     NO_RUNE_PAGE_SLOT_MESSAGE,
-    RunePageAdvice,
+    RunePageContent,
     decideRunePageWrite,
     lcuRunePage,
     lcuRunePageUpdate,
@@ -50,7 +50,7 @@ export async function applyItemSet(set: LcuItemSet) {
  * a page. The Player's other pages are never deleted or changed.
  */
 export async function applyRunePage(
-    advice: RunePageAdvice,
+    advice: RunePageContent,
     championName: string,
 ) {
     const [pages, inventory] = await Promise.all([

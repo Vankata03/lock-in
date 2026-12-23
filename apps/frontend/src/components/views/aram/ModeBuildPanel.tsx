@@ -1,35 +1,56 @@
 import { Component, For, JSX, Show, createSignal } from "solid-js";
 import { orderSpellsKeepingFlash } from "@lockin/core/src/coachless/apply";
-import { mayhemItemSet } from "@lockin/core/src/mayhem/item-set";
-import type { MayhemChampion, MayhemRate } from "@lockin/core/src/mayhem/stats";
-import { applyItemSet, applySummonerSpells } from "../../../api/apply-build";
+import type { AramRunes } from "@lockin/core/src/aram/stats";
+import {
+    ABYSS_MODE_LABEL,
+    abyssItemSet,
+    type AbyssMode,
+} from "@lockin/core/src/mayhem/item-set";
+import type { ModeBuild, RankedChampion } from "@lockin/core/src/mayhem/stats";
+import {
+    applyItemSet,
+    applyRunePage,
+    applySummonerSpells,
+} from "../../../api/apply-build";
 import { useDataset } from "../../../contexts/DatasetContext";
 import { ClientState, useLolClient } from "../../../contexts/LolClientContext";
 import { useUser } from "../../../contexts/UserContext";
-import { useInMayhemSelect } from "../../../mayhem/useMayhem";
+import { useAbyssSelect } from "../../../aram/useAram";
 import { championName } from "../../../utils/i18n";
 import { formatPatch } from "../../../utils/strings";
 import { cn } from "../../../utils/style";
 import { Button } from "../../common/Button";
 import { ChampionIcon } from "../../icons/ChampionIcon";
-import { TierLabel } from "./MayhemView";
+import { Rates } from "./Rates";
+import { RunePages } from "./RunePages";
+import { TierLabel } from "./TierLabel";
 
 const percent = (v: number) => `${(v * 100).toFixed(1)}%`;
 
 type Status = { ok: boolean; text: string };
 
-/** Spells and items for one champion, with buttons that send them. */
-export const MayhemBuild: Component<{
-    champion: MayhemChampion;
+/** Runes, spells and items for one champion, with buttons that send them. */
+export const ModeBuildPanel: Component<{
+    mode: AbyssMode;
+    champion: RankedChampion;
+    build: ModeBuild;
+    /** Empty in Mayhem, where runes are off. */
+    runes?: AramRunes[];
+    /** The patch the build comes from. */
     patch: string;
+    /** Shown above the build. */
+    note?: string;
+    coreNote?: string;
+    itemNote: string;
     /** The Player holds this champion in champion select. */
     isOwn: boolean;
 }> = (props) => {
     const { dataset } = useDataset();
     const { config } = useUser();
     const { champSelectSession, clientState } = useLolClient();
-    const inSelect = useInMayhemSelect();
+    const selectMode = useAbyssSelect();
     const [pair, setPair] = createSignal(0);
+    const [page, setPage] = createSignal(0);
     const [busy, setBusy] = createSignal(false);
     const [status, setStatus] = createSignal<Status>();
 
@@ -51,9 +72,10 @@ export const MayhemBuild: Component<{
         clientState() === ClientState.InChampSelect ||
         clientState() === ClientState.MainMenu;
     const spellsOff = () => {
-        if (!inSelect()) return "Only in a Mayhem champion select";
+        if (selectMode() !== props.mode)
+            return `Only in ${props.mode === "aram" ? "an ARAM" : "a Mayhem"} champion select`;
         if (!props.isOwn) return "Only for your own champion";
-        if (!props.champion.spells[pair()]) return "No spell data";
+        if (!props.build.spells[pair()]) return "No spell data";
         return undefined;
     };
 
@@ -73,19 +95,35 @@ export const MayhemBuild: Component<{
         const me = champSelectSession.myTeam.find(
             (p) => p.cellId === champSelectSession.localPlayerCellId,
         );
-        const ids = orderSpellsKeepingFlash(
-            props.champion.spells[pair()]!.ids,
-            [me?.spell1Id ?? 0, me?.spell2Id ?? 0],
-        );
+        const ids = orderSpellsKeepingFlash(props.build.spells[pair()]!.ids, [
+            me?.spell1Id ?? 0,
+            me?.spell2Id ?? 0,
+        ]);
         void run(`Spells set: ${spellNames(ids)}`, () =>
             applySummonerSpells(ids),
         );
     };
+    const onRunes = () => {
+        const runes = props.runes![page()]!;
+        const title = `${ABYSS_MODE_LABEL[props.mode]} ${name()}`;
+        void run("Rune page applied.", () =>
+            applyRunePage(
+                {
+                    primaryStyleId: runes.primaryStyleId,
+                    subStyleId: runes.subStyleId,
+                    picks: runes.perkIds.map((id) => ({ stat: { id } })),
+                    missing: [],
+                },
+                title,
+            ),
+        );
+    };
     const onItemSet = () => {
-        const set = mayhemItemSet(props.champion, {
-            championName: name(),
-            patch: formatPatch(props.patch),
-        });
+        const set = abyssItemSet(
+            props.mode,
+            { ...props.build, championId: props.champion.championId },
+            { championName: name(), patch: formatPatch(props.patch) },
+        );
         void run(
             `Item set "${set.title}" saved. Find it in the in-game shop.`,
             () => applyItemSet(set),
@@ -122,6 +160,19 @@ export const MayhemBuild: Component<{
                     </p>
                 </div>
                 <div class="flex flex-wrap gap-2">
+                    <Show when={props.runes?.length}>
+                        <Button
+                            disabled={busy() || !connected()}
+                            title={
+                                connected()
+                                    ? undefined
+                                    : "League client not running"
+                            }
+                            onClick={onRunes}
+                        >
+                            Apply runes
+                        </Button>
+                    </Show>
                     <Button
                         disabled={busy() || spellsOff() !== undefined}
                         title={spellsOff()}
@@ -157,9 +208,21 @@ export const MayhemBuild: Component<{
                 )}
             </Show>
 
+            <Show when={props.note}>
+                <p class="mt-3 text-sm text-neutral-400">{props.note}</p>
+            </Show>
+            <Show when={props.runes?.length}>
+                <Block title="Runes">
+                    <RunePages
+                        pages={props.runes!}
+                        selected={page()}
+                        onSelect={setPage}
+                    />
+                </Block>
+            </Show>
             <Block title="Summoner spells">
                 <div class="flex flex-wrap gap-2">
-                    <For each={props.champion.spells}>
+                    <For each={props.build.spells}>
                         {(s, i) => (
                             <button
                                 class={cn(
@@ -189,12 +252,9 @@ export const MayhemBuild: Component<{
                     </For>
                 </div>
             </Block>
-            <Block
-                title="Core items, in order"
-                note="Mostly games of the top 5% of players that reached three items, so win rates run high. Compare them with each other only."
-            >
+            <Block title="Core items, in order" note={props.coreNote}>
                 <ul class="space-y-2">
-                    <For each={props.champion.cores}>
+                    <For each={props.build.cores}>
                         {(core) => (
                             <li class="flex items-center gap-3">
                                 <span class="flex gap-1">
@@ -210,7 +270,7 @@ export const MayhemBuild: Component<{
             </Block>
             <Block title="Boots">
                 <div class="flex flex-wrap gap-4">
-                    <For each={props.champion.boots}>
+                    <For each={props.build.boots}>
                         {(b) => (
                             <span class="flex items-center gap-2">
                                 <ItemIcon id={b.id} />
@@ -220,12 +280,9 @@ export const MayhemBuild: Component<{
                     </For>
                 </div>
             </Block>
-            <Block
-                title="Most bought items"
-                note="Held at the end of the game. A high win rate can also mean that winning players could afford the item."
-            >
+            <Block title="Most bought items" note={props.itemNote}>
                 <div class="flex flex-wrap gap-x-4 gap-y-2">
-                    <For each={props.champion.items}>
+                    <For each={props.build.items}>
                         {(item) => (
                             <span class="flex items-center gap-2">
                                 <ItemIcon id={item.id} />
@@ -253,22 +310,4 @@ const Block: Component<{
             <p class="mt-1.5 text-xs text-neutral-500">{props.note}</p>
         </Show>
     </div>
-);
-
-/** Pick rate first: it orders the lists. */
-const Rates: Component<{ rate: MayhemRate }> = (props) => (
-    <span
-        class="tnum text-left text-xs leading-tight text-neutral-400"
-        title={`${props.rate.games.toLocaleString()} games, ${props.rate.confidence} confidence`}
-    >
-        <span class="block text-neutral-200">
-            {percent(props.rate.pickRate)} pick
-        </span>
-        <span class="block">{percent(props.rate.winRate)} win</span>
-        <Show when={props.rate.confidence !== "high"}>
-            <span class="block text-amber-200/80">
-                {props.rate.confidence} confidence
-            </span>
-        </Show>
-    </span>
 );

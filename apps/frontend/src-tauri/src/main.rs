@@ -289,6 +289,8 @@ fn main() {
             lcu_ws::lcu_ws_status,
             benchmarks::benchmark_page,
             opgg::opgg_matchup,
+            opgg::opgg_aram,
+            opgg::opgg_aram_patches,
             augment_ocr::mayhem_read_titles,
             mayhem::mayhem_latest,
             mayhem::mayhem_table,

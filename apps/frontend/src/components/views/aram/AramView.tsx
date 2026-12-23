@@ -1,6 +1,7 @@
 import {
     Component,
     For,
+    JSX,
     Show,
     createEffect,
     createMemo,
@@ -13,26 +14,33 @@ import {
     ownChampionId,
     type BenchOption,
 } from "@lockin/core/src/mayhem/bench";
+import { ARAM_SOURCE } from "@lockin/core/src/aram/stats";
+import type { AbyssMode } from "@lockin/core/src/mayhem/item-set";
 import {
     MAYHEM_SOURCE,
-    type MayhemStats,
-    type Tier,
+    type RankedChampion,
 } from "@lockin/core/src/mayhem/stats";
 import { useDataset } from "../../../contexts/DatasetContext";
 import { useLolClient } from "../../../contexts/LolClientContext";
 import { useUser } from "../../../contexts/UserContext";
 import {
+    setShownMode,
+    shownMode,
+    useAbyssSelect,
+    useAramBuild,
+    useAramStats,
     useChampionCards,
-    useInMayhemSelect,
     useMayhemStats,
-} from "../../../mayhem/useMayhem";
+} from "../../../aram/useAram";
 import { championName } from "../../../utils/i18n";
 import { championMatchesSearch } from "../../../utils/search";
 import { formatPatch } from "../../../utils/strings";
 import { cn } from "../../../utils/style";
 import { Button } from "../../common/Button";
+import { ButtonGroup } from "../../common/ButtonGroup";
 import { ChampionIcon } from "../../icons/ChampionIcon";
-import { MayhemBuild } from "./MayhemBuild";
+import { ModeBuildPanel } from "./ModeBuildPanel";
+import { TierLabel } from "./TierLabel";
 
 const percent = (v: number) => `${(v * 100).toFixed(1)}%`;
 const points = (v: number) => `${v > 0 ? "+" : ""}${(v * 100).toFixed(1)}`;
@@ -43,61 +51,213 @@ const SOURCE_LABEL: Record<BenchOption["source"], string> = {
     bench: "Bench",
 };
 
+const MODES = [
+    { label: "ARAM", value: "aram" },
+    { label: "Mayhem", value: "mayhem" },
+] as const;
+
 /**
- * ARAM: Mayhem: Bench Advice during champion select, the win rate and tier
- * of every champion, and the build of the selected one.
+ * ARAM and ARAM: Mayhem: Bench Advice during champion select, the win rate
+ * and tier of every champion, and the build of the selected one.
  */
-export const MayhemView: Component = () => {
-    const stats = useMayhemStats();
-    return (
-        <div class="h-full overflow-y-auto px-2 py-3 lg:px-3">
-            <div class="max-w-[80rem]">
+export const AramView: Component = () => (
+    <div class="h-full overflow-y-auto px-2 py-3 lg:px-3">
+        <div class="max-w-[80rem]">
+            <div class="mb-2 flex items-center gap-3">
                 <h2 class="text-lg font-semibold text-neutral-100">
-                    ARAM: Mayhem
+                    {shownMode() === "mayhem" ? "ARAM: Mayhem" : "ARAM"}
                 </h2>
-                <Show
-                    when={stats.data}
-                    fallback={
-                        <Show
-                            when={stats.isError}
-                            fallback={
-                                <p class="mt-2 text-sm text-neutral-400">
-                                    Loading the Mayhem data. The first download
-                                    is about 6 MB.
-                                </p>
-                            }
-                        >
-                            <div class="mt-2 flex items-center gap-3 text-sm text-neutral-400">
-                                Could not load the Mayhem data. Check your
-                                connection.
-                                <Button
-                                    size="sm"
-                                    variant="secondary"
-                                    onClick={() => void stats.refetch()}
-                                >
-                                    Try again
-                                </Button>
-                            </div>
-                        </Show>
-                    }
-                >
-                    {(data) => <Loaded stats={data()} />}
-                </Show>
+                <ButtonGroup
+                    size="sm"
+                    aria-label="Mode"
+                    options={MODES}
+                    selected={shownMode()}
+                    onChange={setShownMode}
+                />
             </div>
+            <Show when={shownMode() === "mayhem"} fallback={<AramMode />}>
+                <MayhemMode />
+            </Show>
         </div>
+    </div>
+);
+
+/** What to show while there is no data. */
+const Pending: Component<{
+    failed: boolean;
+    loading: string;
+    onRetry: () => void;
+}> = (props) => (
+    <Show
+        when={props.failed}
+        fallback={<p class="text-sm text-neutral-400">{props.loading}</p>}
+    >
+        <div class="flex items-center gap-3 text-sm text-neutral-400">
+            Could not load the data. Check your connection.
+            <Button size="sm" variant="secondary" onClick={props.onRetry}>
+                Try again
+            </Button>
+        </div>
+    </Show>
+);
+
+const SourceLink: Component<{ source: { label: string; url: string } }> = (
+    props,
+) => (
+    <a
+        class="underline decoration-line-strong underline-offset-2 hover:text-neutral-200"
+        href={props.source.url}
+        target="_blank"
+        rel="noreferrer"
+    >
+        {props.source.label}
+    </a>
+);
+
+const MayhemMode: Component = () => {
+    const stats = useMayhemStats();
+    const snapshotDate = (at: string) => {
+        const date = new Date(at);
+        return Number.isNaN(date.getTime())
+            ? ""
+            : `, to ${format(date, "d MMM yyyy")}`;
+    };
+    return (
+        <Show
+            when={stats.data}
+            fallback={
+                <Pending
+                    failed={stats.isError}
+                    loading="Loading the Mayhem data. The first download is about 6 MB."
+                    onRetry={() => void stats.refetch()}
+                />
+            }
+        >
+            {(data) => (
+                <>
+                    <p class="mb-3 text-sm text-neutral-400">
+                        Patch {formatPatch(data().patch)}
+                        {snapshotDate(data().snapshotAt)}.{" "}
+                        {(data().matches / 1e6).toFixed(1)} million games on
+                        Chinese servers. Data:{" "}
+                        <SourceLink source={MAYHEM_SOURCE} /> (
+                        {MAYHEM_SOURCE.license}).
+                    </p>
+                    <ModeBoard mode="mayhem" champions={data().champions}>
+                        {(champion, isOwn) => (
+                            <ModeBuildPanel
+                                mode="mayhem"
+                                champion={champion}
+                                build={
+                                    data().champions[
+                                        String(champion.championId)
+                                    ]!
+                                }
+                                patch={data().patch}
+                                isOwn={isOwn()}
+                                coreNote="Mostly games of the top 5% of players that reached three items, so win rates run high. Compare them with each other only."
+                                itemNote="Held at the end of the game. A high win rate can also mean that winning players could afford the item."
+                            />
+                        )}
+                    </ModeBoard>
+                </>
+            )}
+        </Show>
     );
 };
 
-const Loaded: Component<{ stats: MayhemStats }> = (props) => {
+const AramMode: Component = () => {
+    const stats = useAramStats();
+    return (
+        <Show
+            when={stats.data}
+            fallback={
+                <Pending
+                    failed={stats.isError}
+                    loading="Loading the ARAM data."
+                    onRetry={() => void stats.refetch()}
+                />
+            }
+        >
+            {(data) => (
+                <>
+                    <p class="mb-3 text-sm text-neutral-400">
+                        Patch {formatPatch(data().patch)}.{" "}
+                        {data().games.toLocaleString("en-US")} games, all
+                        regions. Data: <SourceLink source={ARAM_SOURCE} />.
+                    </p>
+                    <ModeBoard mode="aram" champions={data().champions}>
+                        {(champion, isOwn) => (
+                            <AramChampion
+                                champion={champion}
+                                patch={data().patch}
+                                isOwn={isOwn()}
+                            />
+                        )}
+                    </ModeBoard>
+                </>
+            )}
+        </Show>
+    );
+};
+
+/** Builds are downloaded one champion at a time. */
+const AramChampion: Component<{
+    champion: RankedChampion;
+    patch: string;
+    isOwn: boolean;
+}> = (props) => {
+    const build = useAramBuild(
+        () => props.champion.championId,
+        () => props.patch,
+    );
+    return (
+        <Show
+            when={build.data}
+            fallback={
+                <Pending
+                    failed={build.isError}
+                    loading="Loading the build."
+                    onRetry={() => void build.refetch()}
+                />
+            }
+        >
+            {(data) => (
+                <ModeBuildPanel
+                    mode="aram"
+                    champion={props.champion}
+                    build={data()}
+                    runes={data().runes}
+                    patch={data().patch}
+                    note={
+                        data().patch === props.patch
+                            ? undefined
+                            : `This build is from patch ${formatPatch(data().patch)}. OP.GG has too few games with items for patch ${formatPatch(props.patch)} so far.`
+                    }
+                    isOwn={props.isOwn}
+                    itemNote="A high win rate can also mean that winning players could afford the item."
+                />
+            )}
+        </Show>
+    );
+};
+
+/** Bench Advice, the build of the selected champion, and the tier list. */
+const ModeBoard: Component<{
+    mode: AbyssMode;
+    champions: Record<string, RankedChampion>;
+    children: (champion: RankedChampion, isOwn: () => boolean) => JSX.Element;
+}> = (props) => {
     const { champSelectSession } = useLolClient();
-    const inSelect = useInMayhemSelect();
+    const selectMode = useAbyssSelect();
+    const inSelect = () => selectMode() === props.mode;
     const own = createMemo(() =>
         inSelect() ? ownChampionId(champSelectSession) : undefined,
     );
     const cards = useChampionCards(() => inSelect() && own() === undefined);
     const options = createMemo(() =>
         inSelect()
-            ? benchOptions(champSelectSession, cards.data ?? [], props.stats)
+            ? benchOptions(champSelectSession, cards.data ?? [], props)
             : [],
     );
 
@@ -108,36 +268,14 @@ const Loaded: Component<{ stats: MayhemStats }> = (props) => {
             if (id !== undefined) setSelected(id);
         }),
     );
-    const champion = () => props.stats.champions[String(selected())];
-    const snapshotDate = () => {
-        const date = new Date(props.stats.snapshotAt);
-        return Number.isNaN(date.getTime())
-            ? ""
-            : `, to ${format(date, "d MMM yyyy")}`;
-    };
+    const champion = () => props.champions[String(selected())];
+    const isOwn = () => selected() !== undefined && own() === selected();
 
     return (
         <>
-            <p class="mb-3 text-sm text-neutral-400">
-                Patch {formatPatch(props.stats.patch)}
-                {snapshotDate()}. {(props.stats.matches / 1e6).toFixed(1)}{" "}
-                million games on Chinese servers. Data:{" "}
-                <a
-                    class="underline decoration-line-strong underline-offset-2 hover:text-neutral-200"
-                    href={MAYHEM_SOURCE.url}
-                    target="_blank"
-                    rel="noreferrer"
-                >
-                    {MAYHEM_SOURCE.label}
-                </a>{" "}
-                ({MAYHEM_SOURCE.license}).
-            </p>
             <Show when={options().length > 0}>
                 <section class="mb-3" aria-label="Champions you can take">
-                    <div
-                        class="flex flex-wrap gap-2"
-                        data-testid="mayhem-bench"
-                    >
+                    <div class="flex flex-wrap gap-2" data-testid="aram-bench">
                         <For each={options()}>
                             {(option) => (
                                 <OptionCard
@@ -161,21 +299,15 @@ const Loaded: Component<{ stats: MayhemStats }> = (props) => {
                             <p class="text-sm text-neutral-400">
                                 {selected() === undefined
                                     ? "Select a champion to see its build."
-                                    : "No Mayhem data for this champion yet."}
+                                    : "No data for this champion yet."}
                             </p>
                         }
                     >
-                        {(c) => (
-                            <MayhemBuild
-                                champion={c}
-                                patch={props.stats.patch}
-                                isOwn={own() === c.championId}
-                            />
-                        )}
+                        {(c) => props.children(c, isOwn)}
                     </Show>
                 </section>
                 <TierList
-                    stats={props.stats}
+                    champions={props.champions}
                     selected={selected()}
                     onSelect={setSelected}
                 />
@@ -253,7 +385,7 @@ const OptionCard: Component<{
 };
 
 const TierList: Component<{
-    stats: MayhemStats;
+    champions: Record<string, RankedChampion>;
     selected: number | undefined;
     onSelect: (championId: number) => void;
 }> = (props) => {
@@ -261,7 +393,7 @@ const TierList: Component<{
     const { config } = useUser();
     const [search, setSearch] = createSignal("");
     const rows = createMemo(() =>
-        Object.values(props.stats.champions)
+        Object.values(props.champions)
             .flatMap((stats) => {
                 const data = dataset()?.championData[String(stats.championId)];
                 return data && championMatchesSearch(data, search(), config)
@@ -353,17 +485,3 @@ const TierList: Component<{
         </section>
     );
 };
-
-export const TierLabel: Component<{ tier: Tier }> = (props) => (
-    <span
-        class={cn(
-            "font-semibold text-neutral-400",
-            props.tier === "S" && "text-amber-300",
-            props.tier === "A" && "text-amber-200/80",
-            props.tier === "B" && "text-neutral-200",
-        )}
-        title={`Tier ${props.tier}, by win rate among all champions`}
-    >
-        {props.tier}
-    </span>
-);

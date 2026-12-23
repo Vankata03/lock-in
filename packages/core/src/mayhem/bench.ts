@@ -1,6 +1,6 @@
 // Bench Advice: how the champions the Player can take compare by win rate.
 
-import type { MayhemChampion, MayhemStats } from "./stats";
+import type { RankedChampion } from "./stats";
 
 export type BenchSession = {
     localPlayerCellId: number;
@@ -16,7 +16,7 @@ export type BenchOption = {
     championId: number;
     source: "own" | "card" | "bench";
     /** Undefined when the dataset lacks the champion. */
-    stats: MayhemChampion | undefined;
+    stats: RankedChampion | undefined;
     /** Win rate minus the own champion's; undefined without both. */
     gain: number | undefined;
 };
@@ -43,7 +43,7 @@ export function ownChampionId(session: BenchSession): number | undefined {
 export function benchOptions(
     session: BenchSession,
     cards: readonly number[],
-    stats: MayhemStats | undefined,
+    stats: { champions: Record<string, RankedChampion> } | undefined,
 ): BenchOption[] {
     const own = ownChampionId(session);
     const sources = new Map<number, BenchOption["source"]>();

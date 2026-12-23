@@ -1,0 +1,73 @@
+import { createSignal } from "solid-js";
+import { createQuery } from "@tanstack/solid-query";
+import type { AbyssMode } from "@lockin/core/src/mayhem/item-set";
+import type { QueueKind } from "@lockin/core/src/champ-select/queue";
+import { ARAM_CHECK_MS, loadAramBuild, loadAramStats } from "../api/aram-api";
+import {
+    MAYHEM_CHECK_MS,
+    getChampionCards,
+    loadMayhemStats,
+} from "../api/mayhem-api";
+import { useChampSelectQueue } from "../champ-select/useChampSelectQueue";
+import { useMedia } from "../hooks/useMedia";
+
+const CARDS_POLL_MS = 1500;
+
+/** The mode the ARAM view shows; champion select sets it to its own. */
+export const [shownMode, setShownMode] = createSignal<AbyssMode>("aram");
+
+export function abyssMode(kind: QueueKind | undefined): AbyssMode | undefined {
+    return kind === "aram" || kind === "mayhem" ? kind : undefined;
+}
+
+/** The mode of the current champion select; undefined outside ARAM modes. */
+export function useAbyssSelect() {
+    const queue = useChampSelectQueue();
+    return () => abyssMode(queue()?.kind);
+}
+
+export function useMayhemStats(enabled: () => boolean = () => true) {
+    const { isDesktop } = useMedia();
+    return createQuery(() => ({
+        queryKey: ["mayhem-stats"],
+        queryFn: loadMayhemStats,
+        enabled: isDesktop && enabled(),
+        staleTime: MAYHEM_CHECK_MS,
+        gcTime: Infinity,
+        retry: 1,
+    }));
+}
+
+export function useAramStats(enabled: () => boolean = () => true) {
+    const { isDesktop } = useMedia();
+    return createQuery(() => ({
+        queryKey: ["aram-stats"],
+        queryFn: loadAramStats,
+        enabled: isDesktop && enabled(),
+        staleTime: ARAM_CHECK_MS,
+        gcTime: Infinity,
+        retry: 1,
+    }));
+}
+
+export function useAramBuild(championId: () => number, patch: () => string) {
+    return createQuery(() => ({
+        queryKey: ["aram-build", championId(), patch()],
+        queryFn: () => loadAramBuild(championId(), patch()),
+        staleTime: ARAM_CHECK_MS,
+        gcTime: Infinity,
+        retry: 1,
+    }));
+}
+
+/** The client has no event we subscribe to for the cards, so they are polled. */
+export function useChampionCards(enabled: () => boolean) {
+    return createQuery(() => ({
+        queryKey: ["mayhem-cards"],
+        queryFn: getChampionCards,
+        enabled: enabled(),
+        refetchInterval: CARDS_POLL_MS,
+        staleTime: 0,
+        gcTime: 0,
+    }));
+}

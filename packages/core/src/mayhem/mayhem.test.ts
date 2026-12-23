@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { mergeItemSets } from "../coachless/apply";
 import { benchOptions, type BenchSession } from "./bench";
-import { mayhemItemSet } from "./item-set";
+import { abyssItemSet } from "./item-set";
 import {
     buildMayhemStats,
     parseMayhemRelease,
@@ -173,8 +173,11 @@ describe("benchOptions", () => {
     });
 });
 
-describe("mayhemItemSet", () => {
-    const set = mayhemItemSet(jinx, { championName: "Jinx", patch: "16.24" });
+describe("abyssItemSet", () => {
+    const set = abyssItemSet("mayhem", jinx, {
+        championName: "Jinx",
+        patch: "16.24",
+    });
     test("cores first, no core item repeated among the others", () => {
         expect(
             set.blocks.map((b) => [b.type, b.items.map((i) => i.id)]),
@@ -189,5 +192,13 @@ describe("mayhemItemSet", () => {
     test("does not replace the Summoner's Rift set", () => {
         const rift = { ...set, uid: "0a7e1b00-0000-4000-8000-000000000222" };
         expect(mergeItemSets([rift], set)).toEqual([rift, set]);
+    });
+    test("ARAM and Mayhem keep a set each", () => {
+        const aram = abyssItemSet("aram", jinx, {
+            championName: "Jinx",
+            patch: "16.23",
+        });
+        expect(aram.title).toBe("Lock-In ARAM Jinx");
+        expect(mergeItemSets([aram], set)).toEqual([aram, set]);
     });
 });

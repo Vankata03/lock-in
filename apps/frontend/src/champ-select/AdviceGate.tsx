@@ -1,5 +1,6 @@
 import { ParentComponent, Show } from "solid-js";
 import { useDraftView } from "../contexts/DraftViewContext";
+import { abyssMode } from "../aram/useAram";
 import { useChampSelectQueue } from "./useChampSelectQueue";
 
 /** "Advice is off in <queue>" when the current champion select gets no advice. */
@@ -20,7 +21,7 @@ export const AdviceGate: ParentComponent = (props) => {
             fallback={
                 <div class="card flex-1 grid place-items-center px-6 py-10 text-center text-sm text-neutral-400">
                     <Show
-                        when={queue()!.kind === "mayhem"}
+                        when={abyssMode(queue()!.kind)}
                         fallback={`${adviceOffText(queue()!.label)}. The draft board still follows the client.`}
                     >
                         <p>
@@ -28,10 +29,10 @@ export const AdviceGate: ParentComponent = (props) => {
                             <button
                                 class="font-medium text-amber-300 underline-offset-2 hover:underline"
                                 onClick={() =>
-                                    setCurrentDraftView({ type: "mayhem" })
+                                    setCurrentDraftView({ type: "aram" })
                                 }
                             >
-                                Mayhem
+                                ARAM
                             </button>
                             .
                         </p>

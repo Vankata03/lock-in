@@ -5,6 +5,7 @@ import { useDataset } from "../contexts/DatasetContext";
 import { useDraftView } from "../contexts/DraftViewContext";
 import { cn } from "../utils/style";
 import { usePickTimer } from "./usePickTimer";
+import { abyssMode } from "../aram/useAram";
 import { useChampSelectQueue } from "./useChampSelectQueue";
 import { adviceOffText } from "./AdviceGate";
 import { champSelectStartedAt, itemSetSavedAt } from "./applied-state";
@@ -190,7 +191,7 @@ export const ChampSelectPanel: Component = () => {
                         <Show
                             when={
                                 queue()?.adviceEnabled === false &&
-                                queue()?.kind !== "mayhem"
+                                !abyssMode(queue()?.kind)
                             }
                         >
                             <span

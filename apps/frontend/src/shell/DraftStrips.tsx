@@ -1,4 +1,4 @@
-import { For } from "solid-js";
+import { For, Show } from "solid-js";
 import { ratingToWinrate } from "@lockin/core/src/rating/ratings";
 import { Team } from "@lockin/core/src/models/Team";
 import { CountUp } from "../components/CountUp";
@@ -13,6 +13,7 @@ import {
     ContextMenu,
     ContextMenuTrigger,
 } from "../components/common/ContextMenu";
+import { useWinChanceShown } from "../champ-select/useChampSelectQueue";
 import { useDraftAnalysis } from "../contexts/DraftAnalysisContext";
 import { tooltip } from "../directives/tooltip";
 import { getRatingClass } from "../utils/rating";
@@ -48,6 +49,7 @@ export function DraftStrips() {
 
 function TeamStrip(props: { team: Team }) {
     const { allyDraftAnalysis, opponentDraftAnalysis } = useDraftAnalysis();
+    const winChanceShown = useWinChanceShown();
 
     const rating = () =>
         props.team === "ally"
@@ -79,29 +81,33 @@ function TeamStrip(props: { team: Team }) {
                         <span class="text-sm font-medium text-neutral-200 truncate">
                             {props.team === "ally" ? "Your team" : "Enemy team"}
                         </span>
-                        <span
-                            class="flex items-baseline"
-                            // @ts-ignore
-                            use:tooltip={{
-                                content: (
-                                    <>
-                                        {capitalize(props.team)} estimated
-                                        winrate
-                                    </>
-                                ),
-                            }}
-                        >
-                            <span class="sr-only">Estimated win chance</span>
-                            <CountUp
-                                value={winrate()}
-                                formatFn={(value) =>
-                                    `${(value * 100).toFixed(1)}%`
-                                }
-                                class={`${getRatingClass(
-                                    rating() ?? 0,
-                                )} display tnum text-2xl transition-colors duration-500`}
-                            />
-                        </span>
+                        <Show when={winChanceShown()}>
+                            <span
+                                class="flex items-baseline"
+                                // @ts-ignore
+                                use:tooltip={{
+                                    content: (
+                                        <>
+                                            {capitalize(props.team)} estimated
+                                            winrate
+                                        </>
+                                    ),
+                                }}
+                            >
+                                <span class="sr-only">
+                                    Estimated win chance
+                                </span>
+                                <CountUp
+                                    value={winrate()}
+                                    formatFn={(value) =>
+                                        `${(value * 100).toFixed(1)}%`
+                                    }
+                                    class={`${getRatingClass(
+                                        rating() ?? 0,
+                                    )} display tnum text-2xl transition-colors duration-500`}
+                                />
+                            </span>
+                        </Show>
                         <span class="relative w-7 h-7 shrink-0">
                             <TeamOptions
                                 team={props.team}

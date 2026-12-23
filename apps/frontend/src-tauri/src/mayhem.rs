@@ -33,7 +33,7 @@ fn client() -> &'static Client {
 }
 
 /// `16.24`: two numbers of at most three digits.
-fn is_patch(patch: &str) -> bool {
+pub fn is_patch(patch: &str) -> bool {
     let parts: Vec<&str> = patch.split('.').collect();
     parts.len() == 2
         && parts

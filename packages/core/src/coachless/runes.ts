@@ -94,6 +94,14 @@ export type RunePageAdvice = {
     missing: RuneSlot[];
 };
 
+/** What writing a page to the client needs; any source of runes can give it. */
+export type RunePageContent = {
+    primaryStyleId: number;
+    subStyleId: number;
+    picks: { stat: { id: number } }[];
+    missing: RuneSlot[];
+};
+
 /**
  * Games a keystone or rune needs before its WPA is trusted. Higher than the
  * item cards' bar: a niche keystone with a few hundred games (Fleet Footwork
@@ -420,7 +428,7 @@ export const RUNE_PAGE_NAME_MAX = 25;
  * PUT lol-perks/v1/pages/{id}. `current: true` asks the client to make the
  * page the active one.
  */
-export function lcuRunePage(advice: RunePageAdvice, championName: string) {
+export function lcuRunePage(advice: RunePageContent, championName: string) {
     if (advice.missing.length > 0) {
         throw new Error(
             `Rune page is incomplete: ${advice.missing.join(", ")} not picked`,
@@ -441,7 +449,7 @@ export function lcuRunePage(advice: RunePageAdvice, championName: string) {
 /** The body for PUT lol-perks/v1/pages/{id}: the whole page, id kept. */
 export function lcuRunePageUpdate(
     pageId: number,
-    advice: RunePageAdvice,
+    advice: RunePageContent,
     championName: string,
 ) {
     return { id: pageId, ...lcuRunePage(advice, championName) };
@@ -475,9 +483,7 @@ export function decideRunePageWrite(
     pages: RunePageSlot[],
     inventory: RunePageInventory | null | undefined,
 ): RunePageWrite {
-    const ours = pages.find(
-        (p) => p.isDeletable && isOwnRunePageName(p.name),
-    );
+    const ours = pages.find((p) => p.isDeletable && isOwnRunePageName(p.name));
     if (ours) return { kind: "update", pageId: ours.id };
     if (typeof inventory?.canAddCustomPage === "boolean") {
         return inventory.canAddCustomPage

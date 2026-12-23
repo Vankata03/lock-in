@@ -1,6 +1,9 @@
-//! Asks OP.GG's public MCP server for a lane matchup guide.
+//! Asks OP.GG for lane matchup guides and for ARAM statistics.
 //!
-//! One fixed URL and one fixed tool. The frontend only chooses two champion
+//! ARAM: the JSON behind OP.GG's own ARAM pages, which is not documented. Only
+//! the champion list, one champion's build and the patch list can be requested.
+//!
+//! Matchups: OP.GG's public MCP server, one fixed URL and one fixed tool. The frontend only chooses two champion
 //! names and a position, all checked here, and caches the parsed result for
 //! days. The request carries nothing about the Player: OP.GG's optional
 //! `client_app` and `user_intent` fields are left out.
@@ -9,6 +12,8 @@ use std::{sync::OnceLock, time::Duration};
 
 use reqwest::Client;
 use serde_json::{json, Value};
+
+use crate::mayhem::is_patch;
 
 const URL: &str = "https://mcp-api.op.gg/mcp";
 const TOOL: &str = "lol_get_lane_matchup_guide";
@@ -95,9 +100,57 @@ pub async fn opgg_matchup(
     Ok(answer_text(&body))
 }
 
+const ARAM_URL: &str = "https://lol-api-champion.op.gg/api/global/champions/aram";
+
+/// The ARAM champion list, or one champion's build on one patch. None when
+/// the arguments are not allowed.
+pub fn aram_url(champion: Option<u32>, patch: Option<&str>) -> Option<String> {
+    match (champion, patch) {
+        (None, None) => Some(ARAM_URL.to_owned()),
+        (Some(id), Some(patch)) if (1..100_000).contains(&id) && is_patch(patch) => {
+            Some(format!("{ARAM_URL}/{id}/none?version={patch}"))
+        }
+        _ => None,
+    }
+}
+
+async fn get_json(url: &str) -> Result<Value, String> {
+    let res = client()
+        .get(url)
+        .timeout(TIMEOUT)
+        .send()
+        .await
+        .map_err(|e| format!("Could not reach OP.GG: {e}"))?;
+    if !res.status().is_success() {
+        return Err(format!("OP.GG returned {}", res.status()));
+    }
+    let body = res
+        .bytes()
+        .await
+        .map_err(|e| format!("Could not read OP.GG answer: {e}"))?;
+    if body.len() > MAX_BYTES {
+        return Err("OP.GG answer too large".to_owned());
+    }
+    serde_json::from_slice(&body).map_err(|e| format!("Unexpected OP.GG answer: {e}"))
+}
+
+/// Plain ARAM statistics as OP.GG returns them.
+#[tauri::command]
+pub async fn opgg_aram(champion: Option<u32>, patch: Option<String>) -> Result<Value, String> {
+    let url = aram_url(champion, patch.as_deref())
+        .ok_or_else(|| "ARAM arguments not allowed".to_owned())?;
+    get_json(&url).await
+}
+
+/// The patches OP.GG has ARAM statistics for, newest first.
+#[tauri::command]
+pub async fn opgg_aram_patches() -> Result<Value, String> {
+    get_json(&format!("{ARAM_URL}/versions")).await
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{answer_text, matchup_request};
+    use super::{answer_text, aram_url, matchup_request};
     use serde_json::json;
 
     #[test]
@@ -122,6 +175,20 @@ mod tests {
         assert!(matchup_request("JINX", "MISS FORTUNE", "adc").is_none());
         assert!(matchup_request("JINX", "MISS__FORTUNE", "adc").is_none());
         assert!(matchup_request("JINX", "DRAVEN", "bottom").is_none());
+    }
+
+    #[test]
+    fn builds_aram_urls_for_allowed_arguments() {
+        let base = "https://lol-api-champion.op.gg/api/global/champions/aram";
+        assert_eq!(aram_url(None, None).as_deref(), Some(base));
+        assert_eq!(
+            aram_url(Some(222), Some("16.23")),
+            Some(format!("{base}/222/none?version=16.23"))
+        );
+        assert!(aram_url(Some(222), None).is_none());
+        assert!(aram_url(None, Some("16.23")).is_none());
+        assert!(aram_url(Some(0), Some("16.23")).is_none());
+        assert!(aram_url(Some(222), Some("16.23&x=1")).is_none());
     }
 
     #[test]

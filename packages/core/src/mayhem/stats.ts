@@ -35,19 +35,25 @@ export type MayhemItem = MayhemRate & { id: number };
 /** The first three legendary items, in buy order. */
 export type MayhemCore = MayhemRate & { items: number[] };
 
-export type MayhemChampion = {
+/** A champion's place in one mode; shared with plain ARAM. */
+export type RankedChampion = {
     championId: number;
     games: number;
     winRate: number;
     /** 1 is the highest win rate. */
     rank: number;
     tier: Tier;
-    /** All lists: most picked first. */
+};
+
+/** Spells and items for one champion; all lists most picked first. */
+export type ModeBuild = {
     spells: MayhemSpells[];
     boots: MayhemItem[];
     cores: MayhemCore[];
     items: MayhemItem[];
 };
+
+export type MayhemChampion = RankedChampion & ModeBuild;
 
 export type MayhemStats = {
     version: number;

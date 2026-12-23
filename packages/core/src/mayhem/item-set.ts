@@ -1,17 +1,27 @@
 import { ITEM_SET_TITLE_PREFIX, type LcuItemSet } from "../coachless/apply";
 import { ARAM_MAP_ID } from "../champ-select/queue";
-import type { MayhemChampion } from "./stats";
+import type { ModeBuild } from "./stats";
 
-/** Not the Summoner's Rift uid, so saving one never replaces the other. */
-export function mayhemItemSetUid(championId: number) {
-    return `0a7e1b00-0000-4000-8001-${String(championId).padStart(12, "0")}`;
+export type AbyssMode = "aram" | "mayhem";
+
+export const ABYSS_MODE_LABEL: Record<AbyssMode, string> = {
+    aram: "ARAM",
+    mayhem: "Mayhem",
+};
+
+const UID_GROUP: Record<AbyssMode, string> = { mayhem: "8001", aram: "8002" };
+
+/** One uid per mode, so a set never replaces that of another mode. */
+export function abyssItemSetUid(mode: AbyssMode, championId: number) {
+    return `0a7e1b00-0000-4000-${UID_GROUP[mode]}-${String(championId).padStart(12, "0")}`;
 }
 
 const percent = (v: number) => `${Math.round(v * 100)}%`;
 
 /** Item set for the Howling Abyss shop: core builds, boots, popular items. */
-export function mayhemItemSet(
-    champion: MayhemChampion,
+export function abyssItemSet(
+    mode: AbyssMode,
+    champion: ModeBuild & { championId: number },
     opts: { championName: string; patch: string },
 ): LcuItemSet {
     const block = (type: string, ids: number[]) => ({
@@ -38,7 +48,7 @@ export function mayhemItemSet(
         ),
     ].filter((b) => b.items.length > 0);
     return {
-        title: `${ITEM_SET_TITLE_PREFIX} Mayhem ${opts.championName}`,
+        title: `${ITEM_SET_TITLE_PREFIX} ${ABYSS_MODE_LABEL[mode]} ${opts.championName}`,
         associatedChampions: [champion.championId],
         associatedMaps: [ARAM_MAP_ID],
         blocks,
@@ -48,6 +58,6 @@ export function mayhemItemSet(
         sortrank: 0,
         startedFrom: "blank",
         type: "custom",
-        uid: mayhemItemSetUid(champion.championId),
+        uid: abyssItemSetUid(mode, champion.championId),
     };
 }

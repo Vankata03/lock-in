@@ -2,7 +2,7 @@
 // desktop-only views in a plain browser. Loaded from the entry points only
 // when the dev server runs and the URL carries `?mock`. Never bundled into a
 // production build. Every value here is made-up sample data, except in the
-// Mayhem view: its statistics are downloaded from the public dataset.
+// ARAM view: its statistics are downloaded from OP.GG and AramHex.
 import { mockIPC } from "@tauri-apps/api/mocks";
 import { startReplay } from "./replay";
 
@@ -296,10 +296,12 @@ function snapshot() {
 }
 
 /**
- * Scene "mayhem": a champion taken and four on the bench. `&cards` shows the
+ * Scenes "aram" and "mayhem": a champion taken and four on the bench. `&cards` shows the
  * moment before that, with the champion cards still open.
  */
-function mayhemSession() {
+const inAbyss = (scene: string) => scene === "aram" || scene === "mayhem";
+
+function abyssSession() {
     const choosing = new URLSearchParams(location.search).has("cards");
     const base = champSelectSession();
     return {
@@ -338,6 +340,7 @@ function augmentTitles() {
 }
 
 const MAYHEM_DATA = "https://raw.githubusercontent.com/czgreat/aramhex-data";
+const ARAM_DATA = "https://lol-api-champion.op.gg/api/global/champions/aram";
 const fetchJson = async (url: string) => (await fetch(url)).json();
 
 /** Sample match history: mostly Jinx and Aphelios, slowly improving. */
@@ -464,10 +467,10 @@ function handle(cmd: string, args: Record<string, unknown>) {
     const scene = sceneName() === "myturn" ? "champselect" : sceneName();
     switch (cmd) {
         case "get_champ_select_session":
-            if (scene === "mayhem") return mayhemSession();
+            if (inAbyss(scene)) return abyssSession();
             return scene === "champselect" ? champSelectSession() : null;
         case "get_gameflow_phase":
-            return scene === "champselect" || scene === "mayhem"
+            return scene === "champselect" || inAbyss(scene)
                 ? "ChampSelect"
                 : "None";
         case "get_current_summoner":
@@ -486,6 +489,14 @@ function handle(cmd: string, args: Record<string, unknown>) {
             return null;
         case "lcu_ws_status":
             return false;
+        case "opgg_aram":
+            return fetchJson(
+                args.champion
+                    ? `${ARAM_DATA}/${args.champion}/none?version=${args.patch}`
+                    : ARAM_DATA,
+            );
+        case "opgg_aram_patches":
+            return fetchJson(`${ARAM_DATA}/versions`);
         case "mayhem_latest":
             return fetchJson(`${MAYHEM_DATA}/main/latest.json`);
         case "mayhem_table":
@@ -493,7 +504,7 @@ function handle(cmd: string, args: Record<string, unknown>) {
                 `${MAYHEM_DATA}/data-v${args.seq}/patches/${args.patch}/normal/${args.table}.json`,
             );
         case "lcu_get":
-            if (scene === "mayhem") {
+            if (inAbyss(scene)) {
                 const path = String(args.path);
                 if (path === "lol-gameflow/v1/session")
                     return {
@@ -501,7 +512,10 @@ function handle(cmd: string, args: Record<string, unknown>) {
                         gameData: {
                             gameId: GAME_ID,
                             isCustomGame: false,
-                            queue: { id: 2400, mapId: 12 },
+                            queue: {
+                                id: scene === "aram" ? 450 : 2400,
+                                mapId: 12,
+                            },
                         },
                         map: { id: 12 },
                     };

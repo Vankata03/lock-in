@@ -1,4 +1,4 @@
-import { For } from "solid-js";
+import { For, Show } from "solid-js";
 import { ratingToWinrate } from "@lockin/core/src/rating/ratings";
 import { CountUp } from "../CountUp";
 import { DamageDistributionBar } from "./DamageDistributionBar";
@@ -9,6 +9,7 @@ import { BanRow } from "./BanRow";
 import { tooltip } from "../../directives/tooltip";
 import { capitalize } from "../../utils/strings";
 import { getRatingClass } from "../../utils/rating";
+import { useWinChanceShown } from "../../champ-select/useChampSelectQueue";
 import { useDraftAnalysis } from "../../contexts/DraftAnalysisContext";
 import { cn } from "../../utils/style";
 // eslint-disable-next-line
@@ -25,6 +26,7 @@ export function TeamSidebar(props: IProps) {
         allyDamageDistribution,
         opponentDamageDistribution,
     } = useDraftAnalysis();
+    const winChanceShown = useWinChanceShown();
 
     const hasDamageDistribution = () => {
         const distribution =
@@ -73,24 +75,31 @@ export function TeamSidebar(props: IProps) {
                             {props.team === "ally" ? "Your team" : "Enemy team"}
                         </span>
                     </span>
-                    <span
-                        class="flex items-baseline gap-1.5"
-                        // @ts-ignore
-                        use:tooltip={{
-                            content: (
-                                <>{capitalize(props.team)} estimated winrate</>
-                            ),
-                        }}
-                    >
-                        <span class="sr-only">Estimated win chance</span>
-                        <CountUp
-                            value={winrate()}
-                            formatFn={(value) => `${(value * 100).toFixed(1)}%`}
-                            class={`${getRatingClass(
-                                rating() ?? 0,
-                            )} display tnum text-[1.75rem] transition-colors duration-500`}
-                        />
-                    </span>
+                    <Show when={winChanceShown()}>
+                        <span
+                            class="flex items-baseline gap-1.5"
+                            // @ts-ignore
+                            use:tooltip={{
+                                content: (
+                                    <>
+                                        {capitalize(props.team)} estimated
+                                        winrate
+                                    </>
+                                ),
+                            }}
+                        >
+                            <span class="sr-only">Estimated win chance</span>
+                            <CountUp
+                                value={winrate()}
+                                formatFn={(value) =>
+                                    `${(value * 100).toFixed(1)}%`
+                                }
+                                class={`${getRatingClass(
+                                    rating() ?? 0,
+                                )} display tnum text-[1.75rem] transition-colors duration-500`}
+                            />
+                        </span>
+                    </Show>
                 </ContextMenuTrigger>
                 <TeamOptionsContextMenuContent team={props.team} />
             </ContextMenu>

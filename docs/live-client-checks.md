@@ -70,9 +70,16 @@ Checked by the owner in live games (reported 2026-12-23).
 - [x] The `gameMode` of ranked and normal games is `CLASSIC`, and Swiftplay reports something else.
 - [x] The default panel places do not cover the minimap, the scoreboard or the item shop.
 
+## ARAM (ADR 0005)
+
+- [ ] An ARAM champion select reports queue 450 and opens the ARAM view on ARAM.
+- [ ] The bench and the champion cards show and follow swaps and rerolls.
+- [ ] Apply runes writes the chosen page into the "Lock-In" rune page and makes it current.
+- [ ] Apply spells and Save item set work, and the item set shows in the ARAM shop.
+
 ## ARAM: Mayhem (ADR 0005)
 
-- [ ] A Mayhem champion select reports queue 2400 (or 2401, 2403, 2405) and opens the Mayhem view.
+- [ ] A Mayhem champion select reports queue 2400 (or 2401, 2403, 2405) and opens the ARAM view on Mayhem.
 - [ ] `benchChampions` holds `{championId, isPriority}` entries, and the Player's `championId` changes after a swap or reroll. The field name comes from recordings in which the bench was empty.
 - [ ] `lol-lobby-team-builder/champ-select/v1/subset-champion-list` returns the champion cards while they are open.
 - [ ] Apply spells works with Mark (32), and Flash stays on its key.

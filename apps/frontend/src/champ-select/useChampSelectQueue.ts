@@ -25,6 +25,15 @@ export function useChampSelectQueue() {
     return queue;
 }
 
+/**
+ * False in an ARAM or ARAM: Mayhem champion select: the estimated win chance
+ * comes from Summoner's Rift lanes and means nothing there.
+ */
+export function useWinChanceShown() {
+    const queue = useChampSelectQueue();
+    return () => queue()?.kind !== "aram" && queue()?.kind !== "mayhem";
+}
+
 /** False only in a champion select where advice is off (ARAM, Arena, custom games). */
 export function useAdviceEnabled() {
     const queue = useChampSelectQueue();
