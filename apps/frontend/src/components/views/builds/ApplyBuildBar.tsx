@@ -26,6 +26,7 @@ import { ClientState } from "../../../contexts/LolClientContext";
 import { publishOwnBuildAdvice } from "../../../api/lockin-snapshot";
 import { cn } from "../../../utils/style";
 import { STORAGE_KEYS } from "../../../utils/storage-keys";
+import { saveSetting } from "../../../utils/saved-settings";
 
 const KEEP_FLASH_KEY = STORAGE_KEYS.keepFlash;
 
@@ -42,11 +43,7 @@ const keepFlashState = createRoot(() => {
     const [keepFlash, setSignal] = createSignal(readKeepFlash());
     const setKeepFlash = (v: boolean) => {
         setSignal(v);
-        try {
-            localStorage.setItem(KEEP_FLASH_KEY, String(v));
-        } catch {
-            // session only
-        }
+        saveSetting(KEEP_FLASH_KEY, String(v));
     };
     return { keepFlash, setKeepFlash };
 });

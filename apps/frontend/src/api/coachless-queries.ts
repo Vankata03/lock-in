@@ -19,6 +19,7 @@ import { RankedWpa } from "@lockin/core/src/coachless/wpa";
 import { fetchRuneTrees } from "@lockin/core/src/coachless/runes";
 import { coachlessRequest } from "./coachless-api";
 import { STORAGE_KEYS } from "../utils/storage-keys";
+import { saveSetting } from "../utils/saved-settings";
 
 const TIER_STORAGE_KEY = STORAGE_KEYS.coachlessTier;
 
@@ -53,11 +54,7 @@ export const coachlessTier = tierState.tier;
 
 export function setCoachlessTier(tier: CoachlessTierPreset) {
     tierState.setTier(tier);
-    try {
-        localStorage.setItem(TIER_STORAGE_KEY, tier);
-    } catch {
-        // not persisted; fine for this session
-    }
+    saveSetting(TIER_STORAGE_KEY, tier);
 }
 
 export type WpaQueryInput = {

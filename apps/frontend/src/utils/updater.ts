@@ -5,6 +5,7 @@ import {
     createUpToDateToast,
     createUpdateAvailableToast,
 } from "./toast";
+import { flushSavedSettings } from "./saved-settings";
 
 // Updates come from this repo's GitHub Releases (see the updater endpoint in
 // tauri.conf.json). A silent check stays quiet when there is no update or the
@@ -19,6 +20,8 @@ export async function checkForUpdate({ silent }: { silent: boolean }) {
 
         createUpdateAvailableToast(async () => {
             try {
+                // The installer closes the app without waiting for it.
+                await flushSavedSettings();
                 await update.downloadAndInstall();
                 await relaunch();
             } catch (e) {

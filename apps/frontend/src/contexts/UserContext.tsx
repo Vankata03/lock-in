@@ -10,6 +10,7 @@ import { Role } from "@lockin/core/src/models/Role";
 import { LockInConfig } from "@lockin/core/src/models/user/Config";
 import { readPanelModes } from "../overlay/panel-modes";
 import { STORAGE_KEYS } from "../utils/storage-keys";
+import { saveSetting } from "../utils/saved-settings";
 
 type FavouritePick = `${string}:${Role}`;
 
@@ -59,7 +60,7 @@ function createConfig() {
         ...readPanelModes(partialInitialConfig),
     });
     createEffect(() => {
-        localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+        saveSetting(CONFIG_KEY, JSON.stringify(config));
     });
 
     return [config, setConfig] as const;
@@ -73,10 +74,7 @@ function createFavouritePicks() {
         Set<FavouritePick>
     >(new Set(favouriteInitialParsed));
     createEffect(() => {
-        localStorage.setItem(
-            FAVOURITE_PICKS_KEY,
-            JSON.stringify([...favouritePicks()]),
-        );
+        saveSetting(FAVOURITE_PICKS_KEY, JSON.stringify([...favouritePicks()]));
     });
 
     return [favouritePicks, setFavouritePicks] as const;
