@@ -19,6 +19,10 @@ import { BuildEntity } from "@lockin/core/src/models/build/BuildEntity";
 import { useDraftAnalysis } from "./DraftAnalysisContext";
 import { useDataset } from "./DatasetContext";
 import { useDraftView } from "./DraftViewContext";
+import {
+    NO_RUNE_CHOICE,
+    RuneChoice,
+} from "@lockin/core/src/coachless/rune-choice";
 
 const LOLALYTICS_BUILDS_ENABLED = false;
 
@@ -109,6 +113,22 @@ export function createBuildContext() {
         )?.[0];
     };
 
+    /**
+     * The player's rune changes by champion. Kept here so other picks, role
+     * guesses and leaving the Builds view do not lose them.
+     */
+    const [runeChoices, setRuneChoices] = createSignal<
+        Record<string, RuneChoice>
+    >({});
+    const runeChoice = () =>
+        runeChoices()[championKey() ?? ""] ?? NO_RUNE_CHOICE;
+    const setRuneChoice = (choice: RuneChoice) => {
+        const key = championKey();
+        if (key === undefined) return;
+        setRuneChoices((all) => ({ ...all, [key]: choice }));
+    };
+    const clearRuneChoices = () => setRuneChoices({});
+
     const queryClient = useQueryClient();
     const query = createQuery(() => ({
         queryKey: [
@@ -187,6 +207,9 @@ export function createBuildContext() {
         buildAnalysisResult,
         buildPick,
         setBuildPick,
+        runeChoice,
+        setRuneChoice,
+        clearRuneChoices,
         selectedEntity,
         showSelectedEntity,
         setSelectedEntity,

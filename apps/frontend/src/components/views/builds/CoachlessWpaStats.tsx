@@ -47,12 +47,13 @@ import {
     COACHLESS_TIER_PRESETS,
     CoachlessTierPreset,
 } from "@lockin/core/src/coachless/types";
+import { pickBest, runePageFor } from "@lockin/core/src/coachless/runes";
 import {
-    RuneOverrides,
-    chooseKeystone,
-    pickBest,
-    runePageFor,
-} from "@lockin/core/src/coachless/runes";
+    NO_RUNE_CHOICE,
+    keystoneForChoice,
+    withKeystone,
+    withOverrides,
+} from "@lockin/core/src/coachless/rune-choice";
 import {
     FitBadge,
     ItemTraits,
@@ -186,7 +187,8 @@ const CoachlessWpaPanel: Component = () => {
 };
 
 const WpaContent: Component<{ subscribed: boolean }> = (props) => {
-    const { championKey, championRole, buildPick } = useBuild();
+    const { championKey, championRole, buildPick, runeChoice, setRuneChoice } =
+        useBuild();
     const { dataset } = useDataset();
     const { allyTeamComp, opponentTeamComp } = useDraftAnalysis();
     const { champSelectSession } = useLolClient();
@@ -216,13 +218,30 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
     const matchupIds = () =>
         props.subscribed && vsEnemies() ? enemyIds() : [];
 
-    const [path, setPath] = createSignal<BuildPath>({});
-    // A different champion or role starts a fresh build path.
-    createEffect(
-        on([championKey, championRole], () => setPath({}), { defer: true }),
-    );
-    const choose = (key: PathKey, id: number) =>
-        setPath(selectInPath(path(), key, id));
+    const [itemChoices, setItemChoices] = createSignal<BuildPath>({});
+    // A different champion or role starts a fresh item path. The memo compares
+    // values: the accessors also fire on every other pick in the draft.
+    const pickId = createMemo(() => `${championKey()}:${championRole()}`);
+    createEffect(on(pickId, () => setItemChoices({}), { defer: true }));
+
+    const path = createMemo((): BuildPath => {
+        const keystone = runeChoice().keystone;
+        return keystone === undefined
+            ? itemChoices()
+            : { ...itemChoices(), keystone };
+    });
+    const chooseKeystoneId = (id: number | undefined) =>
+        setRuneChoice(
+            withKeystone(runeChoice(), id, runesQuery.data?.keystones ?? []),
+        );
+    const choose = (key: PathKey, id: number) => {
+        const next = selectInPath(path(), key, id);
+        if (key === "keystone") chooseKeystoneId(next.keystone);
+        else {
+            delete next.keystone;
+            setItemChoices(next);
+        }
+    };
 
     const input = (): WpaQueryInput => ({
         championKey: championKey() ?? "",
@@ -285,11 +304,21 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
         late: stageQuery("late"),
     } satisfies Record<ItemStage, unknown>;
 
-    /** The clicked keystone, else the best reliable one. */
+    /** The player's keystone, else the best reliable one. */
     const pageKeystone = createMemo(() => {
         const ks = runesQuery.data?.keystones;
-        return ks ? chooseKeystone(ks, path().keystone) : undefined;
+        return ks ? keystoneForChoice(ks, runeChoice()) : undefined;
     });
+    /** The page's keystone is the player's, not just the best one. */
+    const keystoneChosen = () => {
+        const { keystone, pinnedKeystone } = runeChoice();
+        if (keystone !== undefined) return true;
+        const best = keystoneForChoice(
+            runesQuery.data?.keystones ?? [],
+            NO_RUNE_CHOICE,
+        );
+        return pinnedKeystone !== undefined && pinnedKeystone !== best?.id;
+    };
     const runeTreesQuery = createQuery(() => ({
         ...runeTreesQueryOptions(input(), patch() ?? NO_PATCH, pageKeystone()),
         enabled: loaded() && pageKeystone() !== undefined,
@@ -298,16 +327,7 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
     }));
 
     /** Runes the player swapped on the board; the rest stay recommended. */
-    const [runeOverrides, setRuneOverrides] = createSignal<RuneOverrides>({});
-    // Rows depend on the keystone, so a new keystone, champion or role
-    // starts again from the recommended page.
-    createEffect(
-        on(
-            [championKey, championRole, () => pageKeystone()?.id],
-            () => setRuneOverrides({}),
-            { defer: true },
-        ),
-    );
+    const runeOverrides = () => runeChoice().overrides;
     const runePage = createMemo(() => {
         const data = runeTreesQuery.data;
         if (!data) return { page: undefined, error: undefined };
@@ -333,7 +353,14 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
             );
         }
         const ks = runesQuery.data?.keystones;
-        const keystone = ks ? chooseKeystone(ks, next.keystone) : undefined;
+        const keystone = ks
+            ? keystoneForChoice(
+                  ks,
+                  key === "keystone"
+                      ? withKeystone(runeChoice(), next.keystone, ks)
+                      : runeChoice(),
+              )
+            : undefined;
         if (keystone) {
             void queryClient.prefetchQuery(
                 runeTreesQueryOptions(input(), p, keystone),
@@ -591,7 +618,7 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
                 role={championRole()}
                 team={buildPick()?.team}
                 keystone={pageKeystone()}
-                keystoneChosen={path().keystone !== undefined}
+                keystoneChosen={keystoneChosen()}
                 secondaryTreeIcon={treeIcon(subStyleId())}
                 secondaryTreeName={
                     subStyleId() !== undefined
@@ -661,14 +688,19 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
                         page={runePage().page}
                         keystones={runesQuery.data?.keystones}
                         overrides={runeOverrides()}
-                        onOverrides={setRuneOverrides}
+                        onOverrides={(next) =>
+                            setRuneChoice(
+                                withOverrides(
+                                    runeChoice(),
+                                    next,
+                                    pageKeystone()?.id,
+                                ),
+                            )
+                        }
                         onKeystone={(id) => choose("keystone", id)}
                         onKeystoneHover={(id) => prefetchPick("keystone", id)}
-                        keystoneChosen={path().keystone !== undefined}
-                        onResetKeystone={() => {
-                            const k = path().keystone;
-                            if (k !== undefined) choose("keystone", k);
-                        }}
+                        keystoneChosen={keystoneChosen()}
+                        onResetKeystone={() => setRuneChoice(NO_RUNE_CHOICE)}
                         stale={runeTreesQuery.isPlaceholderData}
                         error={runeTreesQuery.error ?? runePage().error}
                     />
@@ -705,7 +737,10 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
                         item={item}
                         rune={rune}
                         onRemove={(key, id) => choose(key, id)}
-                        onClear={() => setPath({})}
+                        onClear={() => {
+                            setItemChoices({});
+                            chooseKeystoneId(undefined);
+                        }}
                     />
                 </Show>
                 <div class="grid gap-3 grid-cols-[repeat(auto-fill,minmax(18rem,1fr))]">

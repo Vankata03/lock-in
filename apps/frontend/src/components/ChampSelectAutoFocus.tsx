@@ -60,7 +60,7 @@ const POSITION_TO_ROLE: Record<string, Role> = {
  */
 export const ChampSelectAutoFocus: Component = () => {
     const { champSelectSession, clientState, gameflowSession } = useLolClient();
-    const { setBuildPick } = useBuild();
+    const { setBuildPick, clearRuneChoices } = useBuild();
     const { setCurrentDraftView } = useDraftView();
     const { allyTeam } = useDraft();
     const coachless = useCoachlessStatus();
@@ -98,6 +98,10 @@ export const ChampSelectAutoFocus: Component = () => {
                 me.championPickIntent || pickAction?.championId || undefined,
         };
     };
+
+    // Rune changes belong to one champion select; a new one starts fresh.
+    const gameId = createMemo(() => champSelectSession.gameId);
+    createEffect(on(gameId, (id) => id && clearRuneChoices(), { defer: true }));
 
     // Prefetch on hover. Needs an assigned role (ranked/draft); blind pick has none.
     createEffect(() => {
