@@ -5,6 +5,7 @@
 #[cfg(target_os = "windows")]
 use std::os::windows::process::CommandExt;
 
+mod augment_ocr;
 mod benchmarks;
 mod coachless;
 mod lcu_read;
@@ -288,6 +289,7 @@ fn main() {
             lcu_ws::lcu_ws_status,
             benchmarks::benchmark_page,
             opgg::opgg_matchup,
+            augment_ocr::mayhem_read_titles,
             mayhem::mayhem_latest,
             mayhem::mayhem_table,
             overlay::overlay_open,

@@ -40,6 +40,7 @@ const DEFAULT_CONFIG: LockInConfig = {
     overlayShowGold: true,
     overlayShowItems: true,
     overlayShowTimers: true,
+    overlayShowAugments: true,
 
     // MY GAMES
     focusGoal: null,

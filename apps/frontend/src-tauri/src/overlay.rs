@@ -124,6 +124,11 @@ pub async fn overlay_close(
     Ok(())
 }
 
+/// The game's client area (x, y, width, height) in screen pixels, while the
+/// game or the overlay has focus.
+#[cfg(target_os = "windows")]
+pub use win32::focused_game_area;
+
 #[cfg(target_os = "windows")]
 mod win32 {
     use super::{OverlayFlags, OVERLAY_LABEL};
@@ -164,6 +169,24 @@ mod win32 {
             return None;
         }
         Some((origin.x, origin.y, w as u32, h as u32))
+    }
+
+    pub fn focused_game_area() -> Option<(i32, i32, u32, u32)> {
+        let class = wide("RiotWindowClass");
+        let title = wide("Lock-In overlay");
+        // SAFETY: both strings end in a null and outlive the calls.
+        let (game, overlay, foreground) = unsafe {
+            (
+                FindWindowW(class.as_ptr(), std::ptr::null()),
+                FindWindowW(std::ptr::null(), title.as_ptr()),
+                GetForegroundWindow(),
+            )
+        };
+        let focused = !foreground.is_null() && (foreground == game || foreground == overlay);
+        if game.is_null() || !focused {
+            return None;
+        }
+        client_rect(game)
     }
 
     /// True when the cursor is over one of the panels.

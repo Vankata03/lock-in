@@ -12,6 +12,7 @@ export type OverlaySettings = Pick<
     | "overlayShowGold"
     | "overlayShowItems"
     | "overlayShowTimers"
+    | "overlayShowAugments"
     | "focusGoal"
 >;
 
@@ -33,6 +34,7 @@ export function readOverlaySettings(): OverlaySettings {
         overlayShowGold: stored.overlayShowGold ?? true,
         overlayShowItems: stored.overlayShowItems ?? true,
         overlayShowTimers: stored.overlayShowTimers ?? true,
+        overlayShowAugments: stored.overlayShowAugments ?? true,
         focusGoal: parseFocusGoal(stored.focusGoal),
     };
 }

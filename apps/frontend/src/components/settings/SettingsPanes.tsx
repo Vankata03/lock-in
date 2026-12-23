@@ -332,6 +332,12 @@ const OVERLAY_ROWS = {
             "Count down to the next dragon and the next Voidgrubs, Rift Herald or Baron.",
         keywords: "dragon baron herald grubs elder timer objective hud",
     },
+    augments: {
+        label: "Augment tiers",
+        description:
+            "In ARAM: Mayhem, show a tier from S to D on each augment you are offered. Lock-In reads the card titles from your screen while the game has focus. The image is not saved or sent.",
+        keywords: "aram mayhem augment tier screen reading ocr hud",
+    },
     positions: {
         label: "Panel positions",
         description:
@@ -429,6 +435,21 @@ export function OverlayPane() {
                                     setConfig({
                                         overlayShowTimers:
                                             !config.overlayShowTimers,
+                                    })
+                                }
+                            />
+                        )}
+                    </SettingsRow>
+                    <SettingsRow inline {...OVERLAY_ROWS.augments}>
+                        {(ids) => (
+                            <Switch
+                                aria-labelledby={ids.labelId}
+                                aria-describedby={ids.descriptionId}
+                                checked={config.overlayShowAugments}
+                                onChange={() =>
+                                    setConfig({
+                                        overlayShowAugments:
+                                            !config.overlayShowAugments,
                                     })
                                 }
                             />

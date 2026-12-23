@@ -23,6 +23,7 @@ import {
 import {
     enemyFitFromItems,
     itemFitLabels,
+    normalizeChampionName,
 } from "@lockin/core/src/overlay/enemy-fit-items";
 import {
     NextItemOption,
@@ -37,6 +38,7 @@ import {
 import { FocusGoal, goalMet } from "@lockin/core/src/progress/progress";
 import type { LiveAllGameData } from "@lockin/core/src/client/live-client";
 import { getAllGameData } from "../api/live-client-api";
+import { AugmentTiers } from "./AugmentTiers";
 import {
     DEFAULT_LAYOUT,
     OverlayLayout,
@@ -253,6 +255,15 @@ export const OverlayApp: Component = () => {
             setCsHistory([...history, { t, v: s.csPerMin }]);
     });
 
+    const championId = createMemo(() => {
+        const g = game();
+        const self = g && findSelf(g);
+        return self
+            ? gameData()?.champions?.[normalizeChampionName(self.championName)]
+                  ?.key
+            : undefined;
+    });
+
     const show = () => status.visible && game() !== null;
     const step = (dy: number, by: number) => (dy > 0 ? -by : by);
 
@@ -261,6 +272,13 @@ export const OverlayApp: Component = () => {
             class="fixed inset-0 select-none font-body"
             classList={{ invisible: !show() }}
         >
+            <Show when={game() !== null}>
+                <AugmentTiers
+                    active={status.visible && settings().overlayShowAugments}
+                    championId={championId()}
+                />
+            </Show>
+
             <Show when={settings().overlayShowStats}>
                 <Draggable
                     active={status.tab}

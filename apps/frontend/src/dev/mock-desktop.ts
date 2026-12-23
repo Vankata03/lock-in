@@ -322,6 +322,21 @@ function mayhemSession() {
     };
 }
 
+/** Scene "ingame" with `&augments`: a Mayhem game with three cards on offer. */
+const offersAugments = () =>
+    new URLSearchParams(location.search).has("augments");
+
+/** As the screen reader reports them; the last one is not an augment. */
+function augmentTitles() {
+    return [
+        { text: "Jeweled", x: -0.37, y: 0.411 },
+        { text: "Gauntlet", x: -0.29, y: 0.412 },
+        { text: "Infernal", x: -0.03, y: 0.411 },
+        { text: "Conduit", x: 0.05, y: 0.411 },
+        { text: "Unknown", x: 0.347, y: 0.411 },
+    ];
+}
+
 const MAYHEM_DATA = "https://raw.githubusercontent.com/czgreat/aramhex-data";
 const fetchJson = async (url: string) => (await fetch(url)).json();
 
@@ -495,8 +510,19 @@ function handle(cmd: string, args: Record<string, unknown>) {
             }
             return scene === "ingame" &&
                 String(args.path) === "lol-gameflow/v1/session"
-                ? { phase: "InProgress", gameData: { gameId: GAME_ID } }
+                ? {
+                      phase: "InProgress",
+                      gameData: {
+                          gameId: GAME_ID,
+                          isCustomGame: false,
+                          queue: offersAugments()
+                              ? { id: 2400, mapId: 12 }
+                              : { id: 420, mapId: 11 },
+                      },
+                  }
                 : null;
+        case "mayhem_read_titles":
+            return offersAugments() ? augmentTitles() : null;
         case "overlay_status":
             // Tab held, so every overlay panel shows.
             return { visible: scene === "ingame", tab: true };

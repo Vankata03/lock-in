@@ -77,6 +77,11 @@ Checked by the owner in live games (reported 2026-12-23).
 - [ ] `lol-lobby-team-builder/champ-select/v1/subset-champion-list` returns the champion cards while they are open.
 - [ ] Apply spells works with Mark (32), and Flash stays on its key.
 - [ ] The item set shows in the Mayhem shop, including items that exist only there (126697, 123430, 124011).
+- [ ] During the game, `lol-gameflow/v1/session` still reports the Mayhem queue id, and `lol-game-data/assets/v1/cherry-augments.json` returns the augment list.
+- [ ] Each offered augment gets a tier on the top edge of its card, at every offer and after a reroll. The tiers disappear within about a second of a pick.
+- [ ] An augment without a tier has too few games on this champion. Note any that should have one.
+- [ ] The "Augment tiers" switch in Settings turns the tiers off during a game.
+- [ ] The frame rate does not drop while the titles are read.
 
 ## Decision log (W6)
 

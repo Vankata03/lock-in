@@ -13,7 +13,9 @@ const BASE: &str = "https://raw.githubusercontent.com/czgreat/aramhex-data";
 const TIMEOUT: Duration = Duration::from_secs(60);
 const MAX_BYTES: usize = 16 * 1024 * 1024;
 
-const TABLES: [&str; 7] = [
+const TABLES: [&str; 9] = [
+    "augments",
+    "hero_augments",
     "heroes",
     "core_builds",
     "hero_spells",

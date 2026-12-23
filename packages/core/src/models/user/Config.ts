@@ -46,6 +46,8 @@ export type LockInConfig = {
     overlayShowItems: boolean;
     /** The always-visible dragon and Baron pit countdowns. */
     overlayShowTimers: boolean;
+    /** Reads offered ARAM: Mayhem augments from the screen and shows their tier. */
+    overlayShowAugments: boolean;
 
     // MY GAMES
     /** Shown in the My games view and in the overlay's stats panel. */
