@@ -134,7 +134,12 @@ const game = (gameTime: number): LiveAllGameData => ({
         player("EnemyTop", "CHAOS", "TOP", []),
     ],
     events: [],
-    gameData: { gameTime, gameMode: "CLASSIC", mapNumber: 11 },
+    gameData: {
+        gameTime,
+        gameMode: "CLASSIC",
+        mapNumber: 11,
+        mapTerrain: "Default",
+    },
 });
 
 describe("live stats", () => {

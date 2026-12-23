@@ -63,6 +63,7 @@ The client-data features were built and tested against hand-written fixtures onl
 - [ ] The options move on after an item is finished, and the remaining gold matches the in-game shop.
 - [ ] `DragonKill` events carry `DragonType` (`"Elder"` for the Elder Dragon) and a `KillerName` that matches a scoreboard name with or without the tag.
 - [ ] Each Voidgrub gives one `HordeKill` event. If not, the timer shows Voidgrubs as up until 14:45.
+- [ ] `gameData.mapTerrain` changes from `"Default"` to the element (`"Infernal"`, `"Ocean"`, ...) after the second dragon dies, and the dragon icon in the timer panel changes with it.
 - [ ] The timers match the game: dragon 5:00 after a kill, Elder 6:00 after the soul dragon, Baron 6:00 after a kill.
 - [ ] The `gameMode` of ranked and normal games is `CLASSIC`, and Swiftplay reports something else.
 - [ ] The default panel places do not cover the minimap, the scoreboard or the item shop.

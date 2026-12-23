@@ -539,6 +539,26 @@ const OBJECTIVE_LABEL: Record<ObjectiveKind, string> = {
     herald: "Herald",
     baron: "Baron",
 };
+
+/** The game's own minimap icons. */
+const MINIMAP_ICONS =
+    "https://raw.communitydragon.org/latest/game/assets/ux/minimap/icons/";
+
+function objectiveIcon(t: ObjectiveTimer) {
+    switch (t.kind) {
+        case "dragon":
+            return t.element ? `dragon_${t.element}` : "dragon";
+        case "elder":
+            return "dragon_elder";
+        case "grubs":
+            return "grub";
+        case "herald":
+            return "riftherald";
+        case "baron":
+            return "baron";
+    }
+}
+
 /** A countdown turns gold this many seconds before the spawn. */
 const SOON_S = 60;
 
@@ -549,8 +569,13 @@ const TimersPanel: Component<{ timers: ObjectiveTimer[] }> = (props) => (
     >
         <Index each={props.timers}>
             {(t) => (
-                <div class="flex items-baseline justify-between">
-                    <span class="text-[14px] font-bold text-neutral-100">
+                <div class="flex items-center gap-2">
+                    <img
+                        class="-my-0.5 -ml-1 h-8 w-8 shrink-0"
+                        src={`${MINIMAP_ICONS}${objectiveIcon(t())}.png`}
+                        alt={t().element ?? ""}
+                    />
+                    <span class="flex-1 text-[14px] font-bold text-neutral-100">
                         {OBJECTIVE_LABEL[t().kind]}
                     </span>
                     <span

@@ -31,7 +31,13 @@ const game = (
         player("Twin#TWO", "CHAOS"),
     ],
     events: events.map((e, id) => ({ id, ...e })),
-    gameData: { gameTime, gameMode: "CLASSIC", mapNumber: 11, ...over },
+    gameData: {
+        gameTime,
+        gameMode: "CLASSIC",
+        mapNumber: 11,
+        mapTerrain: "Default",
+        ...over,
+    },
 });
 
 const dragon = (time: number, killerName: string, dragonType = "Fire") => ({
@@ -73,6 +79,23 @@ describe("dragon", () => {
             dragon(2050, "Red", "Elder"),
         ]);
         expect(pit(elder, 0)).toMatchObject({ kind: "elder", spawnsAt: 2410 });
+    });
+
+    test("element of the next dragon comes from the map, then the third kill", () => {
+        const kills = [
+            dragon(400, "Blue", "Air"),
+            dragon(710, "Red", "Water"),
+            dragon(1020, "Blue", "Earth"),
+        ];
+        const next = (count: number, mapTerrain: string) =>
+            pit(game(1100, kills.slice(0, count), { mapTerrain }), 0)!.element;
+        // Not known yet: never guess from the dragons already killed.
+        expect(next(0, "Default")).toBeUndefined();
+        expect(next(1, "Default")).toBeUndefined();
+        expect(next(2, "Default")).toBeUndefined();
+        expect(next(2, "Mountain")).toBe("mountain");
+        expect(next(3, "Default")).toBe("mountain");
+        expect(next(3, "Something new")).toBe("mountain");
     });
 
     test("no dragon timer when the killers' teams are unclear", () => {

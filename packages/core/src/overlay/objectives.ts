@@ -35,8 +35,18 @@ export const GRUB_COUNT = 3;
 
 export type ObjectiveKind = "dragon" | "elder" | "grubs" | "herald" | "baron";
 
+export type DragonElement =
+    | "infernal"
+    | "ocean"
+    | "mountain"
+    | "cloud"
+    | "hextech"
+    | "chemtech";
+
 export type ObjectiveTimer = {
     kind: ObjectiveKind;
+    /** Elemental dragons only, once the game data says which one is next. */
+    element?: DragonElement;
     /** Game time of the spawn, in seconds. */
     spawnsAt: number;
     /** Seconds until the spawn; 0 once it is up. */
@@ -49,6 +59,23 @@ const TIMED_MODES: ReadonlySet<string> = new Set(["CLASSIC", "PRACTICETOOL"]);
 
 /** "Name#TAG" → "name". Events and scoreboard rows do not always agree on the tag. */
 const nameKey = (name: string) => name.split("#")[0]!.trim().toLowerCase();
+
+/** Both spellings the client uses: map terrains and `DragonType`. */
+const ELEMENTS: ReadonlyMap<string, DragonElement> = new Map([
+    ["infernal", "infernal"],
+    ["fire", "infernal"],
+    ["ocean", "ocean"],
+    ["water", "ocean"],
+    ["mountain", "mountain"],
+    ["earth", "mountain"],
+    ["cloud", "cloud"],
+    ["air", "cloud"],
+    ["hextech", "hextech"],
+    ["chemtech", "chemtech"],
+]);
+
+const elementOf = (name: string | undefined) =>
+    ELEMENTS.get(name?.toLowerCase() ?? "");
 
 /** The team of a named player, or undefined when the name is not on the scoreboard. */
 function teamOf(name: string | undefined, players: LivePlayer[]) {
@@ -94,6 +121,7 @@ function dragonTimer(
     events: LiveGameEvent[],
     players: LivePlayer[],
     now: number,
+    terrain: string,
 ) {
     const kills = events
         .filter((e) => e.name === "DragonKill")
@@ -117,7 +145,13 @@ function dragonTimer(
     if (most >= DRAGONS_FOR_SOUL || kills.length >= 2 * DRAGONS_FOR_SOUL - 1)
         return elder();
     if (most + unknown >= DRAGONS_FOR_SOUL) return null;
-    return timer("dragon", last.time + OBJECTIVE_TIMES.dragonRespawn, now);
+    return {
+        ...timer("dragon", last.time + OBJECTIVE_TIMES.dragonRespawn, now),
+        // The map takes the element of the third dragon once the second one
+        // dies, and every later elemental dragon has that element too. The
+        // client does not report the first two before they are killed.
+        element: elementOf(terrain) ?? elementOf(kills[2]?.dragonType),
+    };
 }
 
 /** The next monster in the Baron pit: Voidgrubs, then Rift Herald, then Baron. */
@@ -146,7 +180,12 @@ export function objectiveTimers(game: LiveAllGameData): ObjectiveTimer[] {
     )
         return [];
     return [
-        dragonTimer(game.events, game.allPlayers, data.gameTime),
+        dragonTimer(
+            game.events,
+            game.allPlayers,
+            data.gameTime,
+            data.mapTerrain,
+        ),
         baronPitTimer(game.events, data.gameTime),
     ].filter((t): t is ObjectiveTimer => t !== null);
 }

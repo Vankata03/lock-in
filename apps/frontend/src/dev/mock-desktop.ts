@@ -402,7 +402,15 @@ function liveGame() {
                 },
             ],
         },
-        gameData: { gameTime: 845, gameMode: "CLASSIC", mapNumber: 11 },
+        gameData: {
+            gameTime: 845,
+            gameMode: "CLASSIC",
+            mapNumber: 11,
+            // `&terrain=Ocean` shows the timer icon of another dragon.
+            mapTerrain:
+                new URLSearchParams(location.search).get("terrain") ??
+                "Default",
+        },
     };
 }
 

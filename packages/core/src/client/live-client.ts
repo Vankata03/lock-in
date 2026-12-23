@@ -69,6 +69,8 @@ export type LiveGameData = {
     gameTime: number;
     gameMode: string;
     mapNumber: number;
+    /** Element of the map, e.g. "Infernal"; "Default" before it changes (needs live check). */
+    mapTerrain: string;
 };
 
 /**
@@ -186,6 +188,7 @@ export function sanitizeGameData(raw: unknown): LiveGameData | null {
         gameTime: num(raw.gameTime),
         gameMode: str(raw.gameMode),
         mapNumber: num(raw.mapNumber),
+        mapTerrain: str(raw.mapTerrain),
     };
 }
 

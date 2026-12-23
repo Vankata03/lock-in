@@ -67,6 +67,7 @@ describe("sanitizeAllGameData", () => {
             gameTime: 812.4,
             gameMode: "CLASSIC",
             mapNumber: 11,
+            mapTerrain: "Default",
         });
         expect(data.events).toEqual([
             { id: 0, name: "GameStart", time: 0.05 },
@@ -182,14 +183,20 @@ describe("single endpoint sanitizers", () => {
         ]);
     });
 
-    test("gamestats keeps only time, mode and map", () => {
+    test("gamestats keeps only time, mode, map and terrain", () => {
         expect(
             sanitizeGameData({
                 gameTime: 1,
                 gameMode: "ARAM",
                 mapNumber: 12,
-                mapTerrain: "x",
+                mapTerrain: "Default",
+                other: "x",
             }),
-        ).toEqual({ gameTime: 1, gameMode: "ARAM", mapNumber: 12 });
+        ).toEqual({
+            gameTime: 1,
+            gameMode: "ARAM",
+            mapNumber: 12,
+            mapTerrain: "Default",
+        });
     });
 });
