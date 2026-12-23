@@ -3,6 +3,7 @@ import { PoolComfortSync } from "./pool-comfort/PoolComfortSync";
 import { OverlayLauncher } from "./overlay/OverlayLauncher";
 import { ChampSelectPanel } from "./champ-select/ChampSelectPanel";
 import { DataFreshnessSync } from "./data-freshness/DataFreshnessSync";
+import { MayhemSync } from "./mayhem/MayhemSync";
 import { DecisionLogSync } from "./decision-log/DecisionLogSync";
 import { Icon } from "solid-heroicons";
 import {
@@ -32,6 +33,7 @@ import { formatDistance } from "date-fns";
 import { BuildsView } from "./components/views/builds/BuildsView";
 import { MatchupView } from "./components/views/matchup/MatchupView";
 import { MyGamesView } from "./components/views/games/MyGamesView";
+import { MayhemView } from "./components/views/mayhem/MayhemView";
 import { useDraftView } from "./contexts/DraftViewContext";
 import { useUser } from "./contexts/UserContext";
 import { useDataset } from "./contexts/DatasetContext";
@@ -211,6 +213,11 @@ const App: Component = () => {
                                 >
                                     <MyGamesView />
                                 </Match>
+                                <Match
+                                    when={currentDraftView().type === "mayhem"}
+                                >
+                                    <MayhemView />
+                                </Match>
                             </Switch>
                         </div>
                     </Match>
@@ -226,9 +233,12 @@ const App: Component = () => {
             // Fork: builds hold the Coachless WPA panel, so always show them.
             { label: "Builds", value: "builds" },
             { label: "Matchup", value: "matchup" },
-            // The game store exists only in the desktop app.
+            // The game store and the Mayhem data need the desktop app.
             ...(isDesktop
-                ? [{ label: "My games", value: "games" } as const]
+                ? ([
+                      { label: "My games", value: "games" },
+                      { label: "Mayhem", value: "mayhem" },
+                  ] as const)
                 : []),
         ] as const;
 
@@ -262,6 +272,7 @@ const App: Component = () => {
             <OverlayLauncher />
             <DataFreshnessSync />
             <DecisionLogSync />
+            <MayhemSync />
             <Dialog open={showFAQ()} onOpenChange={setShowFAQ}>
                 <FAQDialog />
             </Dialog>

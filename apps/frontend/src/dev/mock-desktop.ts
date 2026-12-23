@@ -1,7 +1,8 @@
 // Dev-only stand-in for the Tauri backend, used to take screenshots of the
 // desktop-only views in a plain browser. Loaded from the entry points only
 // when the dev server runs and the URL carries `?mock`. Never bundled into a
-// production build. Every value here is made-up sample data.
+// production build. Every value here is made-up sample data, except in the
+// Mayhem view: its statistics are downloaded from the public dataset.
 import { mockIPC } from "@tauri-apps/api/mocks";
 import { startReplay } from "./replay";
 
@@ -294,6 +295,36 @@ function snapshot() {
     };
 }
 
+/**
+ * Scene "mayhem": a champion taken and four on the bench. `&cards` shows the
+ * moment before that, with the champion cards still open.
+ */
+function mayhemSession() {
+    const choosing = new URLSearchParams(location.search).has("cards");
+    const base = champSelectSession();
+    return {
+        ...base,
+        actions: [],
+        bans: { myTeamBans: [], numBans: 0, theirTeamBans: [] },
+        benchChampionIds: undefined,
+        benchEnabled: true,
+        benchChampions: (choosing ? [] : [10, 99, 1, 86]).map((championId) => ({
+            championId,
+            isPriority: false,
+        })),
+        myTeam: [64, 103, 222, 412, 157].map((championId, i) => ({
+            ...base.myTeam[i]!,
+            assignedPosition: "",
+            championId: choosing ? 0 : championId,
+        })),
+        theirTeam: [],
+        timer: { ...base.timer, phase: "FINALIZATION" },
+    };
+}
+
+const MAYHEM_DATA = "https://raw.githubusercontent.com/czgreat/aramhex-data";
+const fetchJson = async (url: string) => (await fetch(url)).json();
+
 /** Sample match history: mostly Jinx and Aphelios, slowly improving. */
 function gameRecords() {
     const champions = [222, 523, 222, 498, 222, 523, 145, 412];
@@ -418,9 +449,12 @@ function handle(cmd: string, args: Record<string, unknown>) {
     const scene = sceneName() === "myturn" ? "champselect" : sceneName();
     switch (cmd) {
         case "get_champ_select_session":
+            if (scene === "mayhem") return mayhemSession();
             return scene === "champselect" ? champSelectSession() : null;
         case "get_gameflow_phase":
-            return scene === "champselect" ? "ChampSelect" : "None";
+            return scene === "champselect" || scene === "mayhem"
+                ? "ChampSelect"
+                : "None";
         case "get_current_summoner":
             return {
                 accountId: "1",
@@ -437,7 +471,28 @@ function handle(cmd: string, args: Record<string, unknown>) {
             return null;
         case "lcu_ws_status":
             return false;
+        case "mayhem_latest":
+            return fetchJson(`${MAYHEM_DATA}/main/latest.json`);
+        case "mayhem_table":
+            return fetchJson(
+                `${MAYHEM_DATA}/data-v${args.seq}/patches/${args.patch}/normal/${args.table}.json`,
+            );
         case "lcu_get":
+            if (scene === "mayhem") {
+                const path = String(args.path);
+                if (path === "lol-gameflow/v1/session")
+                    return {
+                        phase: "ChampSelect",
+                        gameData: {
+                            gameId: GAME_ID,
+                            isCustomGame: false,
+                            queue: { id: 2400, mapId: 12 },
+                        },
+                        map: { id: 12 },
+                    };
+                if (path.endsWith("subset-champion-list")) return [222, 10];
+                return null;
+            }
             return scene === "ingame" &&
                 String(args.path) === "lol-gameflow/v1/session"
                 ? { phase: "InProgress", gameData: { gameId: GAME_ID } }

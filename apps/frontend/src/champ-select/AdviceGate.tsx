@@ -1,4 +1,5 @@
 import { ParentComponent, Show } from "solid-js";
+import { useDraftView } from "../contexts/DraftViewContext";
 import { useChampSelectQueue } from "./useChampSelectQueue";
 
 /** "Advice is off in <queue>" when the current champion select gets no advice. */
@@ -12,13 +13,29 @@ export function adviceOffText(label: string) {
  */
 export const AdviceGate: ParentComponent = (props) => {
     const queue = useChampSelectQueue();
+    const { setCurrentDraftView } = useDraftView();
     return (
         <Show
             when={queue()?.adviceEnabled !== false}
             fallback={
                 <div class="card flex-1 grid place-items-center px-6 py-10 text-center text-sm text-neutral-400">
-                    {adviceOffText(queue()!.label)}. The draft board still
-                    follows the client.
+                    <Show
+                        when={queue()!.kind === "mayhem"}
+                        fallback={`${adviceOffText(queue()!.label)}. The draft board still follows the client.`}
+                    >
+                        <p>
+                            Win rates and builds for this mode are in{" "}
+                            <button
+                                class="font-medium text-amber-300 underline-offset-2 hover:underline"
+                                onClick={() =>
+                                    setCurrentDraftView({ type: "mayhem" })
+                                }
+                            >
+                                Mayhem
+                            </button>
+                            .
+                        </p>
+                    </Show>
                 </div>
             }
         >

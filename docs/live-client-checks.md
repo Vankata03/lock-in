@@ -59,14 +59,24 @@ The client-data features were built and tested against hand-written fixtures onl
 
 ## Overlay options and timers (ADR 0004)
 
-- [ ] `lol-gameflow/v1/session` answers during the game with the same `gameData.gameId` as the lock-in snapshot, so the next-item options appear on Tab.
-- [ ] The options move on after an item is finished, and the remaining gold matches the in-game shop.
-- [ ] `DragonKill` events carry `DragonType` (`"Elder"` for the Elder Dragon) and a `KillerName` that matches a scoreboard name with or without the tag.
-- [ ] Each Voidgrub gives one `HordeKill` event. If not, the timer shows Voidgrubs as up until 14:45.
-- [ ] `gameData.mapTerrain` changes from `"Default"` to the element (`"Infernal"`, `"Ocean"`, ...) after the second dragon dies, and the dragon icon in the timer panel changes with it.
-- [ ] The timers match the game: dragon 5:00 after a kill, Elder 6:00 after the soul dragon, Baron 6:00 after a kill.
-- [ ] The `gameMode` of ranked and normal games is `CLASSIC`, and Swiftplay reports something else.
-- [ ] The default panel places do not cover the minimap, the scoreboard or the item shop.
+Checked by the owner in live games (reported 2026-12-23).
+
+- [x] `lol-gameflow/v1/session` answers during the game with the same `gameData.gameId` as the lock-in snapshot, so the next-item options appear on Tab.
+- [x] The options move on after an item is finished, and the remaining gold matches the in-game shop.
+- [x] `DragonKill` events carry `DragonType` (`"Elder"` for the Elder Dragon) and a `KillerName` that matches a scoreboard name with or without the tag.
+- [x] Each Voidgrub gives one `HordeKill` event. If not, the timer shows Voidgrubs as up until 14:45.
+- [x] `gameData.mapTerrain` changes from `"Default"` to the element (`"Infernal"`, `"Ocean"`, ...) after the second dragon dies, and the dragon icon in the timer panel changes with it.
+- [x] The timers match the game: dragon 5:00 after a kill, Elder 6:00 after the soul dragon, Baron 6:00 after a kill.
+- [x] The `gameMode` of ranked and normal games is `CLASSIC`, and Swiftplay reports something else.
+- [x] The default panel places do not cover the minimap, the scoreboard or the item shop.
+
+## ARAM: Mayhem (ADR 0005)
+
+- [ ] A Mayhem champion select reports queue 2400 (or 2401, 2403, 2405) and opens the Mayhem view.
+- [ ] `benchChampions` holds `{championId, isPriority}` entries, and the Player's `championId` changes after a swap or reroll. The field name comes from recordings in which the bench was empty.
+- [ ] `lol-lobby-team-builder/champ-select/v1/subset-champion-list` returns the champion cards while they are open.
+- [ ] Apply spells works with Mark (32), and Flash stays on its key.
+- [ ] The item set shows in the Mayhem shop, including items that exist only there (126697, 123430, 124011).
 
 ## Decision log (W6)
 

@@ -40,7 +40,16 @@ describe("classifyQueue", () => {
     test("Arena queue 1710 and the maps alone are enough", () => {
         expect(classifyQueue(1710, undefined, false).kind).toBe("arena");
         expect(classifyQueue(undefined, 30, false).kind).toBe("arena");
-        expect(classifyQueue(2400, 12, false).kind).toBe("aram");
+        expect(classifyQueue(undefined, 12, false).kind).toBe("aram");
+    });
+
+    test("Mayhem is its own kind, without Draft or Build Advice", () => {
+        expect(classifyQueue(2400, 12, false)).toEqual({
+            kind: "mayhem",
+            adviceEnabled: false,
+        });
+        expect(classifyQueue(2450, 12, false).kind).toBe("aram");
+        expect(classifyQueue(2400, 12, true).kind).toBe("custom");
     });
 
     test("custom wins over the map", () => {

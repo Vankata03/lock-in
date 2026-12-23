@@ -12,6 +12,10 @@ The 4–5 ADC champions the Player is willing to pick in a given game. Draft rec
 
 Pick and ban suggestions given during champion select. They are re-ranked every time a champion is picked or banned, by either team. Draft Advice covers only the Player's own pick and bans, never picks for teammates.
 
+## Bench Advice
+
+How the champions the Player can take in ARAM or ARAM: Mayhem compare: the Player's current champion against those on the bench, by win rate and tier in that mode. It covers every champion, not only the Champion Pool, and is separate from Draft Advice.
+
 ## Build Advice
 
 Rune, summoner spell and item suggestions. Build Advice is given twice: once in champion select, for the runes, summoner spells and starting plan, and again in game, when items are re-ranked against what the enemy team has actually built.

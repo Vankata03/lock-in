@@ -5,7 +5,9 @@ export type LolChampSelectChampSelectSession = {
     allowLockedEvents: boolean;
     allowSkinSelection: boolean;
     bans: LolChampSelectChampSelectBans;
-    benchChampionIds: number[];
+    /** Older clients; current ones send `benchChampions`. */
+    benchChampionIds?: number[];
+    benchChampions?: { championId: number; isPriority: boolean }[];
     benchEnabled: boolean;
     boostableSkinCount: number;
     chatDetails: LolChampSelectChampSelectChatRoomDetails;

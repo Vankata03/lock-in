@@ -12,6 +12,7 @@ mod lcu_record;
 mod lcu_ws;
 mod live_client;
 mod local_store;
+mod mayhem;
 mod opgg;
 mod overlay;
 
@@ -287,6 +288,8 @@ fn main() {
             lcu_ws::lcu_ws_status,
             benchmarks::benchmark_page,
             opgg::opgg_matchup,
+            mayhem::mayhem_latest,
+            mayhem::mayhem_table,
             overlay::overlay_open,
             overlay::overlay_close,
             overlay::overlay_status,

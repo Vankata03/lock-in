@@ -187,7 +187,12 @@ export const ChampSelectPanel: Component = () => {
                                 .
                             </span>
                         </Show>
-                        <Show when={queue()?.adviceEnabled === false}>
+                        <Show
+                            when={
+                                queue()?.adviceEnabled === false &&
+                                queue()?.kind !== "mayhem"
+                            }
+                        >
                             <span
                                 class="inline-flex items-center h-7 rounded-sm px-2.5 text-sm border border-line-strong text-neutral-300"
                                 data-testid="advice-off"
