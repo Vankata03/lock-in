@@ -23,7 +23,7 @@ function DialogOverlay(props: ComponentProps<typeof DialogPrimitives.Overlay>) {
         <DialogPrimitives.Overlay
             {...props}
             class={cn(
-                "fixed inset-0 bg-black/70 transition-colors",
+                "fixed inset-0 bg-[rgb(10_14_20/0.6)] transition-colors",
                 props.class,
             )}
         />
@@ -41,13 +41,13 @@ export function DialogContent(
             <DialogPrimitives.Content
                 {...props}
                 class={cn(
-                    "fixed z-50 grid w-full gap-4 rounded-lg bg-primary p-5 max-w-lg border border-line-strong shadow-[0_24px_64px_-16px_rgba(0,0,0,0.95)] max-h-[calc(100%-4rem)] overflow-y-auto animate-dialog-leave ui-expanded:animate-dialog-enter",
+                    "fixed z-50 grid w-full gap-4 pop rounded-3xl p-6 max-w-lg max-h-[calc(100%-4rem)] overflow-y-auto animate-dialog-leave ui-expanded:animate-dialog-enter",
                     props.class,
                 )}
             >
                 {props.children}
                 <Show when={props.canClose ?? true}>
-                    <DialogPrimitives.CloseButton class="absolute right-3 top-3 grid place-items-center h-8 w-8 rounded-sm text-neutral-400 transition-colors hover:bg-white/[0.07] hover:text-neutral-100 disabled:pointer-events-none">
+                    <DialogPrimitives.CloseButton class="absolute right-3 top-3 grid place-items-center h-8 w-8 rounded-full text-neutral-400 transition-colors hover:bg-white/[0.07] hover:text-neutral-100 disabled:pointer-events-none">
                         <Icon path={xMark} class="h-[18px]" />
                     </DialogPrimitives.CloseButton>
                 </Show>
@@ -91,7 +91,7 @@ export function DialogTitle(
         <DialogPrimitives.Title
             {...props}
             class={cn(
-                "text-lg font-semibold leading-tight text-neutral-50",
+                "text-xl font-bold leading-tight text-neutral-50",
                 props.class,
             )}
         >

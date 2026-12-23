@@ -188,7 +188,7 @@ export function Pick(props: Props) {
                         style={{
                             filter:
                                 pick().role !== undefined
-                                    ? "drop-shadow(2px 0 0 #121820) drop-shadow(-2px 0 0 #121820) drop-shadow(0 2px 0 #121820) drop-shadow(0 -2px 0 #121820)"
+                                    ? "drop-shadow(2px 0 0 #141b25) drop-shadow(-2px 0 0 #141b25) drop-shadow(0 2px 0 #141b25) drop-shadow(0 -2px 0 #141b25)"
                                     : undefined,
                         }}
                     />
@@ -211,21 +211,12 @@ export function Pick(props: Props) {
                 as="div"
                 class="group/pick min-h-0 relative overflow-hidden cursor-pointer transition-colors duration-150 hover:bg-white/[0.03]"
                 classList={{
-                    "flex-1": props.variant !== "strip",
-                    "h-full min-w-0 rounded-md bg-surface after:absolute after:inset-0 after:z-[2] after:rounded-md after:pointer-events-none after:shadow-[inset_0_0_0_1px_var(--color-line)]":
+                    "flex-1 card after:absolute after:inset-0 after:z-[1] after:rounded-[inherit] after:pointer-events-none after:shadow-[inset_0_1px_0_rgb(255_255_255/0.22),inset_0_0_0_1px_rgb(255_255_255/0.1)]":
+                        props.variant !== "strip",
+                    "h-full min-w-0 card after:absolute after:inset-0 after:z-[2] after:rounded-[inherit] after:pointer-events-none after:shadow-[inset_0_1px_0_rgb(255_255_255/0.22),inset_0_0_0_1px_rgb(255_255_255/0.1)]":
                         props.variant === "strip",
-                    "bg-amber-300/[0.07]! after:absolute after:inset-0 after:z-[1] after:pointer-events-none":
-                        isSelected() && props.variant !== "strip",
-                    "after:shadow-[inset_3px_0_0_var(--color-amber-300),inset_0_0_0_1px_color-mix(in_srgb,var(--color-amber-300)_55%,transparent)]":
-                        isSelected() &&
-                        props.variant !== "strip" &&
-                        !props.mirror,
-                    "after:shadow-[inset_-3px_0_0_var(--color-amber-300),inset_0_0_0_1px_color-mix(in_srgb,var(--color-amber-300)_55%,transparent)]":
-                        isSelected() &&
-                        props.variant !== "strip" &&
-                        !!props.mirror,
-                    "bg-amber-300/[0.07]! after:shadow-[inset_0_0_0_2px_var(--color-amber-300)]!":
-                        isSelected() && props.variant === "strip",
+                    "after:shadow-[inset_0_0_0_3px_var(--color-amber-300)]!":
+                        isSelected(),
                 }}
                 onClick={() => select(props.team, props.index)}
                 onMouseOver={onMouseOver}
@@ -267,7 +258,7 @@ export function Pick(props: Props) {
                                                 pick().hover,
                                         }}
                                         style={{
-                                            "background-image": `linear-gradient(${props.mirror ? 270 : 90}deg, rgba(18, 24, 32, 0.95) 0%, rgba(18, 24, 32, 0.7) 26%, rgba(18, 24, 32, 0.05) 62%, rgba(18, 24, 32, 0.25) 100%),
+                                            "background-image": `linear-gradient(${props.mirror ? 270 : 90}deg, rgba(20, 27, 37, 0.95) 0%, rgba(20, 27, 37, 0.7) 26%, rgba(20, 27, 37, 0.05) 62%, rgba(20, 27, 37, 0.25) 100%),
                                             url(https://ddragon.leagueoflegends.com/cdn/img/champion/centered/${
                                                 champion()!.id ===
                                                 "Fiddlesticks"
@@ -324,7 +315,7 @@ export function Pick(props: Props) {
                     <Show when={!champion()}>
                         <div class="absolute inset-0 flex flex-col items-center justify-center gap-1 px-2 text-center">
                             <span
-                                class="display text-xl text-neutral-500 transition-colors"
+                                class="text-base font-semibold text-neutral-400 transition-colors"
                                 classList={{
                                     "text-neutral-100!": isSelected(),
                                 }}
@@ -347,7 +338,7 @@ export function Pick(props: Props) {
                                         pick().hover,
                                 }}
                                 style={{
-                                    "background-image": `linear-gradient(180deg, rgba(18, 24, 32, 0) 35%, rgba(18, 24, 32, 0.75) 68%, rgba(18, 24, 32, 0.98) 100%),
+                                    "background-image": `linear-gradient(180deg, rgba(20, 27, 37, 0) 35%, rgba(20, 27, 37, 0.75) 68%, rgba(20, 27, 37, 0.98) 100%),
                                     url(https://ddragon.leagueoflegends.com/cdn/img/champion/loading/${
                                         champion()!.id === "Fiddlesticks"
                                             ? "FiddleSticks"
@@ -376,13 +367,6 @@ export function Pick(props: Props) {
                             </div>
                         </>
                     </Show>
-                    <span
-                        class="absolute inset-x-0 bottom-0 h-0.5 z-[1]"
-                        classList={{
-                            "bg-ally/70": props.team === "ally",
-                            "bg-opponent/70": props.team === "opponent",
-                        }}
-                    />
                 </Show>
 
                 <PickOptions team={props.team} index={props.index} />

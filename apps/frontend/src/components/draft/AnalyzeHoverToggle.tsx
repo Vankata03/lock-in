@@ -21,7 +21,7 @@ export function AnalyzeHoverToggle() {
                 buttonVariants({ variant: "secondary", size: "icon" }),
                 "h-8 w-8",
                 analyzeHovers() &&
-                    "text-amber-200 bg-amber-300/10 border-amber-300/25 hover:bg-amber-300/15",
+                    "text-amber-200 bg-amber-300/20 hover:bg-amber-300/25",
                 !analyzeHovers() && "text-neutral-500",
             )}
         >

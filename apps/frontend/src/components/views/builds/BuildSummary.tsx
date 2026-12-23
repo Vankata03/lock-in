@@ -72,7 +72,7 @@ export const BuildSummary: Component<{
     };
 
     return (
-        <section class="rounded-lg border border-line-strong bg-primary">
+        <section class="card">
             <div class="flex flex-wrap items-center gap-x-6 gap-y-3 px-3 pt-4 sm:px-5 sm:pt-5">
                 <div class="flex items-center gap-3.5 min-w-0">
                     <ChampionIcon
@@ -206,7 +206,7 @@ const SlotGroup: Component<{
 }> = (props) => (
     <div
         class={cn(
-            "min-w-0 basis-full sm:basis-auto rounded-lg border border-line bg-black/20 px-2 pt-2 pb-2",
+            "min-w-0 basis-full sm:basis-auto rounded-lg bg-black/15 px-3 pt-2 pb-2",
             props.grow && "flex-1",
         )}
     >

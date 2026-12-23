@@ -1,6 +1,7 @@
 import { For, Show } from "solid-js";
 import { ratingToWinrate } from "@lockin/core/src/rating/ratings";
 import { Team } from "@lockin/core/src/models/Team";
+import { Lead } from "../components/common/Lead";
 import { CountUp } from "../components/CountUp";
 import { BanRow } from "../components/draft/BanRow";
 import { DamageDistributionBar } from "../components/draft/DamageDistributionBar";
@@ -16,120 +17,135 @@ import {
 import { useWinChanceShown } from "../champ-select/useChampSelectQueue";
 import { useDraftAnalysis } from "../contexts/DraftAnalysisContext";
 import { tooltip } from "../directives/tooltip";
-import { getRatingClass } from "../utils/rating";
-import { capitalize } from "../utils/strings";
 import { cn } from "../utils/style";
 // eslint-disable-next-line
 tooltip;
 
 /**
- * Top band of the desktop layout: each team as five tall portrait cards,
- * like the client's loading screen, with the workspace full width below.
+ * Top band of the desktop layout: the win chance in the middle, laid out like
+ * the overlay's gold totals, with each team's name, bans and five portraits
+ * on its side.
  */
 export function DraftStrips() {
     return (
         <section
-            class="shrink-0 grid gap-1.5"
-            style={{
-                "grid-template-columns": "minmax(0, 1fr) auto minmax(0, 1fr)",
-            }}
+            class="shrink-0 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-x-4 gap-y-2"
             aria-label="Draft board"
         >
-            <TeamStrip team="ally" />
-            <div
-                class="flex items-center justify-center px-1"
-                aria-hidden="true"
-            >
-                <span class="display text-lg text-neutral-500">vs</span>
+            <TeamHeader team="ally" />
+            <WinChancePill />
+            <TeamHeader team="opponent" />
+            <div class="col-span-3 grid grid-cols-2 gap-6">
+                <TeamPortraits team="ally" />
+                <TeamPortraits team="opponent" />
             </div>
-            <TeamStrip team="opponent" />
         </section>
     );
 }
 
-function TeamStrip(props: { team: Team }) {
-    const { allyDraftAnalysis, opponentDraftAnalysis } = useDraftAnalysis();
-    const winChanceShown = useWinChanceShown();
+/** A smaller difference, in points, counts as even. */
+const EVEN_POINTS = 0.2;
 
-    const rating = () =>
-        props.team === "ally"
-            ? allyDraftAnalysis()?.totalRating
-            : opponentDraftAnalysis()?.totalRating;
-    const winrate = () => (rating() ? ratingToWinrate(rating()!) : 0.5);
+function WinChancePill() {
+    const { allyDraftAnalysis, opponentDraftAnalysis } = useDraftAnalysis();
+    const shown = useWinChanceShown();
+    const chance = (rating: number | undefined) =>
+        rating ? ratingToWinrate(rating) : 0.5;
+    const ally = () => chance(allyDraftAnalysis()?.totalRating);
+    const enemy = () => chance(opponentDraftAnalysis()?.totalRating);
+    const lead = () => (ally() - enemy()) * 100;
+    const side = () => {
+        if (Math.abs(lead()) < EVEN_POINTS) return undefined;
+        return lead() > 0 ? "left" : "right";
+    };
+    const percent = (value: number) => `${(value * 100).toFixed(1)}%`;
+
+    return (
+        <Show
+            when={shown()}
+            fallback={
+                <span class="self-center px-3 text-lg font-semibold text-neutral-400">
+                    vs
+                </span>
+            }
+        >
+            <div
+                class="card grid h-11 grid-cols-[1fr_auto_1fr] items-center gap-3.5 rounded-full! px-5 text-2xl font-bold tnum"
+                // @ts-ignore
+                use:tooltip={{
+                    content: (
+                        <>
+                            Estimated win chance of your team and the enemy
+                            team, with the difference in points between them
+                        </>
+                    ),
+                }}
+            >
+                <span class="text-right text-ally">
+                    <span class="sr-only">Your team, win chance </span>
+                    <CountUp value={ally()} formatFn={percent} />
+                </span>
+                <div class="min-w-16 rounded-full bg-white/[0.14] text-sm leading-6 text-neutral-50">
+                    <Lead
+                        side={side()}
+                        color={
+                            lead() > 0
+                                ? "var(--color-ally)"
+                                : "var(--color-opponent)"
+                        }
+                    >
+                        {Math.abs(lead()).toFixed(1)}
+                    </Lead>
+                </div>
+                <span class="text-opponent">
+                    <span class="sr-only">Enemy team, win chance </span>
+                    <CountUp value={enemy()} formatFn={percent} />
+                </span>
+            </div>
+        </Show>
+    );
+}
+
+function TeamHeader(props: { team: Team }) {
     const mirror = () => props.team === "opponent";
 
     return (
-        <div class="card relative overflow-hidden flex flex-col min-w-0">
-            <DamageDistributionBar team={props.team} />
-            <div
-                class="shrink-0 h-10 flex items-center justify-between gap-3 px-2.5"
-                classList={{ "flex-row-reverse": mirror() }}
-            >
-                <ContextMenu>
-                    <ContextMenuTrigger
-                        as="div"
-                        class="flex items-center gap-2 min-w-0"
-                        classList={{ "flex-row-reverse": mirror() }}
-                    >
-                        <span
-                            class="h-3.5 w-1 rounded-full shrink-0"
-                            classList={{
-                                "bg-ally": props.team === "ally",
-                                "bg-opponent": props.team === "opponent",
-                            }}
-                        />
-                        <span class="text-sm font-medium text-neutral-200 truncate">
-                            {props.team === "ally" ? "Your team" : "Enemy team"}
-                        </span>
-                        <Show when={winChanceShown()}>
-                            <span
-                                class="flex items-baseline"
-                                // @ts-ignore
-                                use:tooltip={{
-                                    content: (
-                                        <>
-                                            {capitalize(props.team)} estimated
-                                            winrate
-                                        </>
-                                    ),
-                                }}
-                            >
-                                <span class="sr-only">
-                                    Estimated win chance
-                                </span>
-                                <CountUp
-                                    value={winrate()}
-                                    formatFn={(value) =>
-                                        `${(value * 100).toFixed(1)}%`
-                                    }
-                                    class={`${getRatingClass(
-                                        rating() ?? 0,
-                                    )} display tnum text-2xl transition-colors duration-500`}
-                                />
-                            </span>
-                        </Show>
-                        <span class="relative w-7 h-7 shrink-0">
-                            <TeamOptions
-                                team={props.team}
-                                class="top-0 right-0"
-                            />
-                        </span>
-                    </ContextMenuTrigger>
-                    <TeamOptionsContextMenuContent team={props.team} />
-                </ContextMenu>
-                <div
-                    class="flex items-center gap-2 min-w-0"
+        <div
+            class="flex min-w-0 items-center justify-between gap-3 px-1"
+            classList={{ "flex-row-reverse": mirror() }}
+        >
+            <ContextMenu>
+                <ContextMenuTrigger
+                    as="div"
+                    class="flex items-center gap-1 min-w-0"
                     classList={{ "flex-row-reverse": mirror() }}
                 >
-                    <span class="text-xs text-neutral-500 shrink-0">Bans</span>
-                    <BanRow
-                        team={props.team}
-                        class={cn("min-w-0", mirror() && "flex-row-reverse")}
-                    />
-                </div>
-            </div>
+                    <span class="truncate text-lg font-bold text-neutral-50">
+                        {props.team === "ally" ? "Your team" : "Enemy team"}
+                    </span>
+                    <TeamOptions team={props.team} class="static shrink-0" />
+                </ContextMenuTrigger>
+                <TeamOptionsContextMenuContent team={props.team} />
+            </ContextMenu>
             <div
-                class="grid grid-cols-5 gap-1 px-1.5 pb-1.5"
+                class="flex items-center gap-2 min-w-0"
+                classList={{ "flex-row-reverse": mirror() }}
+            >
+                <span class="text-sm text-neutral-300 shrink-0">Bans</span>
+                <BanRow
+                    team={props.team}
+                    class={cn("min-w-0", mirror() && "flex-row-reverse")}
+                />
+            </div>
+        </div>
+    );
+}
+
+function TeamPortraits(props: { team: Team }) {
+    return (
+        <div class="flex min-w-0 flex-col gap-2">
+            <div
+                class="grid grid-cols-5 gap-2"
                 style={{ height: "clamp(8rem, 22vh, 12rem)" }}
             >
                 <For each={[0, 1, 2, 3, 4]}>
@@ -137,6 +153,9 @@ function TeamStrip(props: { team: Team }) {
                         <Pick team={props.team} index={index} variant="strip" />
                     )}
                 </For>
+            </div>
+            <div class="relative h-1 overflow-hidden rounded-full empty:hidden">
+                <DamageDistributionBar team={props.team} />
             </div>
         </div>
     );

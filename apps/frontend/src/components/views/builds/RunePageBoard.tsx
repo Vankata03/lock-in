@@ -189,14 +189,14 @@ export const RunePageBoard: Component<Props> = (props) => {
                     when={changes() > 0}
                     fallback={
                         <span
-                            class="font-body text-[11px] rounded-sm bg-amber-400/10 text-amber-300 px-2 py-0.5"
+                            class="font-body text-[11px] rounded-full bg-amber-400/10 text-amber-300 px-2 py-0.5"
                             title={`★ marks the best WPA in each row among runes with ${RUNE_MIN_GAMES.toLocaleString()}+ games. Click any rune to swap it.`}
                         >
                             ★ Best WPA page
                         </span>
                     }
                 >
-                    <span class="font-body text-[11px] rounded-sm bg-sky-500/15 text-sky-200 px-2 py-0.5">
+                    <span class="font-body text-[11px] rounded-full bg-sky-500/15 text-sky-200 px-2 py-0.5">
                         Custom · {changes()} change{changes() === 1 ? "" : "s"}
                     </span>
                     <button
@@ -229,7 +229,7 @@ export const RunePageBoard: Component<Props> = (props) => {
                         <span>Rune data failed: {String(props.error)}</span>
                         <Show when={props.keystoneChosen}>
                             <button
-                                class="rounded-md border border-neutral-600 bg-neutral-800 px-2.5 py-1 text-neutral-100 hover:bg-neutral-700"
+                                class="rounded-full bg-white/[0.1] px-2.5 py-1 text-neutral-100 hover:bg-white/[0.17]"
                                 onClick={() => props.onResetKeystone()}
                             >
                                 Back to the best keystone
@@ -515,7 +515,7 @@ const TreeCard: Component<{
     tabs?: JSX.Element;
     children: JSX.Element;
 }> = (props) => (
-    <div class="w-[15rem] rounded-lg border border-neutral-800 bg-surface overflow-hidden flex flex-col">
+    <div class="w-[15rem] card rounded-xl overflow-hidden flex flex-col">
         <div
             class="flex flex-col gap-2 px-3 pt-2.5 pb-2 shrink-0 border-b"
             style={{
@@ -590,7 +590,7 @@ const Row: Component<{
             class="absolute -left-[15px] top-4 w-[9px] h-[9px] rounded-full border-2"
             style={{
                 "border-color": props.accent,
-                background: props.filled ? props.accent : "#151515",
+                background: props.filled ? props.accent : "#1a222d",
             }}
         />
         {props.children}
@@ -677,7 +677,7 @@ const RuneCell: Component<{
                             ? {
                                   "box-shadow": `0 0 0 2px ${props.accent}, 0 0 12px ${props.accent}66`,
                                   background: props.shard
-                                      ? "#262626"
+                                      ? "#2f3a49"
                                       : undefined,
                               }
                             : undefined

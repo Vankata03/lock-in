@@ -56,10 +56,10 @@ export const SwapHints: Component = () => {
                         swap.before.enemyPicksBefore;
                     return (
                         <div
-                            class="rounded-sm border-l-2 border-pos bg-pos/[0.06] px-3 py-2 text-xs text-neutral-300"
+                            class="rounded-lg bg-pos/[0.12] px-3 py-2 text-xs text-neutral-300"
                             data-testid="swap-hint"
                         >
-                            <span class="font-semibold text-sky-200">
+                            <span class="font-semibold text-pos">
                                 Pick order swap offered by your{" "}
                                 {lane(swap.otherSlotIndex)}
                             </span>
@@ -97,10 +97,10 @@ export const SwapHints: Component = () => {
             <For each={offers().trades}>
                 {(trade) => (
                     <div
-                        class="flex items-center gap-2 rounded-sm border-l-2 border-pos bg-pos/[0.06] px-3 py-2 text-xs text-neutral-300"
+                        class="flex items-center gap-2 rounded-lg bg-pos/[0.12] px-3 py-2 text-xs text-neutral-300"
                         data-testid="trade-hint"
                     >
-                        <span class="font-semibold text-sky-200">
+                        <span class="font-semibold text-pos">
                             Champion trade offered by your{" "}
                             {lane(trade.otherSlotIndex)}
                         </span>

@@ -7,8 +7,8 @@ type Props = {
 };
 
 /**
- * Diverging bar centred on 50%: blue grows right for a win-rate gain,
- * vermillion grows left for a loss. Purely visual; the number sits beside it.
+ * Diverging bar centred on 50%: teal grows right for a win-rate gain,
+ * coral grows left for a loss. Purely visual; the number sits beside it.
  */
 export function WinrateBar(props: Props) {
     const delta = () => (ratingToWinrate(props.rating) - 0.5) * 100;
@@ -17,12 +17,12 @@ export function WinrateBar(props: Props) {
 
     return (
         <div
-            class="relative h-2 w-14 sm:w-20 xl:w-28 shrink-0 bg-white/[0.04] rounded-[1px]"
+            class="relative h-1.5 w-14 sm:w-20 xl:w-28 shrink-0 bg-white/[0.08] rounded-full"
             aria-hidden="true"
         >
-            <div class="absolute inset-y-[-2px] left-1/2 w-px bg-neutral-600" />
+            <div class="absolute inset-y-[-2px] left-1/2 w-px bg-neutral-500" />
             <div
-                class="absolute inset-y-0 transition-[width] duration-300"
+                class="absolute inset-y-0 rounded-full transition-[width] duration-300"
                 classList={{
                     "bg-pos": delta() >= 0,
                     "bg-neg": delta() < 0,

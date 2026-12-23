@@ -145,7 +145,7 @@ const CoachlessWpaPanel: Component = () => {
                     </Notice>
                 </Match>
                 <Match when={status() && !status()!.loggedIn}>
-                    <div class="rounded-md border border-line-strong bg-primary p-8 flex flex-col items-center text-center gap-4">
+                    <div class="card p-8 flex flex-col items-center text-center gap-4">
                         <div class="w-12 h-12 rounded-sm bg-amber-300/10 border border-amber-300/30 grid place-items-center text-amber-300 text-xl">
                             ★
                         </div>
@@ -162,7 +162,7 @@ const CoachlessWpaPanel: Component = () => {
                             </p>
                         </div>
                         <button
-                            class="rounded-md bg-amber-300 text-neutral-950 hover:bg-amber-200 px-5 py-2 font-body text-sm font-semibold"
+                            class="rounded-full bg-amber-300 text-neutral-950 hover:bg-amber-200 px-5 py-2 font-body text-sm font-semibold"
                             onClick={() => openCoachlessLogin()}
                         >
                             Log in to Coachless
@@ -489,7 +489,7 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
 
     const controls = (
         <>
-            <label class="rounded-sm border border-neutral-700 bg-neutral-800/60 pl-3 pr-1.5 py-0.5 flex items-center gap-1 hover:border-neutral-500 transition-colors">
+            <label class="rounded-full bg-white/[0.08] pl-3 pr-1.5 py-0.5 flex items-center gap-1 hover:bg-white/[0.12] transition-colors">
                 <span class="text-neutral-400">Rank</span>
                 <select
                     class="bg-transparent text-neutral-100 py-0.5 outline-none cursor-pointer"
@@ -548,7 +548,7 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
         <div class="flex flex-col gap-8">
             <Switch>
                 <Match when={firstError()}>
-                    <div class="font-body text-sm rounded-lg border border-rose-900/60 bg-rose-500/10 px-4 py-3 flex flex-wrap items-center gap-3">
+                    <div class="font-body text-sm rounded-lg bg-rose-500/15 px-4 py-3 flex flex-wrap items-center gap-3">
                         <div class="flex-1 min-w-[14rem]">
                             <div class="text-rose-200 font-semibold">
                                 Could not load data from Coachless
@@ -559,7 +559,7 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
                             </div>
                         </div>
                         <button
-                            class="rounded-md border border-neutral-600 bg-neutral-800 px-3 py-1.5 text-neutral-100 hover:bg-neutral-700"
+                            class="rounded-full bg-white/[0.1] px-3 py-1.5 text-neutral-100 hover:bg-white/[0.17]"
                             onClick={() =>
                                 void queryClient.resetQueries({
                                     predicate: (q) =>
@@ -572,7 +572,7 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
                             Try again
                         </button>
                         <button
-                            class="rounded-md bg-amber-300 text-neutral-950 px-3 py-1.5 font-semibold hover:bg-amber-200"
+                            class="rounded-full bg-amber-300 text-neutral-950 px-3 py-1.5 font-semibold hover:bg-amber-200"
                             onClick={() => openCoachlessLogin()}
                         >
                             Log in again
@@ -806,7 +806,7 @@ const EnemyProfileBar: Component<{
 }> = (props) => {
     const pct = (v: number) => Math.round(v * 100);
     return (
-        <div class="font-body text-xs flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-white/[0.06] bg-primary px-4 py-3">
+        <div class="font-body text-xs flex flex-wrap items-center gap-x-4 gap-y-2 card px-4 py-3">
             <span class="text-neutral-400 text-xs">Enemy team</span>
             <div class="flex-1 min-w-[12rem] flex flex-col gap-1">
                 <div class="flex h-2 rounded-full overflow-hidden bg-neutral-800">
@@ -939,7 +939,7 @@ const WpaCard: Component<{
         <div
             id={props.id}
             class={cn(
-                "rounded-[14px] border border-white/[0.06] bg-primary flex flex-col overflow-hidden transition-opacity scroll-mt-4",
+                "card flex flex-col overflow-hidden transition-opacity scroll-mt-4",
                 props.stale && "opacity-50",
             )}
             aria-busy={props.stale}
@@ -1055,7 +1055,7 @@ const WpaCard: Component<{
                                                 </Show>
                                                 <Show when={isTaken(s.id)}>
                                                     <span
-                                                        class="font-body rounded bg-neutral-700/60 text-neutral-300 px-1 text-[10px] leading-4"
+                                                        class="font-body rounded-full bg-neutral-700/60 text-neutral-300 px-1.5 text-[11px] leading-4"
                                                         title="Already earlier in the recommended build"
                                                     >
                                                         In build
@@ -1063,7 +1063,7 @@ const WpaCard: Component<{
                                                 </Show>
                                                 <For each={badges(s.id)}>
                                                     {(b) => (
-                                                        <span class="font-body rounded bg-sky-500/15 text-sky-300 px-1 text-[10px] leading-4">
+                                                        <span class="font-body rounded-full bg-sky-500/15 text-sky-300 px-1.5 text-[11px] leading-4">
                                                             {b}
                                                         </span>
                                                     )}
@@ -1149,7 +1149,7 @@ const BuildPathBar: Component<{
     const lookup = (key: PathKey) =>
         key === "keystone" ? props.rune : props.item;
     return (
-        <div class="flex flex-wrap items-center gap-2 font-body text-sm rounded-md border border-white/[0.06] bg-primary px-3 py-2 min-h-11">
+        <div class="flex flex-wrap items-center gap-2 font-body text-sm card px-3 py-2 min-h-11">
             <span class="text-neutral-400">Locked in</span>
             <Show
                 when={steps().length > 0}
@@ -1165,7 +1165,7 @@ const BuildPathBar: Component<{
                         const id = () => props.path[step.key]!;
                         return (
                             <button
-                                class="flex items-center gap-1.5 rounded-sm border border-sky-500/50 bg-sky-500/10 text-sky-100 pl-1 pr-2 py-0.5 hover:border-rose-400/60 hover:bg-rose-500/10"
+                                class="flex items-center gap-1.5 rounded-full border border-transparent bg-sky-500/20 text-sky-100 pl-1 pr-2 py-0.5 hover:border-rose-400/60 hover:bg-rose-500/10"
                                 title="Remove from the build path"
                                 onClick={() => props.onRemove(step.key, id())}
                             >
@@ -1247,7 +1247,7 @@ const Chip: Component<{
     <span
         title={props.title}
         class={cn(
-            "rounded-sm border px-3 py-1",
+            "rounded-full border px-3 py-1",
             props.tone === "warn"
                 ? "border-amber-700/60 bg-amber-500/10 text-amber-300"
                 : "border-neutral-700 bg-neutral-800/60 text-neutral-100",
@@ -1271,7 +1271,7 @@ const Toggle: Component<{
         aria-pressed={props.checked}
         onClick={() => props.onChange(!props.checked)}
         class={cn(
-            "rounded-sm border px-3 py-1 transition-colors",
+            "rounded-full border px-3 py-1 transition-colors",
             props.checked
                 ? "border-sky-500/60 bg-sky-500/15 text-sky-200"
                 : "border-neutral-700 bg-neutral-800/60 text-neutral-400 hover:text-neutral-200",
@@ -1291,7 +1291,7 @@ const Notice: Component<{ tone?: "error"; children: JSX.Element }> = (
             "font-body text-sm rounded-md border px-4 py-3",
             props.tone === "error"
                 ? "border-rose-900/60 bg-rose-500/10 text-rose-300"
-                : "border-neutral-800 bg-primary text-neutral-400",
+                : "border-line bg-white/[0.05] text-neutral-400",
         )}
     >
         {props.children}

@@ -273,7 +273,7 @@ export const ApplyBuildBar: Component<{
 };
 
 const buttonClass =
-    "rounded-md border border-neutral-700 bg-neutral-800 px-3.5 py-1.5 font-medium text-neutral-100 transition-colors hover:bg-neutral-700 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-neutral-800";
+    "rounded-full bg-white/[0.1] px-4 py-1.5 font-medium text-neutral-100 transition-colors hover:bg-white/[0.17] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-neutral-800";
 
 const primaryClass =
     "border-amber-300 bg-amber-300 text-neutral-950 hover:bg-amber-200 disabled:border-neutral-700 disabled:bg-neutral-800 disabled:text-neutral-300 disabled:hover:bg-neutral-800";

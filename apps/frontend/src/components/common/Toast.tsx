@@ -21,7 +21,7 @@ export const Toast: Component<Props> = (props) => {
         <div
             class={`${
                 props.t.visible ? "animate-enter" : "animate-leave"
-            } relative max-w-sm w-full bg-neutral-900/95 backdrop-blur-xl rounded-xl overflow-hidden ring-1 ring-white/[0.08] shadow-[0_16px_48px_-12px_rgba(0,0,0,0.85)]`}
+            } relative max-w-sm w-full pop rounded-2xl overflow-hidden`}
         >
             <div class="p-3.5">
                 <div class="flex items-start">
@@ -59,7 +59,7 @@ export const Toast: Component<Props> = (props) => {
                     </div>
                     <div class="ml-4 shrink-0 flex">
                         <button
-                            class="rounded-md inline-flex text-gray-400 hover:text-gray-500 transition ease-out duration-150"
+                            class="rounded-md inline-flex text-neutral-400 hover:text-neutral-100 transition ease-out duration-150"
                             onClick={() => toast.dismiss(props.t.id)}
                         >
                             <span class="sr-only">Close</span>

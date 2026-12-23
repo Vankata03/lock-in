@@ -43,7 +43,7 @@ export function Table<T>(props: Props<T> & JSX.HTMLAttributes<HTMLDivElement>) {
             class={cn("card overflow-auto max-h-full max-w-full", props.class)}
         >
             <table class="min-w-full text-base leading-6">
-                <thead class="sticky top-0 z-1 bg-surface shadow-[0_1px_0_var(--color-line-strong)]">
+                <thead class="sticky top-0 z-1 bg-(--sticky) shadow-[0_1px_0_var(--color-line-strong)]">
                     <For each={props.table.getHeaderGroups()}>
                         {(headerGroup) => (
                             <tr>
@@ -84,7 +84,7 @@ export function Table<T>(props: Props<T> & JSX.HTMLAttributes<HTMLDivElement>) {
                                                         false
                                                     }
                                                 >
-                                                    <span class="text-[0.6875rem] text-amber-300">
+                                                    <span class="text-[0.6875rem] text-neutral-200">
                                                         {
                                                             {
                                                                 asc: " ▲",
@@ -120,9 +120,9 @@ export function Table<T>(props: Props<T> & JSX.HTMLAttributes<HTMLDivElement>) {
                                 <ContextMenuTrigger
                                     as="tr"
                                     disabled={!props.rowContextMenu}
-                                    class="transition-colors duration-150 ease-out group/row outline-none even:bg-white/[0.012] focus-visible:bg-amber-300/[0.07] focus-visible:shadow-[inset_2px_0_0_var(--color-amber-300)]"
+                                    class="transition-colors duration-150 ease-out group/row outline-none focus-visible:bg-amber-300/[0.07] focus-visible:shadow-[inset_0_0_0_2px_var(--color-amber-300)]"
                                     classList={{
-                                        "hover:bg-white/[0.045] cursor-pointer":
+                                        "hover:bg-white/[0.07] cursor-pointer":
                                             Boolean(props.onClickRow),
                                         [props.rowClassName?.(row) ?? ""]: true,
                                     }}
@@ -206,7 +206,7 @@ export function Table<T>(props: Props<T> & JSX.HTMLAttributes<HTMLDivElement>) {
                         .flatMap((g) => g.headers)
                         .some((h) => h.column.columnDef.footer)}
                 >
-                    <tfoot class="sticky bottom-0 bg-surface shadow-[0_-1px_0_var(--color-line-strong)]">
+                    <tfoot class="sticky bottom-0 bg-(--sticky) shadow-[0_-1px_0_var(--color-line-strong)]">
                         <For each={props.table.getFooterGroups()}>
                             {(footerGroup) => (
                                 <tr>

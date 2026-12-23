@@ -84,14 +84,14 @@ const StatusPill: Component<{
 }> = (props) => (
     <span
         class={cn(
-            "text-sm font-medium inline-flex items-center gap-2 rounded-sm h-7 px-2.5 border whitespace-nowrap",
+            "text-sm font-medium inline-flex items-center gap-2 rounded-full h-8 px-3 whitespace-nowrap",
             props.tone === "live"
-                ? "border-amber-300/40 bg-amber-300/[0.08] text-amber-100"
-                : "border-line-strong text-neutral-200",
+                ? "bg-amber-300/[0.18] text-amber-100"
+                : "bg-white/[0.08] text-neutral-200",
             props.interactive && "transition hover:bg-white/[0.08]",
         )}
     >
-        <span class={cn("w-1.5 h-1.5 rounded-[1px]", DOT[props.tone])} />
+        <span class={cn("w-2 h-2 rounded-full", DOT[props.tone])} />
         {props.children}
     </span>
 );

@@ -130,7 +130,7 @@ export const PickOrderStrip: Component = () => {
                             <span
                                 class={cn(
                                     "shrink-0 text-sm font-semibold whitespace-nowrap text-neutral-50",
-                                    tone() === "now" && "text-amber-200",
+                                    tone() === "now" && "text-amber-300",
                                     tone() === "done" && "text-ally",
                                 )}
                                 title={`You pick ${ordinal(me().teamNumber)}${
@@ -148,14 +148,14 @@ export const PickOrderStrip: Component = () => {
                                     <Show
                                         when={laneChampionKey()}
                                         fallback={
-                                            <span class="shrink-0 w-[18px] h-[18px] rounded-sm border border-dashed border-neutral-600 grid place-items-center text-neutral-500 text-[0.6875rem]">
+                                            <span class="shrink-0 w-5 h-5 rounded-full border border-dashed border-neutral-600 grid place-items-center text-neutral-500 text-[0.6875rem]">
                                                 ?
                                             </span>
                                         }
                                     >
                                         <ChampionIcon
                                             championKey={laneChampionKey()!}
-                                            size={18}
+                                            size={20}
                                             class="shrink-0 rounded-sm ring-1 ring-opponent/60"
                                         />
                                     </Show>
@@ -169,7 +169,7 @@ export const PickOrderStrip: Component = () => {
                                 }
                             >
                                 <button
-                                    class="shrink-0 text-sm font-semibold rounded-md bg-amber-300 text-neutral-950 px-2.5 h-7 hover:bg-amber-200 whitespace-nowrap transition-colors"
+                                    class="shrink-0 text-sm font-semibold rounded-full bg-amber-300 text-neutral-950 px-3.5 h-7 hover:bg-amber-200 whitespace-nowrap transition-colors"
                                     onClick={openMyBuild}
                                 >
                                     Open my build
@@ -191,7 +191,7 @@ export const PickOrderStrip: Component = () => {
                         {(turn) => (
                             <div
                                 class={cn(
-                                    "flex gap-0.5 rounded-sm p-0.5 ring-1 ring-inset transition-opacity",
+                                    "flex gap-0.5 rounded-[10px] p-0.5 ring-1 ring-inset transition-opacity",
                                     turn.inProgress
                                         ? "ring-amber-300/70 bg-amber-300/10"
                                         : "ring-transparent",
@@ -207,10 +207,10 @@ export const PickOrderStrip: Component = () => {
                                                     : ""
                                             }`}
                                             class={cn(
-                                                "relative h-6 w-6 rounded-[3px] flex items-center justify-center text-[0.6875rem] font-semibold border-b-2 overflow-hidden",
+                                                "relative h-6 w-6 rounded-sm flex items-center justify-center text-xs font-semibold overflow-hidden",
                                                 pick.team === "ally"
-                                                    ? "bg-ally/10 text-sky-200 border-ally"
-                                                    : "bg-opponent/10 text-rose-200 border-opponent",
+                                                    ? "bg-ally/20 text-sky-200"
+                                                    : "bg-opponent/20 text-rose-200",
                                                 pick.isMe &&
                                                     "ring-1 ring-amber-300",
                                             )}

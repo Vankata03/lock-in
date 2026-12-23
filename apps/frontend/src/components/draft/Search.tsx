@@ -60,23 +60,23 @@ export function Search() {
     return (
         <div class="flex flex-1 min-w-0">
             <div class="relative flex grow items-stretch">
-                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2.5">
+                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
                     <Icon
                         path={magnifyingGlass}
-                        class="h-4 w-4 text-neutral-500"
+                        class="h-4 w-4 text-neutral-400"
                         aria-hidden="true"
                     />
                 </div>
                 <input
                     ref={inputEl}
                     id="draftTableSearch"
-                    class="h-8 block w-full rounded-sm pl-8 pr-16 text-base bg-canvas border border-line-strong placeholder:text-neutral-500 text-neutral-100 outline-none transition-[border-color,background-color] duration-150 focus:border-amber-300/70"
+                    class="h-8 block w-full rounded-full pl-9 pr-16 text-base bg-black/20 border border-line placeholder:text-neutral-400 text-neutral-100 outline-none transition-[border-color,background-color] duration-150 focus:border-amber-300/70"
                     placeholder="Search champions"
                     value={search()}
                     onInput={onInput}
                 />
                 <Show when={!search().length}>
-                    <kbd class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 hidden sm:inline-flex items-center rounded-sm border border-line-strong px-1.5 h-5 text-xs tnum text-neutral-400">
+                    <kbd class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 hidden sm:inline-flex items-center rounded-full bg-white/[0.08] px-2 h-5 text-xs tnum text-neutral-400">
                         Ctrl F
                     </kbd>
                 </Show>

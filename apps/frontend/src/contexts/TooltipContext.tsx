@@ -71,7 +71,7 @@ export function TooltipProvider(props: { children: JSX.Element }) {
                             id="tooltip"
                             class="max-w-xs w-max"
                         >
-                            <div class="rounded-lg bg-neutral-900/95 backdrop-blur-xl shadow-[0_12px_32px_-8px_rgba(0,0,0,0.8)] px-3 py-2 text-[13px] leading-snug text-neutral-200 ring-1 ring-white/[0.08]">
+                            <div class="pop rounded-lg px-3 py-2 text-[13px] leading-snug text-neutral-200">
                                 {ctx.popoverContent()}
                             </div>
                             <div data-popper-arrow id="arrow" />

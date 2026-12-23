@@ -39,6 +39,7 @@ import { FocusGoal, goalMet } from "@lockin/core/src/progress/progress";
 import type { LiveAllGameData } from "@lockin/core/src/client/live-client";
 import type { OverlayPanelMode } from "@lockin/core/src/models/user/Config";
 import { getAllGameData } from "../api/live-client-api";
+import { Lead } from "../components/common/Lead";
 import { AugmentTiers } from "./AugmentTiers";
 import {
     fetchGameData,
@@ -699,7 +700,7 @@ const TeamTotals: Component<{
                 {formatShortGold(side(true).gold)}
             </span>
             <div class="h-[26px] w-[90px] rounded-full bg-white/15 text-[15px] leading-[26px]">
-                <Lead
+                <GoldLead
                     diff={props.ally - props.enemy}
                     allyOnLeft={props.allyOnLeft}
                 />
@@ -714,37 +715,19 @@ const TeamTotals: Component<{
 /** A smaller difference counts as even and gets no arrow. */
 const EVEN_GOLD = 100;
 
-/**
- * A gold difference (`diff` is ally − enemy) with an arrow at the side of the
- * scoreboard that is ahead. Both sides keep room for the arrow, so the
- * number is always in the middle.
- */
-const Lead: Component<{ diff: number; allyOnLeft: boolean }> = (props) => {
+/** A gold difference; `diff` is ally − enemy. */
+const GoldLead: Component<{ diff: number; allyOnLeft: boolean }> = (props) => {
     const even = () => Math.abs(props.diff) < EVEN_GOLD;
-    const left = () => props.diff > 0 === props.allyOnLeft;
+    const side = () => (props.diff > 0 === props.allyOnLeft ? "left" : "right");
     return (
-        <div
-            class="relative px-[19px] text-center"
-            style={{ color: even() ? C.muted : C.text }}
+        <Lead
+            side={even() ? undefined : side()}
+            color={props.diff > 0 ? C.ally : C.enemy}
         >
-            {formatShortGold(Math.abs(props.diff))}
-            <Show when={!even()}>
-                <svg
-                    class="absolute top-1/2 h-2.5 w-[7px] -translate-y-1/2"
-                    classList={{
-                        "left-[7px]": left(),
-                        "right-[7px] -scale-x-100": !left(),
-                    }}
-                    viewBox="0 0 7 10"
-                    aria-hidden="true"
-                >
-                    <path
-                        d="M7 0 L0 5 L7 10 Z"
-                        fill={props.diff > 0 ? C.ally : C.enemy}
-                    />
-                </svg>
-            </Show>
-        </div>
+            <span style={{ color: even() ? C.muted : C.text }}>
+                {formatShortGold(Math.abs(props.diff))}
+            </span>
+        </Lead>
     );
 };
 
@@ -753,7 +736,7 @@ const LeadPill: Component<{ diff: number; allyOnLeft: boolean }> = (props) => (
         class="h-[25px] rounded-full text-[16px] font-bold leading-[25px]"
         style={PILL}
     >
-        <Lead diff={props.diff} allyOnLeft={props.allyOnLeft} />
+        <GoldLead diff={props.diff} allyOnLeft={props.allyOnLeft} />
     </div>
 );
 

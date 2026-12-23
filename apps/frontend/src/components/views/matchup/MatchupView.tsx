@@ -73,8 +73,8 @@ export const MatchupView: Component = () => {
     );
 
     return (
-        <div class="h-full overflow-y-auto px-2 py-3 lg:px-3">
-            <div class="max-w-[72rem]">
+        <div class="h-full overflow-y-auto px-2 py-3 lg:p-0">
+            <div class="max-w-[100rem]">
                 <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <h2 class="text-lg font-semibold text-neutral-100">
                         Lane matchup

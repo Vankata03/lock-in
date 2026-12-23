@@ -91,17 +91,14 @@ const ABOUT: Category = {
 const [activeCategory, setActiveCategory] = createSignal(CATEGORIES[0].id);
 
 const triggerClass = [
-    // Narrow: equal-width tabs, icon over label, gold bar underneath.
+    // Narrow: equal-width tabs, icon over label.
     "group relative flex min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-xs font-medium text-neutral-400 outline-offset-[-2px] transition-[color,background-color,opacity] duration-150",
     "hover:bg-white/[0.04] hover:text-neutral-100",
-    "data-[selected]:text-neutral-50",
+    "data-[selected]:bg-white/[0.14] data-[selected]:text-neutral-50",
     // Categories without search matches fade back.
     "data-[dim]:opacity-40",
-    "before:absolute before:inset-x-3 before:bottom-0 before:h-0.5 before:rounded-full before:bg-secondary before:opacity-0 before:transition-opacity data-[selected]:before:opacity-100",
-    // Wide: a vertical rail row, gold bar on the rail's left edge.
-    "sm:h-9 sm:w-full sm:flex-row sm:justify-start sm:gap-3 sm:px-3 sm:py-0 sm:text-sm",
-    "sm:data-[selected]:bg-white/[0.06]",
-    "sm:before:inset-x-auto sm:before:-left-3 sm:before:top-2 sm:before:bottom-2 sm:before:h-auto sm:before:w-[3px] sm:before:rounded-l-none",
+    // Wide: a vertical rail row.
+    "sm:h-9 sm:w-full sm:rounded-full sm:flex-row sm:justify-start sm:gap-3 sm:px-3 sm:py-0 sm:text-sm",
 ].join(" ");
 
 type RailTriggerProps = {
@@ -121,7 +118,7 @@ function RailTrigger(props: RailTriggerProps) {
                 triggerClass,
                 // While searching the rail shows counts, not a selection.
                 searching() &&
-                    "data-[selected]:text-neutral-400 data-[selected]:before:opacity-0 sm:data-[selected]:bg-transparent",
+                    "data-[selected]:bg-transparent data-[selected]:text-neutral-400",
             )}
             data-dim={props.count === 0 ? "" : undefined}
             onClick={() => props.onClick()}
@@ -265,7 +262,7 @@ export function SettingsWindow() {
                     orientation={isWide() ? "vertical" : "horizontal"}
                     class="flex min-h-0 flex-1 flex-col sm:flex-row"
                 >
-                    <aside class="flex shrink-0 flex-col border-b border-white/[0.06] bg-canvas/50 px-3 pt-4 sm:w-56 sm:border-b-0 sm:border-r sm:pb-3 sm:pt-6">
+                    <aside class="flex shrink-0 flex-col border-b border-white/[0.06] bg-black/15 px-3 pt-4 sm:w-56 sm:border-b-0 sm:border-r sm:pb-3 sm:pt-6">
                         <DialogTitle class="px-3 pb-3 font-display text-lg font-medium leading-6 tracking-[0.01em] text-neutral-100 sm:pb-4">
                             Settings
                         </DialogTitle>

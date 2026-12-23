@@ -106,7 +106,7 @@ export const RunePreview: Component<{ championKey: string; role: Role }> = (
 
     return (
         <div
-            class="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-line px-3 py-2 text-xs text-neutral-300"
+            class="flex flex-wrap items-center gap-x-3 gap-y-1 card rounded-full! px-4 py-2 text-xs text-neutral-300"
             data-testid="rune-preview"
         >
             <span class="text-xs font-medium text-neutral-400">WPA runes</span>

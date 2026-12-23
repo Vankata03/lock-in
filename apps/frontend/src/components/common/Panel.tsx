@@ -16,7 +16,7 @@ export const Panel: Component<Props & ComponentProps<"div">> = (props) => {
 
 export const PanelHeader: Component<Props> = (props) => {
     return (
-        <h2 class="mb-4 text-[15px] font-semibold tracking-tight text-neutral-100 leading-none">
+        <h2 class="mb-4 text-lg font-bold text-neutral-100 leading-none">
             {props.children}
         </h2>
     );

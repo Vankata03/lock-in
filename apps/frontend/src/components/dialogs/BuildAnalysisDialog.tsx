@@ -138,7 +138,7 @@ export function BuildAnalysisDialog() {
 
     return (
         <DialogContent class="max-w-3xl">
-            <div class="h-24 -m-6 mb-0 bg-[radial-gradient(40rem_10rem_at_30%_0%,rgba(201,239,79,0.12),transparent_70%)] border-b border-white/[0.05]" />
+            <div class="h-24 -m-6 mb-0 bg-[radial-gradient(40rem_10rem_at_30%_0%,rgba(124,196,255,0.16),transparent_70%)]" />
             <div class="flex gap-4 -mt-[62px] items-center">
                 <Show when={imageSrc()}>
                     <div class="rounded-full border-primary border-8 bg-primary shrink-0 relative">

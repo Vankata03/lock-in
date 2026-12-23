@@ -121,13 +121,13 @@ export const ChampSelectPanel: Component = () => {
     return (
         <Show when={clientState() === ClientState.InChampSelect && timer()}>
             {(t) => (
-                <div class="shrink-0 w-full px-2 lg:px-3 pt-2 flex flex-col gap-2">
+                <div class="shrink-0 w-full px-2 lg:px-0 pt-2 lg:pt-0 pb-2 flex flex-col gap-2">
                     <div
                         class={cn(
-                            "flex items-center gap-3 h-10 pl-3 pr-1.5 rounded-lg border bg-white/[0.015] overflow-hidden",
+                            "flex items-center gap-3 card h-11 pl-4 pr-2 rounded-full! overflow-hidden",
                             t().ownTurn
-                                ? "border-amber-300/50 bg-amber-300/[0.05]"
-                                : "border-line",
+                                ? "ring-2 ring-inset ring-amber-300/80"
+                                : "",
                             t().urgent && "wpa-pick-urgent",
                         )}
                     >
@@ -195,7 +195,7 @@ export const ChampSelectPanel: Component = () => {
                             }
                         >
                             <span
-                                class="inline-flex items-center h-7 rounded-sm px-2.5 text-sm border border-line-strong text-neutral-300"
+                                class="inline-flex items-center h-7 rounded-full px-3 text-sm bg-white/[0.08] text-neutral-300"
                                 data-testid="advice-off"
                             >
                                 {adviceOffText(queue()!.label)}
@@ -203,7 +203,7 @@ export const ChampSelectPanel: Component = () => {
                         </Show>
                         <Show when={itemSetMissing()}>
                             <span
-                                class="inline-flex items-center gap-1 h-7 rounded-sm px-2.5 text-sm bg-opponent/10 border border-opponent/40 text-neutral-100"
+                                class="inline-flex items-center gap-1 h-7 rounded-full px-3 text-sm bg-opponent/20 text-neutral-100"
                                 data-testid="item-set-reminder"
                             >
                                 Item set for {lockedName()} not saved yet.

@@ -36,8 +36,8 @@ export const SummaryCard = (
         if (!props.team) return "bg-white/[0.06] text-neutral-300";
 
         return props.team === "ally"
-            ? "text-ally shadow-[inset_2px_0_0_var(--color-ally)] bg-ally/[0.06]"
-            : "text-opponent shadow-[inset_2px_0_0_var(--color-opponent)] bg-opponent/[0.06]";
+            ? "text-ally bg-ally/[0.16]"
+            : "text-opponent bg-opponent/[0.16]";
     };
 
     return (
@@ -53,7 +53,7 @@ export const SummaryCard = (
             }}
         >
             <div
-                class={`rounded-sm h-8 w-8 shrink-0 flex items-center justify-center ${colorClasses()}`}
+                class={`rounded-full h-9 w-9 shrink-0 flex items-center justify-center ${colorClasses()}`}
             >
                 <Icon path={props.icon} class="w-4" />
             </div>

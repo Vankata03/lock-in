@@ -61,8 +61,8 @@ const MODES = [
  * and tier of every champion, and the build of the selected one.
  */
 export const AramView: Component = () => (
-    <div class="h-full overflow-y-auto px-2 py-3 lg:px-3">
-        <div class="max-w-[80rem]">
+    <div class="h-full overflow-y-auto px-2 py-3 lg:p-0">
+        <div class="max-w-[100rem]">
             <div class="mb-2 flex items-center gap-3">
                 <h2 class="text-lg font-semibold text-neutral-100">
                     {shownMode() === "mayhem" ? "ARAM: Mayhem" : "ARAM"}
@@ -407,7 +407,7 @@ const TierList: Component<{
             <div class="border-b border-line p-2">
                 <input
                     type="search"
-                    class="h-8 w-full rounded-sm border border-line-strong bg-surface px-2.5 text-sm text-neutral-100 placeholder:text-neutral-500"
+                    class="h-8 w-full rounded-full border border-line bg-black/20 px-2.5 text-sm text-neutral-100 placeholder:text-neutral-500"
                     placeholder="Search champions"
                     aria-label="Search champions"
                     value={search()}
@@ -416,7 +416,7 @@ const TierList: Component<{
             </div>
             <div class="max-h-[34rem] overflow-y-auto">
                 <table class="tnum w-full text-sm">
-                    <thead class="sticky top-0 bg-primary">
+                    <thead class="sticky top-0 bg-(--sticky)">
                         <tr class="border-b border-line text-left text-xs text-neutral-400">
                             <th class="px-3 py-2 font-medium">Champion</th>
                             <th class="px-2 py-2 font-medium">Tier</th>

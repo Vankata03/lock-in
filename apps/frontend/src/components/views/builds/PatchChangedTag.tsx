@@ -27,7 +27,7 @@ export const PatchChangedTag: Component<{
         <>
             <span
                 class={cn(
-                    "font-body rounded bg-amber-500/15 text-amber-300 ring-1 ring-inset ring-amber-400/30 px-1 text-[10px] leading-4 whitespace-nowrap",
+                    "font-body rounded-full bg-amber-300/20 text-amber-200 px-1.5 text-[11px] leading-4 whitespace-nowrap",
                     props.class,
                 )}
                 title={title()}

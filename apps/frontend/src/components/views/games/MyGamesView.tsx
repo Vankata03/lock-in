@@ -71,7 +71,7 @@ export const MyGamesView: Component = () => {
     };
 
     return (
-        <div class="h-full overflow-y-auto px-2 py-3 lg:px-3">
+        <div class="h-full overflow-y-auto px-2 py-3 lg:p-0">
             <Show
                 when={rows().length > 0}
                 fallback={
@@ -81,7 +81,7 @@ export const MyGamesView: Component = () => {
                     </p>
                 }
             >
-                <div class="max-w-[80rem] space-y-3">
+                <div class="max-w-[100rem] space-y-3">
                     <GoalCard />
 
                     <div class="flex flex-wrap items-baseline justify-between gap-2 pt-2">
@@ -404,7 +404,7 @@ const GoalCard: Component = () => {
                                     {(r) => (
                                         <li
                                             class={cn(
-                                                "tnum grid h-7 min-w-7 place-items-center rounded-sm border px-1 text-xs font-medium",
+                                                "tnum grid h-7 min-w-7 place-items-center rounded-full border px-2 text-xs font-medium",
                                                 r.met
                                                     ? "border-pos bg-pos/20 text-neutral-50"
                                                     : "border-line-strong text-neutral-400",

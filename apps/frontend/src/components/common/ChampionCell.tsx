@@ -23,7 +23,7 @@ export default function ChampionCell(props: Props) {
             <ChampionIcon
                 championKey={props.championKey}
                 size={36}
-                class="rounded-[4px]"
+                class="rounded-[10px]"
             />
             <Show when={!props.hideName}>
                 <span class="truncate text-[1.0625rem] font-semibold text-neutral-50">

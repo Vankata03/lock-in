@@ -73,7 +73,7 @@ function BanSlot(props: { team: Team; index: number }) {
                                 ? `Ban ${props.index + 1}: ${champion()!.name}`
                                 : `Ban ${props.index + 1}`
                         }
-                        class="relative w-full aspect-square rounded-sm overflow-hidden ring-1 ring-inset ring-line bg-white/[0.02] flex items-center justify-center hover:ring-neutral-500 transition-shadow duration-150"
+                        class="relative w-full aspect-square rounded-sm overflow-hidden ring-1 ring-inset ring-line bg-black/20 flex items-center justify-center hover:ring-neutral-500 transition-shadow duration-150"
                         classList={{
                             "ring-amber-300! ring-2! bg-amber-300/10":
                                 isSelected(),
@@ -91,7 +91,7 @@ function BanSlot(props: { team: Team; index: number }) {
                             fallback={
                                 <Icon
                                     path={noSymbol}
-                                    class="w-[45%] text-neutral-700"
+                                    class="w-[45%] text-neutral-600"
                                     classList={{
                                         "text-neutral-300!": isSelected(),
                                     }}
@@ -112,7 +112,7 @@ function BanSlot(props: { team: Team; index: number }) {
                                 class="absolute inset-0"
                                 style={{
                                     background:
-                                        "linear-gradient(to top right, transparent calc(50% - 1px), rgba(255,107,79,0.9) calc(50% - 1px), rgba(255,107,79,0.9) calc(50% + 1px), transparent calc(50% + 1px))",
+                                        "linear-gradient(to top right, transparent calc(50% - 1px), rgba(255,141,135,0.95) calc(50% - 1px), rgba(255,141,135,0.95) calc(50% + 1px), transparent calc(50% + 1px))",
                                 }}
                             />
                         </Show>

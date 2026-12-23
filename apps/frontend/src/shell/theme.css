@@ -1,79 +1,88 @@
 /*
-  Lock-In main-window theme ("redesign2/final").
+  Lock-In main-window theme: the in-game overlay's look on the whole app.
 
-  Loaded after index.css by the main entry only, so the in-game overlay keeps
-  its own look. It re-points the Tailwind theme variables at runtime: every
-  utility that reads var(--color-*), var(--text-*) or var(--radius-*) picks
-  the new values up without touching upstream components.
+  Loaded after index.css by the main entry only. It re-points the Tailwind
+  theme variables at runtime, so every utility that reads var(--color-*),
+  var(--text-*) or var(--radius-*) picks the new values up.
 
-  Tokens
-  - Surfaces: slate ink with a blue cast, three steps (canvas < panel < raised).
-  - Accent: lock-in gold. Marks selection, your turn, the primary action and
-    focus. Gold is the game's own currency colour and matches the overlay.
-  - Good/bad: blue = good for you, vermillion = bad for you. Same hues as the
-    team colours on purpose: "good for you" reads as "your side".
-  - Type: IBM Plex Sans for UI and numbers (tabular figures), Chakra Petch for
-    display moments only (champion names, win chance, the pick timer).
-  - Spacing: Tailwind's 4px scale; panels pad 12px, rows 8px, sections 16px.
+  - Surfaces: see-through panels (`.card`) that float on the backdrop, the
+    champion art behind the app (shell/Backdrop.tsx). Nothing sits in a
+    second panel; parts inside a panel get a light tint instead.
+  - Colours mean the same as in the overlay: teal is good for you, coral is
+    bad, blue is your team, coral the enemy. Soft yellow marks your turn, the
+    selected slot and the primary action.
+  - Shape: controls and tags are pills, panels have 18px corners.
+  - Type: Figtree, bold for numbers and names, tabular figures.
 */
-@import url("https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap");
+@import "@fontsource-variable/figtree";
 
 :root {
-    --color-canvas: #0c1116;
-    --color-primary: #121820;
-    --color-surface: #19212b;
-    --color-line: #222b36;
-    --color-line-strong: #303b48;
-    --color-text: #e6eaef;
-    --color-background: #e6eaef;
+    --color-canvas: #0e141c;
+    --color-primary: #1c2531;
+    --color-surface: rgb(255 255 255 / 0.06);
+    --color-line: rgb(255 255 255 / 0.08);
+    --color-line-strong: rgb(255 255 255 / 0.15);
+    --color-text: #eceef2;
+    --color-background: #eceef2;
+    /* Opaque: rows scroll underneath. */
+    --sticky: #252f3c;
 
-    --color-pos: #4ea8ff;
-    --color-neg: #ff6b4f;
-    --color-ally: #4ea8ff;
-    --color-opponent: #ff6b4f;
-    --color-winrate-shiggo: #ff6b4f;
-    --color-winrate-meh: #f7a593;
-    --color-winrate-okay: #d3d9e0;
-    --color-winrate-good: #93c9ff;
-    --color-winrate-great: #4ea8ff;
-    --color-winrate-volxd: #f2b84b;
+    --color-pos: #6fe3cf;
+    --color-neg: #ff8d87;
+    --color-ally: #7cc4ff;
+    --color-opponent: #ff8d87;
+    --color-winrate-shiggo: #ff8d87;
+    --color-winrate-meh: #ffb9b4;
+    --color-winrate-okay: #eceef2;
+    --color-winrate-good: #a9efe2;
+    --color-winrate-great: #6fe3cf;
+    --color-winrate-volxd: #ffdc85;
 
-    /* Slate neutrals. 400 is 6.4:1 and 500 is 4.8:1 on the panel (AA). */
-    --color-neutral-50: #f4f6f8;
-    --color-neutral-100: #e6eaef;
-    --color-neutral-200: #cdd4dc;
-    --color-neutral-300: #aab3be;
-    --color-neutral-400: #8d97a3;
-    --color-neutral-500: #7a8491;
-    --color-neutral-600: #545e6a;
-    --color-neutral-700: #353e49;
-    --color-neutral-800: #222a33;
-    --color-neutral-900: #161c23;
-    --color-neutral-950: #0b0f14;
+    /* 400 and 500 stay above 4.5:1 on a panel. */
+    --color-neutral-50: #ffffff;
+    --color-neutral-100: #eceef2;
+    --color-neutral-200: #dbe1e9;
+    --color-neutral-300: #c6cfdb;
+    --color-neutral-400: #adb8c6;
+    --color-neutral-500: #94a1b1;
+    --color-neutral-600: #66748a;
+    --color-neutral-700: #465365;
+    --color-neutral-800: #2f3a49;
+    --color-neutral-900: #1a222d;
+    --color-neutral-950: #10161e;
 
-    /* Upstream calls its accent "amber": here it is lock-in gold. */
-    --color-amber-100: #fcefd2;
-    --color-amber-200: #f8d68f;
-    --color-amber-300: #f2b84b;
-    --color-amber-400: #e2a232;
-    --color-amber-500: #c2861f;
-    --color-amber-600: #976716;
-    --color-secondary: #f2b84b;
-    --color-tertiary: #f8d68f;
+    --color-amber-100: #fff3d3;
+    --color-amber-200: #ffe7ae;
+    --color-amber-300: #ffdc85;
+    --color-amber-400: #f5cb66;
+    --color-amber-500: #dcae45;
+    --color-amber-600: #a98230;
+    --color-amber-700: #7d6126;
+    --color-secondary: #ffdc85;
+    --color-tertiary: #ffe7ae;
 
-    /* Positive deltas read blue, never green. */
-    --color-emerald-300: #8cc6ff;
-    --color-emerald-400: #4ea8ff;
-    --color-emerald-500: #2f8ae6;
+    --color-emerald-300: #a9efe2;
+    --color-emerald-400: #6fe3cf;
+    --color-emerald-500: #3fc4ad;
+    --color-sky-100: #e2f2ff;
+    --color-sky-200: #c3e4ff;
+    --color-sky-300: #a2d5ff;
+    --color-sky-400: #7cc4ff;
+    --color-sky-500: #4fa9f0;
+    --color-blue-500: #7cc4ff;
+    --color-rose-200: #ffd3d0;
+    --color-rose-300: #ffb9b4;
+    --color-rose-400: #ff8d87;
+    --color-rose-500: #f0665f;
+    --color-rose-900: #8a3a3d;
+    --color-red-400: #ff8d87;
 
-    --font-header: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
-    --font-body:
-        "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, Roboto,
-        sans-serif;
-    --font-display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
-    --font-mono: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+    --font-header: "Figtree Variable", "Segoe UI", system-ui, sans-serif;
+    --font-body: "Figtree Variable", "Segoe UI", system-ui, sans-serif;
+    --font-display: "Figtree Variable", "Segoe UI", system-ui, sans-serif;
+    --font-mono: "Figtree Variable", "Segoe UI", system-ui, sans-serif;
 
-    /* Type scale (px): 12 / 13 / 14 / 16 / 20 / 28, display 32 and 44. */
+    /* Type scale (px): 12 / 13 / 14 / 16 / 20, display 24 and 28. */
     --text-xs: 0.75rem;
     --text-xs--line-height: 1rem;
     --text-sm: 0.8125rem;
@@ -85,15 +94,14 @@
     --text-xl: 1.25rem;
     --text-xl--line-height: 1.75rem;
 
-    /* Tight radii. */
-    /* Radii by hierarchy: controls 4, rows 6, panels 8. */
-    --radius-sm: 3px;
-    --radius-md: 4px;
-    --radius-lg: 6px;
-    --radius-xl: 6px;
-    --radius-2xl: 8px;
-    --radius-3xl: 10px;
-    --radius-card: 8px;
+    /* Icons 8, parts of a panel 12, panels 18. Controls are full pills. */
+    --radius-sm: 8px;
+    --radius-md: 10px;
+    --radius-lg: 12px;
+    --radius-xl: 14px;
+    --radius-2xl: 18px;
+    --radius-3xl: 24px;
+    --radius-card: 18px;
 
     --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -110,6 +118,7 @@
         font-family: var(--font-body);
         font-size: var(--text-base);
         line-height: var(--text-base--line-height);
+        font-weight: 500;
         letter-spacing: 0;
         font-feature-settings: normal;
     }
@@ -129,15 +138,33 @@
 }
 
 @layer utilities {
-    /* Panels: flat graphite, hairline border, no glow. */
+    /* The overlay's surface: see-through, lit from above. */
     .card {
+        border: 0;
         border-radius: var(--radius-card);
-        background-color: var(--color-primary);
-        border: 1px solid var(--color-line);
-        box-shadow: none;
+        background: linear-gradient(
+            rgb(42 52 66 / 0.72),
+            rgb(24 32 43 / 0.78) 16rem
+        );
+        box-shadow:
+            inset 0 1px 0 rgb(255 255 255 / 0.18),
+            inset 0 0 0 1px rgb(255 255 255 / 0.07),
+            0 6px 18px rgb(0 0 0 / 0.22);
     }
 
-    /* Labels: sentence case, quiet, never shouted. */
+    /* Menus, tooltips and dialogs: the same surface, nearly opaque. */
+    .pop {
+        border: 0;
+        background: linear-gradient(
+            rgb(47 58 73 / 0.97),
+            rgb(26 34 45 / 0.98) 16rem
+        );
+        box-shadow:
+            inset 0 1px 0 rgb(255 255 255 / 0.22),
+            inset 0 0 0 1px rgb(255 255 255 / 0.09),
+            0 18px 48px rgb(0 0 0 / 0.5);
+    }
+
     .eyebrow {
         font-family: var(--font-body);
         font-size: 0.75rem;
@@ -148,31 +175,21 @@
         color: var(--color-neutral-400);
     }
 
-    /* Numbers: tabular figures so columns line up, same face as the UI. */
     .tnum {
         font-variant-numeric: tabular-nums;
         font-feature-settings: "tnum" 1;
     }
 
-    /* Display: squared face for the few things read at a glance. */
+    /* Names and numbers read at a glance. */
     .display {
         font-family: var(--font-display);
-        font-weight: 600;
-        letter-spacing: 0;
-        line-height: 1;
-    }
-
-    .glass {
-        background-color: color-mix(
-            in srgb,
-            var(--color-primary) 92%,
-            transparent
-        );
-        backdrop-filter: blur(8px);
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        line-height: 1.1;
     }
 
     #arrow::before {
-        background-color: var(--color-surface);
+        background-color: #1e2733;
         border-bottom: 1px solid var(--color-line-strong);
         border-right: 1px solid var(--color-line-strong);
     }

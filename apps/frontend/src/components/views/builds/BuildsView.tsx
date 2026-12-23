@@ -42,7 +42,7 @@ export const BuildsChampionSwitcher = () => {
                     {(p) => (
                         <button
                             class={cn(
-                                "flex items-center gap-2 rounded-sm pl-0.5 pr-2.5 h-7 ring-1 ring-inset transition-colors duration-150",
+                                "flex items-center gap-2 rounded-full pl-0.5 pr-3 h-8 ring-1 ring-inset transition-colors duration-150",
                                 isSelected(p)
                                     ? "ring-amber-300/70 bg-amber-300/10 text-neutral-50"
                                     : "ring-white/[0.07] bg-white/[0.03] text-neutral-400 hover:text-neutral-100 hover:bg-white/[0.06]",
@@ -55,7 +55,7 @@ export const BuildsChampionSwitcher = () => {
                             <ChampionIcon
                                 championKey={p.key}
                                 size={24}
-                                class="rounded-[1px]"
+                                class="rounded-full"
                             />
                             <span class="text-base font-medium whitespace-nowrap">
                                 {dataset()!.championData[p.key].name}
@@ -69,8 +69,8 @@ export const BuildsChampionSwitcher = () => {
 
     return (
         <Show when={picks("ally").length + picks("opponent").length > 0}>
-            <div class="shrink-0 border-b border-line mt-2">
-                <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5 px-3 py-1.5">
+            <div class="shrink-0 mt-1">
+                <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5 px-3 lg:px-0 pb-3">
                     <Group team="ally" />
                     <Group team="opponent" />
                 </div>
@@ -108,8 +108,8 @@ export const BuildsView = () => {
     return (
         <>
             <BuildsChampionSwitcher />
-            <div class="py-3 px-2 lg:px-3 h-full overflow-y-auto">
-                <div class="max-w-[90rem] h-full">
+            <div class="py-3 px-2 lg:p-0 h-full overflow-y-auto">
+                <div class="max-w-[100rem] h-full">
                     <Show when={buildPick()} fallback={<EmptyBuilds />}>
                         <BuildView />
                     </Show>

@@ -20,6 +20,7 @@ import BanTable from "./components/draft/BanTable";
 import { RoleFilter } from "./components/draft/RoleFilter";
 import { Search } from "./components/draft/Search";
 import { TeamSelector } from "./components/draft/TeamSelector";
+import { Backdrop } from "./shell/Backdrop";
 import { DraftStrips } from "./shell/DraftStrips";
 import { TeamSidebar } from "./components/draft/TeamSidebar";
 import { WorkspaceBar } from "./shell/WorkspaceBar";
@@ -134,7 +135,7 @@ const App: Component = () => {
                                 <Match
                                     when={currentDraftView().type == "draft"}
                                 >
-                                    <div class="py-2 px-2 lg:px-3 h-full overflow-y-hidden flex flex-col w-full">
+                                    <div class="py-2 px-2 lg:p-0 h-full overflow-y-hidden flex flex-col w-full">
                                         <MobileTeamStrip />
                                         <Show
                                             when={
@@ -143,7 +144,7 @@ const App: Component = () => {
                                                     ClientState.InChampSelect
                                             }
                                         >
-                                            <p class="shrink-0 text-sm leading-relaxed text-neutral-400 mb-2 border-l-2 border-amber-300/70 bg-white/[0.02] pl-3 pr-3 py-1.5">
+                                            <p class="shrink-0 text-sm leading-relaxed text-neutral-400 mb-2 px-1">
                                                 Click a champion to put it in
                                                 the highlighted slot, then open{" "}
                                                 <button
@@ -192,8 +193,8 @@ const App: Component = () => {
                                         currentDraftView().type === "analysis"
                                     }
                                 >
-                                    <div class="py-3 px-2 lg:px-3 h-full overflow-y-auto">
-                                        <div class="max-w-[90rem]">
+                                    <div class="py-3 px-2 lg:p-0 h-full overflow-y-auto">
+                                        <div class="max-w-[100rem]">
                                             <AnalysisView />
                                         </div>
                                     </div>
@@ -245,27 +246,23 @@ const App: Component = () => {
     const Workspace = (props: { class?: string }) => (
         <section
             class={cn(
-                "card @container flex flex-col min-h-0 min-w-0 overflow-hidden",
+                "@container flex flex-col min-h-0 min-w-0 overflow-hidden",
                 props.class,
             )}
             aria-label="Workspace"
         >
-            <WorkspaceBar
-                tabs={viewTabs()}
-                selected={currentDraftView().type}
-                onChange={(type) => setCurrentDraftView({ type })}
-            />
             <MainView />
         </section>
     );
 
     return (
         <div
-            class="h-screen flex flex-col bg-canvas"
+            class="h-screen flex flex-col"
             style={{
                 height: "calc(var(--vh, 1vh) * 100)",
             }}
         >
+            <Backdrop />
             <UpdateDialog />
             <ChampSelectAutoFocus />
             <PoolComfortSync />
@@ -276,11 +273,11 @@ const App: Component = () => {
             <Dialog open={showFAQ()} onOpenChange={setShowFAQ}>
                 <FAQDialog />
             </Dialog>
-            <header class="relative z-10 h-11 pl-2 pr-1.5 flex items-center justify-between gap-3 shrink-0 border-b border-line bg-primary">
+            <header class="relative z-10 grid h-14 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-3 px-3">
                 <div class="flex items-center gap-4 min-w-0">
                     <h1 class="flex items-center gap-2 select-none shrink-0">
                         <span
-                            class="grid place-items-center w-6 h-6 rounded-md bg-amber-300 text-neutral-950"
+                            class="grid place-items-center w-7 h-7 rounded-[9px] bg-amber-300 text-neutral-950"
                             aria-hidden="true"
                         >
                             {/* Padlock: the moment you lock in. */}
@@ -310,24 +307,31 @@ const App: Component = () => {
                         </span>
                     </h1>
                 </div>
-                <div class="flex items-center gap-1.5">
+                <Show when={!isMobileLayout()} fallback={<span />}>
+                    <WorkspaceBar
+                        tabs={viewTabs()}
+                        selected={currentDraftView().type}
+                        onChange={(type) => setCurrentDraftView({ type })}
+                    />
+                </Show>
+                <div class="flex items-center justify-end gap-2">
                     <dl
-                        class="hidden md:flex items-center h-7 border border-line rounded-sm divide-x divide-line text-sm"
+                        class="hidden xl:flex items-center gap-4 px-2 text-sm whitespace-nowrap"
                         title={`Draft data updated ${timeAgo()}`}
                     >
-                        <div class="flex items-center gap-2 px-2.5">
-                            <dt class="eyebrow">Patch</dt>
+                        <div class="flex items-center gap-1.5">
+                            <dt class="text-xs text-neutral-300">Patch</dt>
                             <dd class="tnum text-neutral-100">
                                 {formatPatch(dataset()?.version)}
                             </dd>
                         </div>
-                        <div class="hidden xl:flex items-center gap-2 px-2.5">
-                            <dt class="eyebrow">Data</dt>
-                            <dd class="text-neutral-300">{timeAgo()}</dd>
+                        <div class="hidden min-[1440px]:flex items-center gap-1.5">
+                            <dt class="text-xs text-neutral-300">Data</dt>
+                            <dd class="text-neutral-100">{timeAgo()}</dd>
                         </div>
                     </dl>
                     <LolClientStatusBadge />
-                    <div class="flex items-center pl-1 ml-0.5 border-l border-line">
+                    <div class="flex items-center">
                         <LanguageDropdownMenu />
                         <Dialog
                             open={showSettings()}
@@ -359,14 +363,14 @@ const App: Component = () => {
                     <Show
                         when={config.teamLayout === "sides"}
                         fallback={
-                            <main class="h-full min-h-0 flex flex-col overflow-hidden gap-1.5 p-1.5">
+                            <main class="h-full min-h-0 flex flex-col overflow-hidden gap-3 px-3 pb-3">
                                 <DraftStrips />
                                 <Workspace class="flex-1" />
                             </main>
                         }
                     >
                         <main
-                            class="h-full min-h-0 grid overflow-hidden gap-1.5 p-1.5"
+                            class="h-full min-h-0 grid overflow-hidden gap-3 px-3 pb-3"
                             style={{
                                 "grid-template-columns":
                                     "clamp(11.5rem, 17vw, 18.5rem) minmax(0, 1fr) clamp(11.5rem, 17vw, 18.5rem)",
@@ -393,15 +397,15 @@ const App: Component = () => {
                 <main class="@container h-full min-h-0 overflow-hidden">
                     <MainView />
                 </main>
-                <nav class="bg-primary border-t border-line flex pb-[env(safe-area-inset-bottom)]">
+                <nav class="card rounded-none! flex pb-[env(safe-area-inset-bottom)]">
                     <For each={viewTabs()}>
                         {(tab) => (
                             <button
                                 data-view-tab={tab.value}
                                 class={cn(
-                                    "relative flex-1 h-12 text-base font-medium text-neutral-400 transition-colors hover:text-neutral-200 border-t-2 border-transparent -mt-px",
+                                    "relative flex-1 h-12 text-base font-medium text-neutral-400 transition-colors hover:text-neutral-200 ",
                                     currentDraftView().type === tab.value &&
-                                        "border-amber-300 text-neutral-50 hover:text-neutral-50",
+                                        "font-semibold text-neutral-50 hover:text-neutral-50 after:absolute after:inset-x-3 after:inset-y-2 after:-z-10 after:rounded-full after:bg-white/[0.14]",
                                 )}
                                 aria-current={
                                     currentDraftView().type === tab.value
