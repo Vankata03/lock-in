@@ -52,7 +52,11 @@ The client-data features were built and tested against hand-written fixtures onl
 - [ ] With Tab held, a panel under the cursor can be dragged and resized with the wheel; clicking it does not take focus from the game.
 - [ ] With Tab held, a right click, middle click or Ctrl + wheel over a panel opens no browser menu, does not scroll and does not zoom.
 - [ ] Mouse clicks pass through the overlay everywhere else, and everywhere when Tab is not held.
-- [ ] The scoreboard is centered in the client area, so the centered gold totals and row badges line up horizontally.
+- [ ] The gold totals sit above the dragon emblem and each pill at the top of its row, clear of items and spells, at the Player's HUD scale.
+- [ ] Dragging the scoreboard with Tab held works through the gold numbers, and the numbers follow it.
+- [ ] Releasing Tab hides the gold numbers and the panels set to "While Tab is held" at once.
+- [ ] After "Reset positions", the stats sit below the frame rate and ping, the next items at the top left, and the timers above the teammates' portraits, clear of the dead enemies that appear over them.
+- [ ] The gold numbers also find the scoreboard in ARAM and ARAM: Mayhem.
 - [ ] Live Client field names: matching `riotId` between `activePlayer` and `allPlayers`, `items[].itemID`, `items[].count`, `scores.creepScore` (includes jungle monsters), `currentGold`, `position`.
 - [ ] The scoreboard lists each team by position, so the row diffs line up with the scoreboard rows.
 - [ ] Lolalytics pages still carry the summary labels and the `{ time, timeWin }` game-length object.

@@ -111,7 +111,7 @@ export const AugmentTiers: Component<Props> = (props) => {
                 <Show when={tierOf(augment.id)}>
                     {(tier) => (
                         <div
-                            class="absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-md font-black leading-none shadow-[0_4px_16px_rgba(0,0,0,0.6)]"
+                            class="absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[1.6vh] font-extrabold leading-none shadow-[0_4px_16px_rgba(0,0,0,0.6)]"
                             style={{
                                 left: `calc(50% + ${augment.x * 100}vh)`,
                                 // On the card's top edge, clear of the titles
@@ -121,7 +121,7 @@ export const AugmentTiers: Component<Props> = (props) => {
                                 height: "5vh",
                                 "font-size": "3.6vh",
                                 color: TIER_COLOR[tier()],
-                                background: "rgba(9, 13, 19, 0.95)",
+                                background: "linear-gradient(#2a3442, #141b25)",
                                 border: `0.25vh solid ${TIER_COLOR[tier()]}`,
                             }}
                         >

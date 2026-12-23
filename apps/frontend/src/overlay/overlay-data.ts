@@ -27,8 +27,13 @@ import {
     LockInSnapshot,
     lockInSnapshotStoreName,
 } from "@lockin/core/src/snapshot/lockin-snapshot";
-import { getGameflowSession, getRankedStats } from "../api/lcu-api";
+import {
+    getGameSettings,
+    getGameflowSession,
+    getRankedStats,
+} from "../api/lcu-api";
 import { readStore, writeStore } from "../api/local-store";
+import { MAX_MINIMAP_SCALE, OverlayLayout, readLayout } from "./panel-layout";
 
 const DDRAGON = "https://ddragon.leagueoflegends.com";
 
@@ -162,48 +167,18 @@ export async function loadBenchmark(
     return null;
 }
 
-/** Panel positions as fractions of the game's client area. */
-export type OverlayLayout = {
-    stats: { x: number; y: number; scale: number };
-    /**
-     * Team totals, placed by the scoreboard's kill counter. Always centered
-     * horizontally, like the scoreboard. `scale` also sizes the rows.
-     */
-    totals: { y: number; scale: number };
-    /** First row diff, centered horizontally; later rows sit `rowGap` lower each. */
-    rows: { y: number; rowGap: number };
-    timers: { x: number; y: number; scale: number };
-    /** Next-item options, shown while Tab is held. */
-    items: { x: number; y: number; scale: number };
-};
-
-export const DEFAULT_LAYOUT: OverlayLayout = {
-    stats: { x: 0.88, y: 0.4, scale: 1 },
-    totals: { y: 0.17, scale: 1 },
-    rows: { y: 0.25, rowGap: 0.055 },
-    timers: { x: 0.88, y: 0.32, scale: 1 },
-    items: { x: 0.02, y: 0.35, scale: 1 },
-};
-
 const LAYOUT_STORE = "overlay/layout";
 
-export async function loadLayout(): Promise<OverlayLayout> {
-    const stored = await readStore<Partial<OverlayLayout>>(LAYOUT_STORE).catch(
-        () => null,
+export async function loadLayout() {
+    return readLayout(
+        await readStore<Partial<OverlayLayout>>(LAYOUT_STORE).catch(() => null),
     );
-    return {
-        stats: { ...DEFAULT_LAYOUT.stats, ...stored?.stats },
-        totals: {
-            y: stored?.totals?.y ?? DEFAULT_LAYOUT.totals.y,
-            scale: stored?.totals?.scale ?? DEFAULT_LAYOUT.totals.scale,
-        },
-        rows: {
-            y: stored?.rows?.y ?? DEFAULT_LAYOUT.rows.y,
-            rowGap: stored?.rows?.rowGap ?? DEFAULT_LAYOUT.rows.rowGap,
-        },
-        timers: { ...DEFAULT_LAYOUT.timers, ...stored?.timers },
-        items: { ...DEFAULT_LAYOUT.items, ...stored?.items },
-    };
+}
+
+/** The Player's minimap size setting, or the largest when it is unknown. */
+export async function loadMinimapScale() {
+    const settings = await getGameSettings().catch(() => null);
+    return settings?.HUD?.MinimapScale ?? MAX_MINIMAP_SCALE;
 }
 
 export async function saveLayout(layout: OverlayLayout) {

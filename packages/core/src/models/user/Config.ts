@@ -14,6 +14,9 @@ type DraftTablePlacement =
 /** Where the two teams sit around the workspace on a wide window. */
 export type TeamLayout = "top" | "sides";
 
+/** When an overlay panel shows: all the time, while Tab is held, or never. */
+export type OverlayPanelMode = "always" | "tab" | "off";
+
 export type LockInConfig = {
     // DRAFT ANALYSIS
     ignoreChampionWinrates: boolean;
@@ -38,14 +41,14 @@ export type LockInConfig = {
 
     // IN-GAME OVERLAY
     overlayEnabled: boolean;
-    /** The always-visible CS/min, gold/min, KP, KDA and level panel. */
-    overlayShowStats: boolean;
+    /** CS/min, gold/min, KP, KDA and level. */
+    overlayStats: OverlayPanelMode;
     /** Gold in items while Tab is held. */
     overlayShowGold: boolean;
-    /** Options for the next item, with WPA and Enemy Fit, while Tab is held. */
-    overlayShowItems: boolean;
-    /** The always-visible dragon and Baron pit countdowns. */
-    overlayShowTimers: boolean;
+    /** Options for the next item, with WPA and Enemy Fit. */
+    overlayItems: OverlayPanelMode;
+    /** Dragon and Baron pit countdowns. */
+    overlayTimers: OverlayPanelMode;
     /** Reads offered ARAM: Mayhem augments from the screen and shows their tier. */
     overlayShowAugments: boolean;
 

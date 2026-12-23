@@ -7,6 +7,7 @@ import {
 } from "@lockin/core/src/risk/risk-level";
 import {
     DraftTablePlacement,
+    OverlayPanelMode,
     StatsSite,
     TeamLayout,
 } from "@lockin/core/src/models/user/Config";
@@ -43,6 +44,12 @@ const placementOptions = [
 const teamLayoutOptions = [
     { value: "top", label: "Portraits on top" },
     { value: "sides", label: "Columns on the sides" },
+] as const;
+
+const panelModeOptions = [
+    { value: "always", label: "Always" },
+    { value: "tab", label: "While Tab is held" },
+    { value: "off", label: "Off" },
 ] as const;
 
 const statsSiteOptions = [
@@ -312,25 +319,26 @@ const OVERLAY_ROWS = {
         label: "Stats panel",
         description:
             "CS per minute, gold per minute, kill participation, KDA and level.",
-        keywords: "cs gold kp kda level hud",
+        keywords: "tab always off cs gold kp kda level hud",
     },
     gold: {
         label: "Item gold on Tab",
         description:
-            "While you hold Tab, show how much gold each player has in items.",
-        keywords: "scoreboard tab gold items hud",
+            "While you hold Tab, show the gold in items on the scoreboard: each team's total and the difference in each row. Lock-In finds the scoreboard on your screen, so the numbers follow it when you move it. The image is not saved or sent.",
+        keywords: "scoreboard tab gold items screen reading hud",
     },
     items: {
-        label: "Next items on Tab",
+        label: "Next items",
         description:
-            "While you hold Tab, show up to three options for your next item with their WPA, what they still cost and whether they fit the enemy team.",
-        keywords: "scoreboard tab item build wpa buy hud",
+            "Up to three options for your next item with their WPA, what they still cost and whether they fit the enemy team.",
+        keywords: "scoreboard tab always off item build wpa buy hud",
     },
     timers: {
         label: "Objective timers",
         description:
             "Count down to the next dragon and the next Voidgrubs, Rift Herald or Baron.",
-        keywords: "dragon baron herald grubs elder timer objective hud",
+        keywords:
+            "tab always off dragon baron herald grubs elder timer objective hud",
     },
     augments: {
         label: "Augment tiers",
@@ -341,7 +349,7 @@ const OVERLAY_ROWS = {
     positions: {
         label: "Panel positions",
         description:
-            "Hold Tab and drag a panel to move it; scroll over it to resize.",
+            "Hold Tab and drag a panel to move it; scroll over it to resize. The gold on the scoreboard places itself.",
         keywords: "reset layout move drag resize hud",
     },
 } satisfies Record<string, SettingsRowText>;
@@ -380,17 +388,16 @@ export function OverlayPane() {
             </SettingsGroup>
             <Show when={config.overlayEnabled}>
                 <SettingsGroup title="Panels">
-                    <SettingsRow inline {...OVERLAY_ROWS.stats}>
+                    <SettingsRow {...OVERLAY_ROWS.stats}>
                         {(ids) => (
-                            <Switch
+                            <ButtonGroup
                                 aria-labelledby={ids.labelId}
                                 aria-describedby={ids.descriptionId}
-                                checked={config.overlayShowStats}
-                                onChange={() =>
-                                    setConfig({
-                                        overlayShowStats:
-                                            !config.overlayShowStats,
-                                    })
+                                options={panelModeOptions}
+                                selected={config.overlayStats}
+                                size="sm"
+                                onChange={(value: OverlayPanelMode) =>
+                                    setConfig({ overlayStats: value })
                                 }
                             />
                         )}
@@ -410,32 +417,30 @@ export function OverlayPane() {
                             />
                         )}
                     </SettingsRow>
-                    <SettingsRow inline {...OVERLAY_ROWS.items}>
+                    <SettingsRow {...OVERLAY_ROWS.items}>
                         {(ids) => (
-                            <Switch
+                            <ButtonGroup
                                 aria-labelledby={ids.labelId}
                                 aria-describedby={ids.descriptionId}
-                                checked={config.overlayShowItems}
-                                onChange={() =>
-                                    setConfig({
-                                        overlayShowItems:
-                                            !config.overlayShowItems,
-                                    })
+                                options={panelModeOptions}
+                                selected={config.overlayItems}
+                                size="sm"
+                                onChange={(value: OverlayPanelMode) =>
+                                    setConfig({ overlayItems: value })
                                 }
                             />
                         )}
                     </SettingsRow>
-                    <SettingsRow inline {...OVERLAY_ROWS.timers}>
+                    <SettingsRow {...OVERLAY_ROWS.timers}>
                         {(ids) => (
-                            <Switch
+                            <ButtonGroup
                                 aria-labelledby={ids.labelId}
                                 aria-describedby={ids.descriptionId}
-                                checked={config.overlayShowTimers}
-                                onChange={() =>
-                                    setConfig({
-                                        overlayShowTimers:
-                                            !config.overlayShowTimers,
-                                    })
+                                options={panelModeOptions}
+                                selected={config.overlayTimers}
+                                size="sm"
+                                onChange={(value: OverlayPanelMode) =>
+                                    setConfig({ overlayTimers: value })
                                 }
                             />
                         )}

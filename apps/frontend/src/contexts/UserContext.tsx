@@ -8,6 +8,7 @@ import {
 import { createStore } from "solid-js/store";
 import { Role } from "@lockin/core/src/models/Role";
 import { LockInConfig } from "@lockin/core/src/models/user/Config";
+import { readPanelModes } from "../overlay/panel-modes";
 import { STORAGE_KEYS } from "../utils/storage-keys";
 
 type FavouritePick = `${string}:${Role}`;
@@ -36,11 +37,9 @@ const DEFAULT_CONFIG: LockInConfig = {
 
     // IN-GAME OVERLAY
     overlayEnabled: true,
-    overlayShowStats: true,
     overlayShowGold: true,
-    overlayShowItems: true,
-    overlayShowTimers: true,
     overlayShowAugments: true,
+    ...readPanelModes({}),
 
     // MY GAMES
     focusGoal: null,
@@ -57,6 +56,7 @@ function createConfig() {
     const [config, setConfig] = createStore<LockInConfig>({
         ...DEFAULT_CONFIG,
         ...partialInitialConfig,
+        ...readPanelModes(partialInitialConfig),
     });
     createEffect(() => {
         localStorage.setItem(CONFIG_KEY, JSON.stringify(config));

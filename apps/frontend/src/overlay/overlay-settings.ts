@@ -3,15 +3,16 @@ import { isTauri } from "@tauri-apps/api/core";
 import type { LockInConfig } from "@lockin/core/src/models/user/Config";
 import { parseFocusGoal } from "@lockin/core/src/progress/progress";
 import { OVERLAY_WINDOW_LABEL } from "@lockin/core/src/overlay/window-lifecycle";
+import { readPanelModes } from "./panel-modes";
 import { STORAGE_KEYS } from "../utils/storage-keys";
 
 /** Overlay settings the overlay window reads; part of the app config. */
 export type OverlaySettings = Pick<
     LockInConfig,
-    | "overlayShowStats"
+    | "overlayStats"
     | "overlayShowGold"
-    | "overlayShowItems"
-    | "overlayShowTimers"
+    | "overlayItems"
+    | "overlayTimers"
     | "overlayShowAugments"
     | "focusGoal"
 >;
@@ -30,10 +31,8 @@ export function readOverlaySettings(): OverlaySettings {
         // unreadable config; use the defaults
     }
     return {
-        overlayShowStats: stored.overlayShowStats ?? true,
+        ...readPanelModes(stored),
         overlayShowGold: stored.overlayShowGold ?? true,
-        overlayShowItems: stored.overlayShowItems ?? true,
-        overlayShowTimers: stored.overlayShowTimers ?? true,
         overlayShowAugments: stored.overlayShowAugments ?? true,
         focusGoal: parseFocusGoal(stored.focusGoal),
     };

@@ -8,7 +8,8 @@
 //! `overlay_set_dragging`. The window never activates on click
 //! (`WS_EX_NOACTIVATE`), so the game keeps keyboard focus.
 //!
-//! One polling thread (every 33 ms, while the overlay exists) keeps the window
+//! One polling thread (every 33 ms, and every 5 ms for the release of Tab,
+//! while the overlay exists) keeps the window
 //! on top of the game window, and reads key and cursor state with
 //! `GetAsyncKeyState` and `GetCursorPos`. Reading key state is passive: the
 //! game still receives every key press. The thread emits to the overlay:
@@ -31,6 +32,13 @@ pub struct OverlayState {
     /// Bumped on every open and close; a polling thread stops when it changes.
     generation: Arc<AtomicU64>,
     flags: Arc<OverlayFlags>,
+}
+
+impl OverlayState {
+    /// The movable panels as fractions of the client area: [x, y, width, height].
+    pub fn panels(&self) -> Vec<[f64; 4]> {
+        self.flags.hit_rects.lock().map(|r| r.clone()).unwrap_or_default()
+    }
 }
 
 #[derive(Default)]
@@ -134,7 +142,7 @@ mod win32 {
     use super::{OverlayFlags, OVERLAY_LABEL};
     use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
     use std::sync::Arc;
-    use std::time::Duration;
+    use std::time::{Duration, Instant};
     use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize};
     use windows_sys::Win32::Foundation::{HWND, POINT, RECT};
     use windows_sys::Win32::Graphics::Gdi::ClientToScreen;
@@ -145,6 +153,8 @@ mod win32 {
     };
 
     const POLL: Duration = Duration::from_millis(33);
+    /// Tab is read this often, so the panels go away with the scoreboard.
+    const TAB_POLL: Duration = Duration::from_millis(5);
 
     fn wide(s: &str) -> Vec<u16> {
         s.encode_utf16().chain(std::iter::once(0)).collect()
@@ -219,7 +229,15 @@ mod win32 {
         let mut interactive: Option<bool> = None;
 
         while current.load(Ordering::SeqCst) == generation {
-            std::thread::sleep(POLL);
+            let started = Instant::now();
+            while started.elapsed() < POLL {
+                std::thread::sleep(TAB_POLL);
+                // Only a release is reported from here. A press needs the
+                // focus check below.
+                if !key_down(VK_TAB as i32) {
+                    set_flag(&app, &flags.tab, "overlay-tab", false);
+                }
+            }
             let Some(win) = app.get_webview_window(OVERLAY_LABEL) else {
                 break;
             };
@@ -253,6 +271,9 @@ mod win32 {
             }
 
             let tab = focused && key_down(VK_TAB as i32);
+            // Before the window calls below, which wait for the main thread.
+            set_flag(&app, &flags.visible, "overlay-visible", focused);
+            set_flag(&app, &flags.tab, "overlay-tab", tab);
             let dragging = flags.dragging.load(Ordering::Relaxed);
             let over_panel = last_rect.is_some_and(|area| cursor_over_panel(&flags, area));
             let want = focused && (dragging || (tab && over_panel));
@@ -268,9 +289,6 @@ mod win32 {
                     Err(e) => eprintln!("overlay: could not set mouse input: {e}"),
                 }
             }
-
-            set_flag(&app, &flags.visible, "overlay-visible", focused);
-            set_flag(&app, &flags.tab, "overlay-tab", tab);
         }
 
         if current.load(Ordering::SeqCst) == generation {

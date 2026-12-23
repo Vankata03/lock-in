@@ -522,6 +522,8 @@ function handle(cmd: string, args: Record<string, unknown>) {
                 if (path.endsWith("subset-champion-list")) return [222, 10];
                 return null;
             }
+            if (String(args.path) === "lol-game-settings/v1/game-settings")
+                return { HUD: { MinimapScale: 1.53 } };
             return scene === "ingame" &&
                 String(args.path) === "lol-gameflow/v1/session"
                 ? {
@@ -537,6 +539,8 @@ function handle(cmd: string, args: Record<string, unknown>) {
                 : null;
         case "mayhem_read_titles":
             return offersAugments() ? augmentTitles() : null;
+        case "scoreboard_find":
+            return { x: 0.5, y: 0.282, row: 0.07 };
         case "overlay_status":
             // Tab held, so every overlay panel shows.
             return { visible: scene === "ingame", tab: true };

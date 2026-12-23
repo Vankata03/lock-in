@@ -9,7 +9,7 @@ use crate::{get_lcu_response, AppState};
 
 /// Paths the frontend may read. A prefix matches the path exactly, or is
 /// followed by `/` or `?`. A prefix ending in `/` needs a non-empty rest.
-pub const LCU_READ_PREFIXES: [&str; 18] = [
+pub const LCU_READ_PREFIXES: [&str; 19] = [
     "lol-gameflow/v1/gameflow-phase",
     "lol-gameflow/v1/session",
     "lol-champ-select/v1/session",
@@ -27,6 +27,7 @@ pub const LCU_READ_PREFIXES: [&str; 18] = [
     "lol-end-of-game/v1/eog-stats-block",
     "lol-ranked/v1/current-ranked-stats",
     "lol-patch/v1/game-version",
+    "lol-game-settings/v1/game-settings",
     "lol-game-data/assets/v1/cherry-augments.json",
 ];
 
@@ -78,6 +79,7 @@ mod tests {
         ));
         assert!(is_read_path_allowed("lol-perks/v1/pages/42"));
         assert!(is_read_path_allowed("lol-lobby/v2/lobby"));
+        assert!(is_read_path_allowed("lol-game-settings/v1/game-settings"));
         assert!(is_read_path_allowed(
             "lol-lobby-team-builder/champ-select/v1/subset-champion-list"
         ));
@@ -86,6 +88,7 @@ mod tests {
     #[test]
     fn rejects_other_paths() {
         assert!(!is_read_path_allowed("lol-login/v1/session"));
+        assert!(!is_read_path_allowed("lol-game-settings/v1/input-settings"));
         assert!(!is_read_path_allowed("lol-game-data/assets/v1/items.json"));
         assert!(!is_read_path_allowed(
             "lol-lobby-team-builder/champ-select/v1/session"

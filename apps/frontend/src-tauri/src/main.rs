@@ -16,6 +16,9 @@ mod local_store;
 mod mayhem;
 mod opgg;
 mod overlay;
+mod scoreboard;
+#[cfg(target_os = "windows")]
+mod screen;
 
 use reqwest::Client;
 use serde::Serialize;
@@ -296,6 +299,7 @@ fn main() {
             mayhem::mayhem_table,
             overlay::overlay_open,
             overlay::overlay_close,
+            scoreboard::scoreboard_find,
             overlay::overlay_status,
             overlay::overlay_set_hit_rects,
             overlay::overlay_set_dragging

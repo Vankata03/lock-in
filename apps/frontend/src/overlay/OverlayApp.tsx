@@ -11,7 +11,7 @@ import {
     onCleanup,
     onMount,
 } from "solid-js";
-import { createStore, produce, unwrap } from "solid-js/store";
+import { createStore, unwrap } from "solid-js/store";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { targetsFromBenchmark } from "@lockin/core/src/overlay/benchmarks";
@@ -37,41 +37,63 @@ import {
 } from "@lockin/core/src/overlay/objectives";
 import { FocusGoal, goalMet } from "@lockin/core/src/progress/progress";
 import type { LiveAllGameData } from "@lockin/core/src/client/live-client";
+import type { OverlayPanelMode } from "@lockin/core/src/models/user/Config";
 import { getAllGameData } from "../api/live-client-api";
 import { AugmentTiers } from "./AugmentTiers";
 import {
-    DEFAULT_LAYOUT,
-    OverlayLayout,
     fetchGameData,
     fetchSoloTier,
     loadBenchmark,
     loadCurrentSnapshot,
     loadLayout,
+    loadMinimapScale,
     saveLayout,
 } from "./overlay-data";
 import {
     OVERLAY_RESET_LAYOUT_EVENT,
     readOverlaySettings,
 } from "./overlay-settings";
+import {
+    MAX_MINIMAP_SCALE,
+    OverlayLayout,
+    PanelName,
+    PanelPlace,
+    abovePortraits,
+    defaultLayout,
+    panelSize,
+} from "./panel-layout";
+import { Scoreboard, useScoreboard } from "./scoreboard";
 import { formatWpa } from "../utils/wpa-format";
 
 const POLL_MS = 1000;
-/** CS/min history is sampled this often (game seconds) for the sparkline. */
-const HISTORY_STEP_S = 30;
 
-/** Panel palette, close to the in-game HUD. */
+/** Text colors, light enough to read on the see-through surface. */
 const C = {
-    panel: "rgba(9, 13, 19, 0.86)",
-    border: "rgba(200, 170, 110, 0.35)",
-    gold: "#c8aa6e",
-    ahead: "#2fd5c5",
-    behind: "#ff6b6b",
-    ally: "#4ea6ff",
-    enemy: "#ff5a5a",
-    muted: "#8b93a2",
+    text: "#ffffff",
+    label: "#eceef2",
+    muted: "#c6cfdb",
+    ahead: "#6fe3cf",
+    behind: "#ff8d87",
+    ally: "#7cc4ff",
+    enemy: "#ff8d87",
+    soon: "#ffdc85",
 };
 
+/** The see-through surface under every pill and panel. */
+const surface = (shadow: string): JSX.CSSProperties => ({
+    background: "linear-gradient(rgba(42, 52, 66, 0.8), rgba(20, 27, 37, 0.8))",
+    "box-shadow": `inset 0 1px 0 rgba(255, 255, 255, 0.27), inset 0 0 0 1px rgba(255, 255, 255, 0.1), ${shadow}`,
+});
+const PILL = surface("0 3px 9px rgba(0, 0, 0, 0.45)");
+const PANEL = surface("0 6px 18px rgba(0, 0, 0, 0.42)");
+
 const formatGold = (gold: number) => Math.round(gold).toLocaleString("en-US");
+
+/** 25,480 as "25.5k"; below 1,000 the exact number. */
+const formatShortGold = (gold: number) =>
+    Math.round(gold) >= 1000
+        ? `${(gold / 1000).toFixed(1)}k`
+        : String(Math.round(gold));
 
 const clamp = (v: number, lo: number, hi: number) =>
     Math.min(hi, Math.max(lo, v));
@@ -84,9 +106,7 @@ export const OverlayApp: Component = () => {
         tab: false,
     });
     const [game, setGame] = createSignal<LiveAllGameData | null>(null);
-    const [layout, setLayout] = createStore<OverlayLayout>(
-        structuredClone(DEFAULT_LAYOUT),
-    );
+    const [layout, setLayout] = createStore<OverlayLayout>(defaultLayout());
     const [gameData] = createResource(fetchGameData);
     const prices = () => gameData()?.prices;
     const [tier] = createResource(fetchSoloTier);
@@ -106,7 +126,7 @@ export const OverlayApp: Component = () => {
                 if (!e.payload) persistLayout();
             }),
             listen(OVERLAY_RESET_LAYOUT_EVENT, () => {
-                setLayout(structuredClone(DEFAULT_LAYOUT));
+                setLayout(defaultLayout());
                 persistLayout();
             }),
         ]);
@@ -194,6 +214,10 @@ export const OverlayApp: Component = () => {
         return g && p ? itemGoldBoard(g, p) : undefined;
     });
 
+    const showGold = () =>
+        status.visible && status.tab && settings().overlayShowGold;
+    const scoreboard = useScoreboard(() => showGold() && game() !== null);
+
     const timers = createMemo(() => {
         const g = game();
         return g ? objectiveTimers(g) : [];
@@ -240,21 +264,6 @@ export const OverlayApp: Component = () => {
         return value;
     });
 
-    // CS/min samples for the sparkline; cleared when a new game starts.
-    const [csHistory, setCsHistory] = createSignal<{ t: number; v: number }[]>(
-        [],
-    );
-    createEffect(() => {
-        const t = game()?.gameData?.gameTime;
-        const s = stats();
-        if (t === undefined || !s) return;
-        const history = csHistory();
-        const last = history[history.length - 1];
-        if (last && t < last.t) setCsHistory([{ t, v: s.csPerMin }]);
-        else if (!last || t - last.t >= HISTORY_STEP_S)
-            setCsHistory([...history, { t, v: s.csPerMin }]);
-    });
-
     const championId = createMemo(() => {
         const g = game();
         const self = g && findSelf(g);
@@ -265,12 +274,47 @@ export const OverlayApp: Component = () => {
     });
 
     const show = () => status.visible && game() !== null;
-    const step = (dy: number, by: number) => (dy > 0 ? -by : by);
+    const shows = (mode: OverlayPanelMode) =>
+        mode === "always" || (mode === "tab" && status.tab);
+
+    /** Where the panels sit until the Player moves them. */
+    const [minimapScale] = createResource(loadMinimapScale);
+    const homes: Record<PanelName, () => JSX.CSSProperties> = {
+        // Below the game's frame rate and ping.
+        stats: () => ({ right: "14px", top: "6.2%" }),
+        timers: () => ({
+            right: "14px",
+            bottom: `${abovePortraits(minimapScale() ?? MAX_MINIMAP_SCALE) * 100}%`,
+        }),
+        items: () => ({ left: "14px", top: "7%" }),
+    };
+
+    const MovablePanel: Component<{
+        name: PanelName;
+        children: JSX.Element;
+    }> = (props) => (
+        <Draggable
+            active={status.tab}
+            ref={register}
+            place={layout[props.name]}
+            home={homes[props.name]()}
+            onMove={(x, y) => setLayout(props.name, { x, y })}
+            onWheel={(dy) =>
+                setLayout(props.name, "scale", (s) =>
+                    clamp(s + (dy > 0 ? -0.05 : 0.05), 0.6, 2),
+                )
+            }
+            onDrop={persistLayout}
+        >
+            {props.children}
+        </Draggable>
+    );
 
     return (
         <div
-            class="fixed inset-0 select-none font-body"
+            class="fixed inset-0 select-none font-medium tabular-nums"
             classList={{ invisible: !show() }}
+            style={{ "font-family": '"Figtree Variable", sans-serif' }}
         >
             <Show when={game() !== null}>
                 <AugmentTiers
@@ -279,152 +323,35 @@ export const OverlayApp: Component = () => {
                 />
             </Show>
 
-            <Show when={settings().overlayShowStats}>
-                <Draggable
-                    active={status.tab}
-                    ref={register}
-                    pos={layout.stats}
-                    scale={layout.stats.scale}
-                    onMove={(x, y) =>
-                        setLayout(
-                            "stats",
-                            produce((p) => Object.assign(p, { x, y })),
-                        )
-                    }
-                    onWheel={(dy) =>
-                        setLayout("stats", "scale", (s) =>
-                            clamp(s + step(dy, 0.05), 0.6, 2),
-                        )
-                    }
-                    onDrop={persistLayout}
-                >
+            <Show when={shows(settings().overlayStats)}>
+                <MovablePanel name="stats">
                     <StatsPanel
                         stats={stats()}
                         targets={targets() ?? undefined}
-                        csHistory={csHistory()}
                         goal={goal()}
                     />
-                </Draggable>
+                </MovablePanel>
             </Show>
 
-            <Show when={settings().overlayShowTimers && timers().length > 0}>
-                <Draggable
-                    active={status.tab}
-                    ref={register}
-                    pos={layout.timers}
-                    scale={layout.timers.scale}
-                    onMove={(x, y) =>
-                        setLayout(
-                            "timers",
-                            produce((p) => Object.assign(p, { x, y })),
-                        )
-                    }
-                    onWheel={(dy) =>
-                        setLayout("timers", "scale", (s) =>
-                            clamp(s + step(dy, 0.05), 0.6, 2),
-                        )
-                    }
-                    onDrop={persistLayout}
-                >
+            <Show when={shows(settings().overlayTimers) && timers().length > 0}>
+                <MovablePanel name="timers">
                     <TimersPanel timers={timers()} />
-                </Draggable>
+                </MovablePanel>
             </Show>
 
             <Show
-                when={
-                    status.tab &&
-                    settings().overlayShowItems &&
-                    nextItems().length > 0
-                }
+                when={shows(settings().overlayItems) && nextItems().length > 0}
             >
-                <Draggable
-                    active
-                    ref={register}
-                    pos={layout.items}
-                    scale={layout.items.scale}
-                    onMove={(x, y) =>
-                        setLayout(
-                            "items",
-                            produce((p) => Object.assign(p, { x, y })),
-                        )
-                    }
-                    onWheel={(dy) =>
-                        setLayout("items", "scale", (s) =>
-                            clamp(s + step(dy, 0.05), 0.6, 2),
-                        )
-                    }
-                    onDrop={persistLayout}
-                >
+                <MovablePanel name="items">
                     <NextItemsPanel
                         options={nextItems()}
                         version={gameData()?.version ?? ""}
                     />
-                </Draggable>
+                </MovablePanel>
             </Show>
 
-            <Show when={status.tab && settings().overlayShowGold}>
-                <Draggable
-                    active
-                    centered
-                    ref={register}
-                    pos={{ x: 0.5, y: layout.totals.y }}
-                    scale={layout.totals.scale}
-                    onMove={(_, y) => setLayout("totals", "y", y)}
-                    onWheel={(dy) =>
-                        setLayout("totals", "scale", (s) =>
-                            clamp(s + step(dy, 0.05), 0.6, 2),
-                        )
-                    }
-                    onDrop={persistLayout}
-                >
-                    <TeamTotals
-                        ally={board()?.ally ?? 0}
-                        enemy={board()?.enemy ?? 0}
-                        allyOnLeft={board()?.allyOnLeft ?? true}
-                    />
-                </Draggable>
-                <Draggable
-                    active
-                    centered
-                    ref={register}
-                    pos={{ x: 0.5, y: layout.rows.y }}
-                    scale={layout.totals.scale}
-                    onMove={(_, y) => setLayout("rows", "y", y)}
-                    onWheel={(dy) =>
-                        setLayout("rows", "rowGap", (g) =>
-                            clamp(g - step(dy, 0.001), 0.01, 0.2),
-                        )
-                    }
-                    onDrop={persistLayout}
-                >
-                    <div
-                        class="relative w-12"
-                        style={{
-                            height: `calc(${(layout.rows.rowGap * 400) / layout.totals.scale}vh + 2.75rem)`,
-                        }}
-                    >
-                        <For
-                            each={
-                                board()?.rows ??
-                                Array.from({ length: 5 }, () => undefined)
-                            }
-                        >
-                            {(row, i) => (
-                                <div
-                                    class="absolute left-0 w-12"
-                                    style={{
-                                        top: `${(layout.rows.rowGap * i() * 100) / layout.totals.scale}vh`,
-                                    }}
-                                >
-                                    <GoldDiffBadge
-                                        diff={row?.diff ?? 0}
-                                        allyOnLeft={board()?.allyOnLeft ?? true}
-                                    />
-                                </div>
-                            )}
-                        </For>
-                    </div>
-                </Draggable>
+            <Show when={showGold() && scoreboard()}>
+                {(place) => <ScoreboardGold place={place()} board={board()} />}
             </Show>
         </div>
     );
@@ -435,81 +362,81 @@ export const OverlayApp: Component = () => {
 const StatsPanel: Component<{
     stats: ReturnType<typeof selfStats>;
     targets: ReturnType<typeof targetsFromBenchmark> | undefined;
-    csHistory: { t: number; v: number }[];
     goal: FocusGoal | null;
+}> = (props) => (
+    <div class="w-[232px] rounded-[18px] px-4 py-3" style={PANEL}>
+        <StatRow
+            label="CS / min"
+            value={props.stats?.csPerMin}
+            target={props.targets?.csPerMin}
+            digits={1}
+        />
+        <StatRow
+            label="Gold / min"
+            value={props.stats?.goldPerMin}
+            target={props.targets?.goldPerMin}
+        />
+        <StatRow
+            label="Kill part."
+            value={props.stats?.killParticipation}
+            target={props.stats?.opponent?.killParticipation}
+            unit="%"
+        />
+        <StatRow
+            label="KDA"
+            value={props.stats?.kda}
+            target={props.targets?.kda}
+            digits={1}
+        />
+        <StatRow
+            label="Level"
+            value={props.stats?.level}
+            target={props.stats?.opponent?.level}
+        />
+        <Show when={props.goal}>
+            {(goal) => <GoalRow goal={goal()} stats={props.stats} />}
+        </Show>
+    </div>
+);
+
+/** A number and how far it is above or below its target. */
+const StatRow: Component<{
+    label: string;
+    value: number | undefined;
+    target: number | undefined;
+    digits?: number;
+    unit?: string;
 }> = (props) => {
-    const csDiff = () =>
-        props.stats && props.targets
-            ? props.stats.csPerMin - props.targets.csPerMin
-            : undefined;
+    const digits = () => props.digits ?? 0;
+    // Both are rounded first, so the difference matches the shown number.
+    const diff = () =>
+        props.value === undefined || props.target === undefined
+            ? undefined
+            : Number(props.value.toFixed(digits())) -
+              Number(props.target.toFixed(digits()));
+    const diffText = () => {
+        const size = Math.abs(diff()!).toFixed(digits());
+        if (Number(size) === 0) return "0";
+        return `${diff()! > 0 ? "+" : "−"}${size}`;
+    };
+    const color = () => {
+        if (diffText() === "0") return C.muted;
+        return diff()! > 0 ? C.ahead : C.behind;
+    };
     return (
-        <div
-            class="w-[204px] rounded-lg px-3 pt-2 pb-2.5 shadow-[0_6px_24px_rgba(0,0,0,0.5)]"
-            style={{ background: C.panel, border: `1px solid ${C.border}` }}
-        >
-            <div
-                class="text-[11px] font-black tracking-[0.28em] uppercase mb-1.5"
-                style={{ color: C.gold }}
-            >
-                Lock-In
-            </div>
-            <div class="grid grid-cols-[44px_1fr] items-center gap-y-1">
-                <Label>CSM</Label>
-                <div class="flex items-center gap-2">
-                    <Show
-                        when={csDiff() !== undefined}
-                        fallback={
-                            <Value
-                                value={props.stats?.csPerMin}
-                                target={undefined}
-                                digits={1}
-                            />
-                        }
-                    >
-                        <span
-                            class="text-[19px] font-bold tabular-nums w-12"
-                            style={{
-                                color: csDiff()! >= 0 ? C.ahead : C.behind,
-                            }}
-                        >
-                            {csDiff()! >= 0 ? "+" : "−"}
-                            {Math.abs(csDiff()!).toFixed(1)}
-                        </span>
-                        <Sparkline
-                            points={props.csHistory.map(
-                                (p) => p.v - props.targets!.csPerMin,
-                            )}
-                        />
-                    </Show>
-                </div>
-                <Label>GPM</Label>
-                <Value
-                    value={props.stats?.goldPerMin}
-                    target={props.targets?.goldPerMin}
-                    digits={0}
-                />
-                <Label>KP%</Label>
-                <Value
-                    value={props.stats?.killParticipation}
-                    target={props.stats?.opponent?.killParticipation}
-                    digits={0}
-                />
-                <Label>KDA</Label>
-                <Value
-                    value={props.stats?.kda}
-                    target={props.targets?.kda}
-                    digits={1}
-                />
-                <Label>LVL</Label>
-                <Value
-                    value={props.stats?.level}
-                    target={props.stats?.opponent?.level}
-                    digits={0}
-                    neutralWhenEqual
-                />
-            </div>
-            <Show when={props.goal}>
-                {(goal) => <GoalRow goal={goal()} stats={props.stats} />}
+        <div class="grid grid-cols-[1fr_54px_46px] items-baseline py-[3px] text-right text-[15px] leading-tight">
+            <span class="text-left" style={{ color: C.label }}>
+                {props.label}
+            </span>
+            <span class="text-[17px] font-bold" style={{ color: C.text }}>
+                {props.value === undefined
+                    ? "–"
+                    : `${props.value.toFixed(digits())}${props.unit ?? ""}`}
+            </span>
+            <Show when={diff() !== undefined}>
+                <span class="text-[14px]" style={{ color: color() }}>
+                    {diffText()}
+                </span>
             </Show>
         </div>
     );
@@ -527,22 +454,27 @@ const GoalRow: Component<{
     const digits = () => (props.goal.metric === "deaths" ? 0 : 1);
     const color = () => {
         const v = value();
-        if (v === undefined) return "#eceef2";
+        if (v === undefined) return C.text;
         return goalMet(props.goal, v) ? C.ahead : C.behind;
     };
     return (
         <div
-            class="mt-2 flex items-baseline justify-between pt-1.5 text-[14px] font-semibold tabular-nums"
-            style={{ "border-top": `1px solid ${C.border}`, color: C.muted }}
+            class="mt-1.5 flex items-baseline justify-between pt-1.5 text-[14px]"
+            style={{
+                "border-top": "1px solid rgba(255, 255, 255, 0.12)",
+                color: C.muted,
+            }}
         >
-            <span style={{ color: C.gold }}>Goal</span>
+            <span class="text-[15px]" style={{ color: C.label }}>
+                Goal
+            </span>
             <span>
                 <span class="text-[16px] font-bold" style={{ color: color() }}>
                     {value()?.toFixed(digits()) ?? "–"}
                 </span>{" "}
                 {props.goal.metric === "deaths" ? "/ max" : "/ min"}{" "}
                 {props.goal.target.toFixed(digits())}{" "}
-                {props.goal.metric === "deaths" ? "deaths" : "CSM"}
+                {props.goal.metric === "deaths" ? "deaths" : "CS"}
             </span>
         </div>
     );
@@ -577,14 +509,11 @@ function objectiveIcon(t: ObjectiveTimer) {
     }
 }
 
-/** A countdown turns gold this many seconds before the spawn. */
+/** A countdown turns yellow this many seconds before the spawn. */
 const SOON_S = 60;
 
 const TimersPanel: Component<{ timers: ObjectiveTimer[] }> = (props) => (
-    <div
-        class="w-[204px] rounded-lg px-3 py-1.5 shadow-[0_6px_24px_rgba(0,0,0,0.5)]"
-        style={{ background: C.panel, border: `1px solid ${C.border}` }}
-    >
+    <div class="w-[204px] rounded-[18px] px-4 py-2" style={PANEL}>
         <Index each={props.timers}>
             {(t) => (
                 <div class="flex items-center gap-2">
@@ -593,17 +522,17 @@ const TimersPanel: Component<{ timers: ObjectiveTimer[] }> = (props) => (
                         src={`${MINIMAP_ICONS}${objectiveIcon(t())}.png`}
                         alt={t().element ?? ""}
                     />
-                    <span class="flex-1 text-[14px] font-bold text-neutral-100">
+                    <span class="flex-1 text-[15px]" style={{ color: C.label }}>
                         {OBJECTIVE_LABEL[t().kind]}
                     </span>
                     <span
-                        class="text-[17px] font-bold tabular-nums"
+                        class="text-[17px] font-bold"
                         style={{
                             color: t().up
                                 ? C.ahead
                                 : t().seconds <= SOON_S
-                                  ? C.gold
-                                  : "#eceef2",
+                                  ? C.soon
+                                  : C.text,
                         }}
                     >
                         {t().up ? "Up" : formatClock(t().seconds)}
@@ -620,34 +549,24 @@ const NextItemsPanel: Component<{
     options: NextItemOption[];
     version: string;
 }> = (props) => (
-    <div
-        class="w-[270px] rounded-lg px-3 pt-2 pb-1.5 shadow-[0_6px_24px_rgba(0,0,0,0.5)]"
-        style={{ background: C.panel, border: `1px solid ${C.border}` }}
-    >
-        <div
-            class="mb-1 flex items-baseline justify-between text-[13px] font-bold"
-            style={{ color: C.gold }}
-        >
-            <span>Next item options</span>
-            <span class="font-semibold" style={{ color: C.muted }}>
-                WPA
-            </span>
-        </div>
+    <div class="w-[264px] rounded-[18px] px-4 py-2" style={PANEL}>
         <Index each={props.options}>
             {(option) => (
                 <div class="flex items-center gap-2.5 py-1">
                     <img
-                        class="h-9 w-9 shrink-0 rounded"
-                        style={{ border: `1px solid ${C.border}` }}
+                        class="h-[34px] w-[34px] shrink-0 rounded-[9px]"
                         src={`https://ddragon.leagueoflegends.com/cdn/${props.version}/img/item/${option().itemId}.png`}
                         alt=""
                     />
                     <div class="min-w-0 flex-1 leading-tight">
-                        <div class="truncate text-[14px] font-bold text-neutral-100">
+                        <div
+                            class="truncate text-[15px]"
+                            style={{ color: C.label }}
+                        >
                             {option().name}
                         </div>
                         <div
-                            class="truncate text-[12.5px] font-semibold tabular-nums"
+                            class="truncate text-[14px]"
                             style={{ color: C.muted }}
                         >
                             <span
@@ -659,19 +578,18 @@ const NextItemsPanel: Component<{
                             >
                                 {formatGold(option().remaining)} g
                             </span>
-                            <Show when={option().inBuild}> · your build</Show>
+                            <Show when={option().inBuild}>, in build</Show>
                             <For each={option().fit}>
                                 {(label) => (
-                                    <span style={{ color: C.gold }}>
-                                        {" "}
-                                        · {label}
+                                    <span style={{ color: C.soon }}>
+                                        , {label}
                                     </span>
                                 )}
                             </For>
                         </div>
                     </div>
                     <span
-                        class="text-[17px] font-bold tabular-nums"
+                        class="text-[17px] font-bold"
                         style={{
                             color:
                                 option().wpa > 0
@@ -689,254 +607,199 @@ const NextItemsPanel: Component<{
     </div>
 );
 
-const Label: Component<{ children: JSX.Element }> = (props) => (
-    <span class="text-[14px] font-extrabold tracking-wide text-neutral-100">
-        {props.children}
-    </span>
-);
-
-const Value: Component<{
-    value: number | undefined;
-    target: number | undefined;
-    digits: number;
-    neutralWhenEqual?: boolean;
-}> = (props) => {
-    const color = () => {
-        if (props.value === undefined || props.target === undefined)
-            return "#eceef2";
-        const v = Number(props.value.toFixed(props.digits));
-        const t = Number(props.target.toFixed(props.digits));
-        if (props.neutralWhenEqual && v === t) return C.muted;
-        return v >= t ? C.ahead : C.behind;
-    };
-    return (
-        <div class="flex items-baseline gap-1.5 tabular-nums">
-            <span class="text-[19px] font-bold" style={{ color: color() }}>
-                {props.value !== undefined
-                    ? props.value.toFixed(props.digits)
-                    : "–"}
-            </span>
-            <Show when={props.target !== undefined}>
-                <span
-                    class="text-[14px] font-semibold"
-                    style={{ color: C.muted }}
-                >
-                    / {props.target!.toFixed(props.digits)}
-                </span>
-            </Show>
-        </div>
-    );
-};
-
-/** Difference from the target over time, with a dotted zero line. */
-const Sparkline: Component<{ points: number[] }> = (props) => {
-    const W = 64;
-    const H = 20;
-    const path = () => {
-        const pts = props.points.slice(-24);
-        if (pts.length < 2) return undefined;
-        const max = Math.max(1, ...pts.map(Math.abs));
-        return pts
-            .map((v, i) => {
-                const x = (i / (pts.length - 1)) * (W - 4) + 2;
-                const y = H / 2 - (v / max) * (H / 2 - 2);
-                return `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`;
-            })
-            .join(" ");
-    };
-    const lastY = () => {
-        const p = path();
-        return p ? Number(p.split(",").pop()) : H / 2;
-    };
-    const lastColor = () =>
-        (props.points[props.points.length - 1] ?? 0) >= 0 ? C.ahead : C.behind;
-    return (
-        <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
-            <line
-                x1="0"
-                x2={W}
-                y1={H / 2}
-                y2={H / 2}
-                stroke={C.muted}
-                stroke-width="1"
-                stroke-dasharray="2 3"
-                opacity="0.6"
-            />
-            <Show when={path()}>
-                <path
-                    d={path()}
-                    fill="none"
-                    stroke={lastColor()}
-                    stroke-width="1.6"
-                    stroke-linejoin="round"
-                    stroke-linecap="round"
-                />
-                <circle cx={W - 2} cy={lastY()} r="2.2" fill={lastColor()} />
-            </Show>
-        </svg>
-    );
-};
-
 // ── Tab panel ─────────────────────────────────────────────────────────────
 
-const CoinIcon: Component<{ color: string }> = (props) => (
-    <svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true">
-        <ellipse
-            cx="9"
-            cy="10"
-            rx="7"
-            ry="3"
-            fill={props.color}
-            opacity="0.55"
-        />
-        <ellipse cx="9" cy="7" rx="7" ry="3" fill={props.color} opacity="0.8" />
-        <ellipse cx="9" cy="4" rx="7" ry="3" fill={props.color} />
-    </svg>
-);
+/** The overlay window's height, which follows the game's resolution. */
+function useWindowHeight() {
+    const [height, setHeight] = createSignal(window.innerHeight);
+    const onResize = () => setHeight(window.innerHeight);
+    window.addEventListener("resize", onResize);
+    onCleanup(() => window.removeEventListener("resize", onResize));
+    return height;
+}
+
+/** The row height, in CSS pixels, at which the gold numbers have scale 1. */
+const FULL_SIZE_ROW = 111;
+/** Middle of the team totals, above the dragon emblem, in row heights. */
+const TOTALS_ROW = -2.15;
+/** The game draws the emblem this far right of the board's middle, in row heights. */
+const EMBLEM_OFFSET = 0.017;
+/**
+ * Middle of the first difference, below the scoreboard's line, in row
+ * heights: the free strip at the top of a row, clear of items and spells.
+ */
+const FIRST_ROW = 0.1;
+
+/**
+ * Gold on the game's scoreboard: team totals above the board and a
+ * difference on each row. Place and size come from the scoreboard; the
+ * mouse passes through to the game.
+ */
+const ScoreboardGold: Component<{
+    place: Scoreboard;
+    board: ReturnType<typeof itemGoldBoard> | undefined;
+}> = (props) => {
+    const allyOnLeft = () => props.board?.allyOnLeft ?? true;
+    const height = useWindowHeight();
+    /** Style for a box centered `rows` row heights below the line. */
+    const at = (rows: number, right = 0) => ({
+        left: `calc(${props.place.x * 100}% + ${right * props.place.row * height()}px)`,
+        top: `${(props.place.y + rows * props.place.row) * 100}%`,
+        transform: `translate(-50%, -50%) scale(${(props.place.row * height()) / FULL_SIZE_ROW})`,
+    });
+    return (
+        <>
+            <div class="absolute" style={at(TOTALS_ROW, EMBLEM_OFFSET)}>
+                <TeamTotals
+                    ally={props.board?.ally ?? 0}
+                    enemy={props.board?.enemy ?? 0}
+                    allyOnLeft={allyOnLeft()}
+                />
+            </div>
+            <Index
+                each={
+                    props.board?.rows ??
+                    Array.from({ length: 5 }, () => undefined)
+                }
+            >
+                {(row, i) => (
+                    <div class="absolute" style={at(FIRST_ROW + i)}>
+                        <LeadPill
+                            diff={row()?.diff ?? 0}
+                            allyOnLeft={allyOnLeft()}
+                        />
+                    </div>
+                )}
+            </Index>
+        </>
+    );
+};
 
 /**
  * Team totals laid out like the scoreboard: blue side on the left, red side
  * on the right, whichever one the Player is on. Colours stay ally blue,
- * enemy red.
+ * enemy red. Both sides are as wide as the longer number, so the lead stays
+ * on the scoreboard's center line.
  */
 const TeamTotals: Component<{
     ally: number;
     enemy: number;
     allyOnLeft: boolean;
 }> = (props) => {
-    const diff = () => props.ally - props.enemy;
     const side = (left: boolean) =>
         left === props.allyOnLeft
             ? { gold: props.ally, color: C.ally }
             : { gold: props.enemy, color: C.enemy };
     return (
         <div
-            class="flex items-center gap-3 rounded-md px-3 py-1 shadow-[0_4px_16px_rgba(0,0,0,0.5)]"
-            style={{ background: C.panel, border: `1px solid ${C.border}` }}
+            class="grid h-12 grid-cols-[1fr_auto_1fr] items-center gap-4 rounded-full px-6 text-[25px] font-bold"
+            style={PANEL}
         >
-            <div class="flex items-center gap-1.5">
-                <CoinIcon color={C.gold} />
-                <span
-                    class="text-[19px] font-bold tabular-nums"
-                    style={{ color: side(true).color }}
-                >
-                    {formatGold(side(true).gold)}
-                </span>
-            </div>
-            <div class="flex flex-col items-center -my-0.5">
-                <Diamond
-                    diff={diff()}
+            <span class="text-right" style={{ color: side(true).color }}>
+                {formatShortGold(side(true).gold)}
+            </span>
+            <div class="h-[26px] w-[90px] rounded-full bg-white/15 text-[15px] leading-[26px]">
+                <Lead
+                    diff={props.ally - props.enemy}
                     allyOnLeft={props.allyOnLeft}
-                    size={20}
                 />
-                <span
-                    class="text-[14px] font-bold tabular-nums leading-tight"
-                    style={{ color: diffColor(diff()) }}
-                >
-                    {formatGold(Math.abs(diff()))}
-                </span>
             </div>
-            <div class="flex items-center gap-1.5">
-                <CoinIcon color={C.gold} />
-                <span
-                    class="text-[19px] font-bold tabular-nums"
-                    style={{ color: side(false).color }}
-                >
-                    {formatGold(side(false).gold)}
-                </span>
-            </div>
+            <span style={{ color: side(false).color }}>
+                {formatShortGold(side(false).gold)}
+            </span>
         </div>
     );
 };
 
-const diffColor = (diff: number) =>
-    diff > 0 ? C.ally : diff < 0 ? C.enemy : C.muted;
+/** A smaller difference counts as even and gets no arrow. */
+const EVEN_GOLD = 100;
 
 /**
- * A gold-rimmed diamond with an arrow pointing at the side of the scoreboard
- * that is ahead. `diff` is ally − enemy.
+ * A gold difference (`diff` is ally − enemy) with an arrow at the side of the
+ * scoreboard that is ahead. Both sides keep room for the arrow, so the
+ * number is always in the middle.
  */
-const Diamond: Component<{
-    diff: number;
-    allyOnLeft: boolean;
-    size: number;
-}> = (props) => (
-    <div
-        class="relative flex items-center justify-center"
-        style={{ width: `${props.size}px`, height: `${props.size}px` }}
-    >
+const Lead: Component<{ diff: number; allyOnLeft: boolean }> = (props) => {
+    const even = () => Math.abs(props.diff) < EVEN_GOLD;
+    const left = () => props.diff > 0 === props.allyOnLeft;
+    return (
         <div
-            class="absolute inset-[3px] rotate-45 rounded-[2px]"
-            style={{
-                background: "rgba(6, 18, 28, 0.95)",
-                border: `1.5px solid ${C.gold}`,
-            }}
-        />
-        <svg
-            class="relative"
-            width={props.size * 0.42}
-            height={props.size * 0.42}
-            viewBox="0 0 10 10"
+            class="relative px-[19px] text-center"
+            style={{ color: even() ? C.muted : C.text }}
         >
-            <Show
-                when={props.diff !== 0}
-                fallback={<circle cx="5" cy="5" r="1.6" fill={C.muted} />}
-            >
-                <path
-                    d={
-                        props.diff > 0 === props.allyOnLeft
-                            ? "M7.5 1 L2 5 L7.5 9 Z"
-                            : "M2.5 1 L8 5 L2.5 9 Z"
-                    }
-                    fill={diffColor(props.diff)}
-                />
+            {formatShortGold(Math.abs(props.diff))}
+            <Show when={!even()}>
+                <svg
+                    class="absolute top-1/2 h-2.5 w-[7px] -translate-y-1/2"
+                    classList={{
+                        "left-[7px]": left(),
+                        "right-[7px] -scale-x-100": !left(),
+                    }}
+                    viewBox="0 0 7 10"
+                    aria-hidden="true"
+                >
+                    <path
+                        d="M7 0 L0 5 L7 10 Z"
+                        fill={props.diff > 0 ? C.ally : C.enemy}
+                    />
+                </svg>
             </Show>
-        </svg>
-    </div>
-);
+        </div>
+    );
+};
 
-const GoldDiffBadge: Component<{ diff: number; allyOnLeft: boolean }> = (
-    props,
-) => (
-    <div class="flex flex-col items-center">
-        <Diamond diff={props.diff} allyOnLeft={props.allyOnLeft} size={24} />
-        <span
-            class="mt-px rounded px-1 text-[14px] font-bold tabular-nums leading-tight"
-            style={{
-                color: diffColor(props.diff),
-                background: "rgba(6, 10, 16, 0.75)",
-            }}
-        >
-            {formatGold(Math.abs(props.diff))}
-        </span>
+const LeadPill: Component<{ diff: number; allyOnLeft: boolean }> = (props) => (
+    <div
+        class="h-[25px] rounded-full text-[16px] font-bold leading-[25px]"
+        style={PILL}
+    >
+        <Lead diff={props.diff} allyOnLeft={props.allyOnLeft} />
     </div>
 );
 
 // ── Placement ─────────────────────────────────────────────────────────────
 
 /**
- * A panel placed at fractions of the window. While `active` (Tab held), it
- * can be dragged, and the wheel over it calls `onWheel`. A `centered` panel
- * stays on the window's vertical center line and moves up and down only.
+ * A panel at `place`, or at `home` until it was moved. While `active` (Tab held), it
+ * can be dragged, and the wheel over it calls `onWheel`.
  */
 const Draggable: Component<{
     active: boolean;
-    centered?: boolean;
     ref: (el: HTMLElement) => void;
-    pos: { x: number; y: number };
-    scale: number;
+    place: PanelPlace;
+    /** Style that puts the panel in its default place. */
+    home: JSX.CSSProperties;
     onMove: (x: number, y: number) => void;
     onWheel: (deltaY: number) => void;
     onDrop: () => void;
     children: JSX.Element;
 }> = (props) => {
     const [dragging, setDragging] = createSignal(false);
+    const height = useWindowHeight();
+    let element!: HTMLDivElement;
+    const position = (): JSX.CSSProperties => {
+        const { x, y } = props.place;
+        if (x !== undefined && y !== undefined)
+            return {
+                left: `${x * 100}%`,
+                top: `${y * 100}%`,
+                "transform-origin": "top left",
+            };
+        // Grows away from the edges it is attached to.
+        const { right, bottom } = props.home;
+        return {
+            ...props.home,
+            "transform-origin": `${bottom ? "bottom" : "top"} ${right ? "right" : "left"}`,
+        };
+    };
     const onPointerDown = (e: PointerEvent) => {
         if (!props.active || e.button !== 0) return;
         e.preventDefault();
         const startX = e.clientX;
         const startY = e.clientY;
-        const { x, y } = props.pos;
+        const rect = element.getBoundingClientRect();
+        const x = rect.left / window.innerWidth;
+        const y = rect.top / window.innerHeight;
         setDragging(true);
         void invoke("overlay_set_dragging", { dragging: true });
         const move = (m: PointerEvent) => {
@@ -957,8 +820,11 @@ const Draggable: Component<{
     };
     return (
         <div
-            ref={props.ref}
-            class="absolute rounded-lg outline-offset-4 transition-[outline-color] duration-150"
+            ref={(el) => {
+                element = el;
+                props.ref(el);
+            }}
+            class="absolute rounded-[18px] outline-offset-4 transition-[outline-color] duration-150"
             classList={{
                 "cursor-grab outline-1 outline-dashed outline-transparent hover:outline-amber-300/70":
                     props.active && !dragging(),
@@ -966,10 +832,8 @@ const Draggable: Component<{
                     dragging(),
             }}
             style={{
-                left: `${props.pos.x * 100}%`,
-                top: `${props.pos.y * 100}%`,
-                transform: `${props.centered ? "translateX(-50%) " : ""}scale(${props.scale})`,
-                "transform-origin": props.centered ? "top center" : "top left",
+                ...position(),
+                transform: `scale(${props.place.scale * panelSize(height())})`,
             }}
             onPointerDown={onPointerDown}
             onWheel={(e) => {

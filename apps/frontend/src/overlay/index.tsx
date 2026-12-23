@@ -1,6 +1,7 @@
 /* @refresh reload */
 // Entry of the in-game overlay (`overlay.html`): a transparent, click-through
 // window over the game, opened and closed by the main window.
+import "@fontsource-variable/figtree";
 import { render } from "solid-js/web";
 
 import "../index.css";

@@ -110,6 +110,13 @@ export async function getRankedStats() {
     return lcuGet<LcuRankedStats>("lol-ranked/v1/current-ranked-stats");
 }
 
+/** The Player's in-game settings; only the parts Lock-In reads are typed. */
+export async function getGameSettings() {
+    return lcuGet<{ HUD?: { MinimapScale?: number } }>(
+        "lol-game-settings/v1/game-settings",
+    );
+}
+
 /** The client's game version string, e.g. "15.24.123.4567" (needs live check). */
 export async function getGameVersion() {
     return lcuGet<string>("lol-patch/v1/game-version");
