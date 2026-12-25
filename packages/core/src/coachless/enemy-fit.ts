@@ -7,6 +7,8 @@ export type EnemyProfile = {
     physicalShare: number;
     /** Share of the enemy team's damage that is magic, 0..1. */
     magicShare: number;
+    /** Share of the enemy team's damage that is true damage, 0..1. */
+    trueShare: number;
     /** Enemy champions whose primary Data Dragon class is Tank. */
     tanks: number;
     /** Enemy champions known so far. */
@@ -36,6 +38,7 @@ export function enemyProfile(
     return {
         physicalShare: total > 0 ? damage.physical / total : 0,
         magicShare: total > 0 ? damage.magic / total : 0,
+        trueShare: total > 0 ? damage.true / total : 0,
         tanks: enemyChampionTags.filter((tags) => tags[0] === "Tank").length,
         known: enemyChampionTags.length,
     };

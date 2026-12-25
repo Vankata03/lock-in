@@ -672,6 +672,7 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
                 <EnemyProfileBar
                     physical={profile()!.physicalShare}
                     magic={profile()!.magicShare}
+                    trueDamage={profile()!.trueShare}
                     tanks={profile()!.tanks}
                 />
             </Show>
@@ -837,6 +838,7 @@ const SectionHeader: Component<{
 const EnemyProfileBar: Component<{
     physical: number;
     magic: number;
+    trueDamage: number;
     tanks: number;
 }> = (props) => {
     const pct = (v: number) => Math.round(v * 100);
@@ -853,6 +855,10 @@ const EnemyProfileBar: Component<{
                         class="bg-sky-400"
                         style={{ width: `${pct(props.magic)}%` }}
                     />
+                    <div
+                        class="bg-neutral-100"
+                        style={{ width: `${pct(props.trueDamage)}%` }}
+                    />
                 </div>
                 <div class="flex justify-between text-neutral-400">
                     <span>
@@ -864,6 +870,12 @@ const EnemyProfileBar: Component<{
                     <span>
                         <span class="text-sky-300">{pct(props.magic)}%</span>{" "}
                         magic
+                    </span>
+                    <span>
+                        <span class="text-neutral-100">
+                            {pct(props.trueDamage)}%
+                        </span>{" "}
+                        true
                     </span>
                 </div>
             </div>

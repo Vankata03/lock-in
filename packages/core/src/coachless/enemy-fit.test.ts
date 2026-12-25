@@ -24,6 +24,23 @@ describe("itemTraitsFromDdragon", () => {
     });
 });
 
+describe("enemyProfile", () => {
+    test("splits damage into physical, magic and true shares", () => {
+        const profile = enemyProfile({ physical: 120, magic: 62, true: 18 }, [
+            ["Fighter"],
+        ]);
+        expect(profile.physicalShare).toBeCloseTo(0.6);
+        expect(profile.magicShare).toBeCloseTo(0.31);
+        expect(profile.trueShare).toBeCloseTo(0.09);
+    });
+
+    test("no damage data gives zero shares", () => {
+        expect(
+            enemyProfile({ physical: 0, magic: 0, true: 0 }, []).trueShare,
+        ).toBe(0);
+    });
+});
+
 describe("fitBadges", () => {
     const adTeam = enemyProfile({ physical: 70, magic: 25, true: 5 }, [
         ["Marksman"],
