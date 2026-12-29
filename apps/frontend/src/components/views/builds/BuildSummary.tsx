@@ -5,6 +5,10 @@ import {
     PathStage,
     chooseSummonerSpells,
 } from "@lockin/core/src/coachless/apply";
+import {
+    type SpellFit,
+    skippedSpells,
+} from "@lockin/core/src/coachless/spell-fit";
 import { Role, displayNameByRole } from "@lockin/core/src/models/Role";
 import { Team } from "@lockin/core/src/models/Team";
 import { ChampionIcon } from "../../icons/ChampionIcon";
@@ -50,6 +54,8 @@ export const BuildSummary: Component<{
     secondaryTreeIcon?: string;
     secondaryTreeName?: string;
     spells: RankedWpa[] | undefined;
+    /** How Cleanse and Exhaust suit the enemy team. */
+    spellFits: SpellFit[];
     /** Undefined entries are still loading. */
     items: Partial<Record<ItemStage, RankedWpa[] | undefined>>;
     itemPath: Partial<Record<PathStage, PathPick>>;
@@ -67,8 +73,18 @@ export const BuildSummary: Component<{
             role: props.role,
             keepFlash: keepFlash(),
             current: [0, 0],
+            skip: skippedSpells(props.spellFits),
         });
         return ids?.map((id) => stats.find((s) => s.id === id)!);
+    };
+
+    /** "Cleanse skipped (+0.49)": the WPA stays visible when it is passed over. */
+    const spellFitTitle = (fit: SpellFit) => {
+        const name = props.spell.name(fit.spellId);
+        if (fit.verdict === "good") return `${name} fits`;
+        if (fit.verdict === "info") return name;
+        const stat = props.spells?.find((s) => s.id === fit.spellId);
+        return `${name} skipped${stat ? ` (${formatWpa(stat.wpa)})` : ""}`;
     };
 
     return (
@@ -191,6 +207,33 @@ export const BuildSummary: Component<{
                     </For>
                 </SlotGroup>
             </div>
+
+            <Show when={props.spells && props.spellFits.length > 0}>
+                <ul
+                    class="flex flex-col gap-1 px-5 pb-4 font-body text-xs text-neutral-400"
+                    data-spell-fits
+                >
+                    <For each={props.spellFits}>
+                        {(fit) => (
+                            <li>
+                                <span
+                                    class={cn(
+                                        "font-semibold",
+                                        fit.verdict === "skip"
+                                            ? "text-amber-300"
+                                            : fit.verdict === "good"
+                                              ? "text-emerald-400"
+                                              : "text-neutral-200",
+                                    )}
+                                >
+                                    {spellFitTitle(fit)}
+                                </span>
+                                : {fit.reason}.
+                            </li>
+                        )}
+                    </For>
+                </ul>
+            </Show>
 
             <div class="border-t border-line px-3 py-3.5 sm:px-5">
                 {props.actions}

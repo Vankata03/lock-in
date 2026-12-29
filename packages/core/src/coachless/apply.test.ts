@@ -54,6 +54,17 @@ describe("chooseSummonerSpells", () => {
         ).toEqual([IGNITE, FLASH]);
     });
 
+    test("skipped spells are passed over, Flash never is", () => {
+        expect(
+            chooseSummonerSpells(stats, {
+                role: Role.Bottom,
+                keepFlash: true,
+                current: [7, FLASH],
+                skip: new Set([IGNITE, FLASH]),
+            }),
+        ).toEqual([GHOST, FLASH]);
+    });
+
     test("Smite allowed for junglers", () => {
         expect(
             chooseSummonerSpells(stats, {

@@ -66,6 +66,8 @@ export const ApplyBuildBar: Component<{
     runePage?: RunePageAdvice;
     /** Recommended item path, one pick per stage. */
     itemPath: Partial<Record<PathStage, PathPick>>;
+    /** Summoner spells that do not suit the enemy team, see `spellFits`. */
+    skipSpells?: ReadonlySet<number>;
     /** Enemy Fit labels for an item, written into the item set's titles. */
     itemBadges?: (id: number) => readonly string[];
 }> = (props) => {
@@ -90,6 +92,7 @@ export const ApplyBuildBar: Component<{
             role: props.role,
             keepFlash: keepFlash(),
             current: currentSpells(),
+            skip: props.skipSpells,
         });
 
     // Hand the advice shown for the Player's own champion to the lock-in

@@ -60,6 +60,10 @@ The one target the Player works on across games: at most N deaths, or at least N
 
 Whether an item suits the enemy team as it currently stands. Examples are armor against a team that mostly deals physical damage, magic resist against a mostly magic team, and penetration against several tanks. Enemy Fit is shown as a label next to an item and never changes the item's WPA.
 
+## Spell Fit
+
+Whether Cleanse or Exhaust suits the enemy team when the Player is ADC. A spell that does not suit it is skipped in favour of the next best one, with the reason shown. Unlike Enemy Fit it can change the recommendation, but it never changes the spell's WPA.
+
 ## WPA (Win Probability Added)
 
 How much an item or rune changes a team's chance of winning, measured as the win rate after the purchase minus the win probability the team already had just before it. WPA measures what the item *adds*, so it is not raw win rate. Raw win rate is inflated when players who are already ahead are the ones who buy the item.

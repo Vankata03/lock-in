@@ -61,6 +61,7 @@ import {
     fitBadges,
     itemTraitsFromDdragon,
 } from "@lockin/core/src/coachless/enemy-fit";
+import { skippedSpells, spellFits } from "@lockin/core/src/coachless/spell-fit";
 import { getTeamDamageDistribution } from "@lockin/core/src/damage-distribution/damage-distribution";
 import { cn } from "../../../utils/style";
 import { useLolClient } from "../../../contexts/LolClientContext";
@@ -461,6 +462,15 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
         );
     });
 
+    // Only for the Player's side: the advice is about facing the enemy team.
+    const spellFit = createMemo(() => {
+        const role = championRole();
+        const comp = enemyComp();
+        if (buildPick()?.team !== "ally" || role === undefined || !comp)
+            return [];
+        return spellFits(role, comp);
+    });
+
     const itemBadges = (id: number): FitBadge[] => {
         const traits = ddragon.data?.itemTraits[gameItemId(id)];
         const p = profile();
@@ -626,6 +636,7 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
                         : undefined
                 }
                 spells={runesQuery.data?.summonerSpells}
+                spellFits={spellFit()}
                 items={{
                     starter: stageQueries.starter.data,
                     first: stageQueries.first.data,
@@ -657,6 +668,7 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
                             isOwnPick={isOwnPick()}
                             itemPath={itemPath()}
                             itemBadges={itemBadges}
+                            skipSpells={skippedSpells(spellFit())}
                             runePage={
                                 runeTreesQuery.isPlaceholderData ||
                                 runePage().page?.missing.length

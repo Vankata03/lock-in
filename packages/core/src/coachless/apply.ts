@@ -17,15 +17,22 @@ function reliable(stats: RankedWpa[]) {
  * Picks two summoner spells by WPA, reliable samples only.
  * With `keepFlash`, Flash stays and the best other spell joins it, and Flash
  * stays on the key the player already has it on.
- * Smite is only considered for junglers.
+ * Smite is only considered for junglers. Spells in `skip` (see `spellFits`)
+ * are passed over; Flash never is.
  * Returns undefined when there is not enough reliable data.
  */
 export function chooseSummonerSpells(
     stats: RankedWpa[],
-    opts: { role: Role; keepFlash: boolean; current: [number, number] },
+    opts: {
+        role: Role;
+        keepFlash: boolean;
+        current: [number, number];
+        skip?: ReadonlySet<number>;
+    },
 ): [number, number] | undefined {
     const candidates = reliable(stats)
         .filter((s) => opts.role === Role.Jungle || s.id !== SMITE)
+        .filter((s) => s.id === FLASH || !opts.skip?.has(s.id))
         .sort((a, b) => b.wpa - a.wpa)
         .map((s) => s.id);
 
