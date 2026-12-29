@@ -1,6 +1,9 @@
 import { classifyQueue } from "../champ-select/queue";
 import type { GameRecord } from "../pool-comfort/game-record";
-import type { LockInSnapshot } from "../snapshot/lockin-snapshot";
+import type {
+    DraftPrediction,
+    LockInSnapshot,
+} from "../snapshot/lockin-snapshot";
 
 /*
  * The decision log: one record per game of the Player, `decisions/{gameId}`
@@ -9,8 +12,12 @@ import type { LockInSnapshot } from "../snapshot/lockin-snapshot";
  * (from `lol-end-of-game/v1/eog-stats-block`), plus a plain comparison. Raw
  * data only: nothing reads it back into the UI.
  *
- * Privacy: only the Player's own champion, items, spells and runes are kept.
- * No names, puuids or summoner ids, and nothing about other players.
+ * It also keeps the draft score's prediction (win chance overall and by game
+ * length), so it can be checked against the result and duration later.
+ *
+ * Privacy: only the Player's own champion, items, spells and runes are kept,
+ * plus the prediction's win chances for the whole draft. No names, puuids or
+ * summoner ids, and nothing about other players.
  */
 
 export const DECISION_RECORD_VERSION = 1;
@@ -110,6 +117,8 @@ export type DecisionRecord = {
     actual: DecisionActual | null;
     /** Null when there is no recommendation or no actual build to compare. */
     comparison: DecisionComparison | null;
+    /** From the snapshot. Missing when it had none, as in older records. */
+    prediction?: DraftPrediction;
 };
 
 export function decisionStoreName(gameId: number) {
@@ -388,6 +397,7 @@ export function buildDecisionRecord({
         recommended,
         actual,
         comparison: compareDecision(recommended, actual),
+        ...(usable?.prediction ? { prediction: usable.prediction } : {}),
     };
 }
 
@@ -422,6 +432,7 @@ export function mergeDecisionRecords(
         return { record: incoming, changed: true };
     const recommended = incoming.recommended ?? existing.recommended;
     const actual = incoming.actual ?? existing.actual;
+    const prediction = incoming.prediction ?? existing.prediction;
     const record: DecisionRecord = {
         version: DECISION_RECORD_VERSION,
         gameId: existing.gameId,
@@ -434,6 +445,7 @@ export function mergeDecisionRecords(
         recommended,
         actual,
         comparison: compareDecision(recommended, actual),
+        ...(prediction ? { prediction } : {}),
     };
     return {
         record,

@@ -2,7 +2,12 @@
 // the Builds view shows. Pure; the app does the writing.
 import type { RunePageAdvice } from "../coachless/runes";
 import type { BuildWpa } from "../coachless/wpa";
-import { LOCKIN_SNAPSHOT_VERSION, LockInSnapshot } from "./lockin-snapshot";
+import type { GamePlan } from "../draft/game-plan";
+import {
+    DraftPrediction,
+    LOCKIN_SNAPSHOT_VERSION,
+    LockInSnapshot,
+} from "./lockin-snapshot";
 
 /** The champion select session fields the draft needs (LCU `lol-champ-select/v1/session`). */
 export type ChampSelectDraftSource = {
@@ -66,6 +71,37 @@ export function draftFromChampSelect(
     };
 }
 
+const sameChampions = (slots: (string | null)[], keys: string[]) =>
+    slots.length === 5 &&
+    keys.length === 5 &&
+    slots.every((key) => key !== null && keys.includes(key));
+
+/**
+ * The game plan as a prediction to log. Undefined unless all ten champions
+ * are locked in and the plan was made for exactly those, because the draft
+ * board can also hold hovers and picks the Player changed by hand.
+ */
+export function predictionForDraft(
+    draft: LockInDraft,
+    plan: GamePlan | undefined,
+    analyzed: { ally: string[]; enemy: string[]; patch: string },
+): DraftPrediction | undefined {
+    if (
+        !plan ||
+        !sameChampions(draft.allyChampionKeys, analyzed.ally) ||
+        !sameChampions(draft.enemyChampionKeys, analyzed.enemy)
+    )
+        return undefined;
+    const round = (value: number) => Math.round(value * 1e4) / 1e4;
+    return {
+        patch: analyzed.patch,
+        winrate: round(plan.winrate),
+        phases: plan.phases.map(round),
+        early: round(plan.early),
+        late: round(plan.late),
+    };
+}
+
 /** Build Advice shown for the Player's own champion. */
 export type OwnBuildAdvice = {
     championKey: string;
@@ -87,6 +123,7 @@ export type LockInSnapshotInput = {
     advice?: OwnBuildAdvice;
     /** See `LockInSnapshot.runesSavedByPlayer`. */
     runesSavedByPlayer?: boolean;
+    prediction?: DraftPrediction;
 };
 
 export function buildLockInSnapshot(
@@ -109,6 +146,7 @@ export function buildLockInSnapshot(
         coachlessPatch: advice?.buildWpa.patch.label,
         buildWpa: advice?.buildWpa,
         ...(input.runesSavedByPlayer ? { runesSavedByPlayer: true } : {}),
+        ...(input.prediction ? { prediction: input.prediction } : {}),
         recommended: {
             runePage: advice?.runePage,
             spells: advice?.spells,

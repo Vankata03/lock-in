@@ -58,6 +58,11 @@ export function analyzeDraftExtra(
                     rating,
                 })),
                 totalRating,
+                /** Games of these champions that ended in this time slot. */
+                games: teamChampions.reduce(
+                    (acc, champion) => acc + champion.statsByTime[i].games,
+                    0,
+                ),
             };
         }),
     };

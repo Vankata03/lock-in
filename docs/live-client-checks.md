@@ -100,3 +100,4 @@ Checked by the owner in live games (reported 2026-12-23).
 - [ ] Stats keys `WIN`/`LOSE`, `PERK0`–`PERK5`, `PERK_PRIMARY_STYLE`, `PERK_SUB_STYLE`, `STAT_PERK_0`–`STAT_PERK_2`; team `isWinningTeam`/`isPlayerTeam`; `gameType`, `queueId`, `gameMode`; `gameLength` in seconds.
 - [ ] The gameflow session still holds the game's `gameData` at `EndOfGame`.
 - [ ] `decisions/{gameId}` is written once per game.
+- [ ] After a champion select in which all ten picks were locked in, `snapshots/{gameId}` and `decisions/{gameId}` hold a `prediction` with the win chance by game length.

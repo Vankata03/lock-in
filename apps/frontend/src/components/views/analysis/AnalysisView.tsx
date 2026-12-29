@@ -1,6 +1,7 @@
 import { createSignal, Show } from "solid-js";
 import { ButtonGroup } from "../../common/ButtonGroup";
 import { DuoResultTable } from "./DuoResultTable";
+import { GamePlanPanel } from "./GamePlanPanel";
 import { IndividualChampionsResultTable } from "./IndividualChampionsResultTable";
 import { MatchupResultTable } from "./MatchupResultTable";
 import { DraftSummaryCards } from "./SummaryCards";
@@ -27,6 +28,7 @@ export default function AnalysisView() {
 
     return (
         <div class="@container">
+            <GamePlanPanel />
             <DraftSummaryCards team="ally" />
             <DraftSummaryCards team="opponent" class="mb-6 mt-1.5" />
 

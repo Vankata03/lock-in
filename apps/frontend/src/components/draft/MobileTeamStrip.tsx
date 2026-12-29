@@ -9,6 +9,7 @@ import {
 import { useDraftAnalysis } from "../../contexts/DraftAnalysisContext";
 import { useDataset } from "../../contexts/DatasetContext";
 import { getRatingClass } from "../../utils/rating";
+import { GamePlanLine } from "../../shell/GamePlanLine";
 import { RoleIcon } from "../icons/roles/RoleIcon";
 import { CountUp } from "../CountUp";
 import { DropdownMenu, DropdownMenuTrigger } from "../common/DropdownMenu";
@@ -160,6 +161,7 @@ export function MobileTeamStrip() {
         <div class="flex flex-col gap-1 mb-4 lg:hidden">
             <MobileTeamRow team="ally" />
             <MobileTeamRow team="opponent" />
+            <GamePlanLine />
         </div>
     );
 }

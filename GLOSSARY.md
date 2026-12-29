@@ -12,6 +12,14 @@ The 4–5 ADC champions the Player is willing to pick in a given game. Draft rec
 
 Pick and ban suggestions given during champion select. They are re-ranked every time a champion is picked or banned, by either team. Draft Advice covers only the Player's own pick and bans, never picks for teammates.
 
+## Game Plan
+
+When the Player's team is stronger: its estimated win chance in short games (under 25 minutes) against long ones (over 30), the champions that cause the difference, and a team's Weak Spot. It describes the draft and never changes the win chance or gives orders. It adds up single-champion statistics and has not been checked against full five-against-five results.
+
+## Weak Spot
+
+The one extreme trait of a full team, if it has one: damage that is almost all physical or all magic, very little crowd control, or no real frontline. Most teams have none. Damage comes from game data; the other two come from Riot's own champion ratings.
+
 ## Bench Advice
 
 How the champions the Player can take in ARAM or ARAM: Mayhem compare: the Player's current champion against those on the bench, by win rate and tier in that mode. It covers every champion, not only the Champion Pool, and is separate from Draft Advice.

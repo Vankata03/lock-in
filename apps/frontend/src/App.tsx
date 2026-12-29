@@ -22,6 +22,7 @@ import { Search } from "./components/draft/Search";
 import { TeamSelector } from "./components/draft/TeamSelector";
 import { Backdrop } from "./shell/Backdrop";
 import { DraftStrips } from "./shell/DraftStrips";
+import { GamePlanLine } from "./shell/GamePlanLine";
 import { TeamSidebar } from "./components/draft/TeamSidebar";
 import { WorkspaceBar } from "./shell/WorkspaceBar";
 import { MobileTeamStrip } from "./components/draft/MobileTeamStrip";
@@ -243,7 +244,7 @@ const App: Component = () => {
                 : []),
         ] as const;
 
-    const Workspace = (props: { class?: string }) => (
+    const Workspace = (props: { class?: string; gamePlan?: boolean }) => (
         <section
             class={cn(
                 "@container flex flex-col min-h-0 min-w-0 overflow-hidden",
@@ -251,6 +252,9 @@ const App: Component = () => {
             )}
             aria-label="Workspace"
         >
+            <Show when={props.gamePlan}>
+                <GamePlanLine class="mb-2 shrink-0" />
+            </Show>
             <MainView />
         </section>
     );
@@ -383,7 +387,7 @@ const App: Component = () => {
                             >
                                 <TeamSidebar team="ally" />
                             </aside>
-                            <Workspace />
+                            <Workspace gamePlan />
                             <aside
                                 class="min-h-0 min-w-0"
                                 aria-label="Enemy team"

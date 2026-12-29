@@ -7,6 +7,7 @@ import {
     clientRunePageSignature,
     draftFromChampSelect,
     lockInSnapshotSignature,
+    predictionForDraft,
 } from "./build-lockin-snapshot";
 import { lockInSnapshotStoreName } from "./lockin-snapshot";
 import { BuildWpa, RankedWpa } from "../coachless/wpa";
@@ -82,6 +83,56 @@ describe("draftFromChampSelect", () => {
             ally: ["238"],
             enemy: ["145"],
         });
+    });
+});
+
+describe("predictionForDraft", () => {
+    const plan = {
+        winrate: 0.52504,
+        phases: [0.48346, 0.48545, 0.52761, 0.58975, 0.58202],
+        early: 0.48473,
+        late: 0.58519,
+        timing: "late" as const,
+    };
+    const ally = ["86", "64", "103", "222", "412"];
+    const enemy = ["122", "254", "157", "51", "89"];
+    const full = {
+        allyChampionKeys: ally,
+        enemyChampionKeys: enemy,
+        bans: { ally: [], enemy: [] },
+    };
+    // The analysis orders champions by role, not by slot.
+    const analyzed = { ally: [...ally].reverse(), enemy, patch: "16.24.1" };
+
+    test("a complete draft gives rounded win chances", () => {
+        const prediction = predictionForDraft(full, plan, analyzed);
+        expect(prediction).toEqual({
+            patch: "16.24.1",
+            winrate: 0.525,
+            phases: [0.4835, 0.4855, 0.5276, 0.5898, 0.582],
+            early: 0.4847,
+            late: 0.5852,
+        });
+        const snap = buildLockInSnapshot({
+            gameId: 1,
+            createdAt: 1,
+            championKey: "222",
+            draft: full,
+            prediction,
+        });
+        expect(snap.prediction).toEqual(prediction);
+    });
+
+    test("nothing while a pick is open, differs from the board, or no plan", () => {
+        const open = { ...full, enemyChampionKeys: [...enemy.slice(1), null] };
+        expect(predictionForDraft(open, plan, analyzed)).toBeUndefined();
+        expect(
+            predictionForDraft(full, plan, {
+                ...analyzed,
+                enemy: ["122", "254", "157", "51", "99"],
+            }),
+        ).toBeUndefined();
+        expect(predictionForDraft(full, undefined, analyzed)).toBeUndefined();
     });
 });
 

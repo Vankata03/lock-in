@@ -11,6 +11,9 @@ import { Role } from "@lockin/core/src/models/Role";
 import { ClientState, useLolClient } from "../contexts/LolClientContext";
 import { useBuild } from "../contexts/BuildContext";
 import { useDraftView } from "../contexts/DraftViewContext";
+import { useDataset } from "../contexts/DatasetContext";
+import { useDraftAnalysis } from "../contexts/DraftAnalysisContext";
+import { useExtraDraftAnalysis } from "../contexts/ExtraDraftAnalysisContext";
 import { getPickedChampionKey, useDraft } from "../contexts/DraftContext";
 import { useCoachlessStatus } from "../hooks/useCoachlessStatus";
 import { coachlessTier, prefetchBuildWpa } from "../api/coachless-queries";
@@ -19,6 +22,7 @@ import {
     clientRunePageSignature,
     draftFromChampSelect,
     lockInSnapshotSignature,
+    predictionForDraft,
 } from "@lockin/core/src/snapshot/build-lockin-snapshot";
 import type { LockInSnapshot } from "@lockin/core/src/snapshot/lockin-snapshot";
 import { ownBuildAdvice, saveLockInSnapshot } from "../api/lockin-snapshot";
@@ -54,6 +58,8 @@ const POSITION_TO_ROLE: Record<string, Role> = {
  *   (final draft and Build Advice) under `snapshots/<gameId>`, again each
  *   time its content changes (an enemy pick after lock-in, a trade, the
  *   Coachless data arriving). Nothing is applied to the client.
+ *   Once all ten champions are locked in it also holds the predicted win
+ *   chance by game length, for the decision log.
  *   When the Player saves or switches their rune page during champion
  *   select, the snapshot says so and the in-game rune check stays quiet.
  * Renders nothing.
@@ -63,6 +69,9 @@ export const ChampSelectAutoFocus: Component = () => {
     const { setBuildPick, clearRuneChoices } = useBuild();
     const { setCurrentDraftView } = useDraftView();
     const { allyTeam } = useDraft();
+    const { dataset } = useDataset();
+    const { allyTeamComp, opponentTeamComp } = useDraftAnalysis();
+    const { gamePlan } = useExtraDraftAnalysis();
     const coachless = useCoachlessStatus();
     const queryClient = useQueryClient();
     // ARAM, Arena, custom games: no prefetch, no Builds auto-open, no snapshot.
@@ -281,6 +290,11 @@ export const ChampSelectAutoFocus: Component = () => {
             draft: draft(),
             advice,
             runesSavedByPlayer: runesSaved(),
+            prediction: predictionForDraft(draft(), gamePlan(), {
+                ally: [...allyTeamComp().values()],
+                enemy: [...opponentTeamComp().values()],
+                patch: dataset()?.version ?? "",
+            }),
         });
         const signature = lockInSnapshotSignature(snapshot);
         if (signature === pending?.signature) return;

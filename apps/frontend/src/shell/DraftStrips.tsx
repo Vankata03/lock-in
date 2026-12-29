@@ -14,6 +14,7 @@ import {
     ContextMenu,
     ContextMenuTrigger,
 } from "../components/common/ContextMenu";
+import { GamePlanLine } from "./GamePlanLine";
 import { useWinChanceShown } from "../champ-select/useChampSelectQueue";
 import { useDraftAnalysis } from "../contexts/DraftAnalysisContext";
 import { tooltip } from "../directives/tooltip";
@@ -35,6 +36,7 @@ export function DraftStrips() {
             <TeamHeader team="ally" />
             <WinChancePill />
             <TeamHeader team="opponent" />
+            <GamePlanLine class="col-span-3 -mt-1" />
             <div class="col-span-3 grid grid-cols-2 gap-6">
                 <TeamPortraits team="ally" />
                 <TeamPortraits team="opponent" />

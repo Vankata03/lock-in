@@ -257,6 +257,36 @@ describe("compareDecision", () => {
     });
 });
 
+describe("prediction", () => {
+    const prediction = {
+        patch: "16.24.1",
+        winrate: 0.525,
+        phases: [0.48, 0.49, 0.53, 0.59, 0.58],
+        early: 0.485,
+        late: 0.585,
+    };
+
+    test("is copied from the snapshot and left out when it has none", () => {
+        expect(
+            build({ snapshot: { ...snapshot, prediction } })?.prediction,
+        ).toEqual(prediction);
+        expect(build()).not.toHaveProperty("prediction");
+    });
+
+    test("survives a merge with a record without it", () => {
+        const withIt = build({ snapshot: { ...snapshot, prediction } })!;
+        const without = build()!;
+        expect(mergeDecisionRecords(withIt, without)).toMatchObject({
+            record: { prediction },
+            changed: false,
+        });
+        expect(mergeDecisionRecords(without, withIt)).toMatchObject({
+            record: { prediction },
+            changed: true,
+        });
+    });
+});
+
 describe("mergeDecisionRecords", () => {
     test("re-writing the same game is a no-op", () => {
         const first = build()!;

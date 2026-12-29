@@ -6,6 +6,21 @@ import type { BuildWpa } from "../coachless/wpa";
 
 export const LOCKIN_SNAPSHOT_VERSION = 1;
 
+/**
+ * What the draft score said about a complete draft, kept to check it against
+ * results later. Win chances of the Player's team, from 0 to 1.
+ */
+export type DraftPrediction = {
+    /** Patch of the draft dataset, e.g. "16.24.1". */
+    patch: string;
+    winrate: number;
+    /** Win chance per game length slot, see `PHASE_LABELS` in the game plan. */
+    phases: number[];
+    /** Win chance in games under 25 minutes, and in games over 30. */
+    early: number;
+    late: number;
+};
+
 /** Final draft and Build Advice for one game, saved when the Player locks in. */
 export type LockInSnapshot = {
     version: typeof LOCKIN_SNAPSHOT_VERSION;
@@ -31,6 +46,8 @@ export type LockInSnapshot = {
      * check is then skipped: the runes are the Player's own choice.
      */
     runesSavedByPlayer?: boolean;
+    /** Only when all ten champions are locked in. */
+    prediction?: DraftPrediction;
     recommended: {
         runePage?: RunePageAdvice;
         spells?: [number, number];
