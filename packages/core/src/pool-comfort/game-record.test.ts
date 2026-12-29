@@ -24,6 +24,14 @@ describe("normalizeMatchHistoryGame", () => {
     test("list page: the Player's own numbers, no team total", () => {
         const r = normalizeMatchHistoryGame(listGames[0]!, player)!;
         expect(r).toEqual({
+            details: {
+                goldEarned: 11000,
+                visionScore: null,
+                controlWards: null,
+                turretDamage: null,
+                earlyCsPerMin: null,
+                teamKills: null,
+            },
             version: 1,
             gameId: 3300000003,
             gameCreation: 1765400000000,
@@ -156,6 +164,12 @@ describe("mergeGameRecords", () => {
     test("newest first", () => {
         const { merged } = mergeGameRecords([b], [a]);
         expect(merged.map((r) => r.gameId)).toEqual([a.gameId, b.gameId]);
+    });
+
+    test("details replace a record without them, never the reverse", () => {
+        const { details: _, ...bare } = a;
+        expect(mergeGameRecords([bare], [a]).changed).toEqual([a]);
+        expect(mergeGameRecords([a], [bare]).changed).toEqual([]);
     });
 
     test("only replaces a record to add a missing team total", () => {

@@ -3,6 +3,8 @@
 // Everything here is visible on the in-game scoreboard; item prices come from
 // Data Dragon.
 
+import { ROLES } from "../models/Role";
+import type { GoalMetric } from "../progress/progress";
 import type {
     LiveAllGameData,
     LiveItem,
@@ -52,6 +54,7 @@ export function findSelf(game: LiveAllGameData) {
 export const MIN_STATS_SECONDS = 60;
 
 export type SelfStats = {
+    minutes: number;
     cs: number;
     csPerMin: number;
     kda: number;
@@ -98,6 +101,7 @@ export function selfStats(
     const { kills, deaths, assists, creepScore } = self.scores;
     const opponent = laneOpponent(game, self);
     return {
+        minutes,
         cs: creepScore,
         csPerMin: creepScore / minutes,
         kda: (kills + assists) / Math.max(1, deaths),
@@ -114,7 +118,35 @@ export function selfStats(
     };
 }
 
+const EARLY_CS_MINUTES = 10;
+
+/**
+ * The Focus Goal's value in the running game. Undefined when the Live Client
+ * data does not hold it: gold earned, damage, vision and control wards show
+ * the target only. CS at 10 minutes counts up until then.
+ */
+export function liveGoalValue(metric: GoalMetric, stats: SelfStats) {
+    switch (metric) {
+        case "deaths":
+            return stats.deaths;
+        case "csPerMin":
+            return stats.csPerMin;
+        case "killParticipation":
+            return stats.killParticipation;
+        case "earlyCs":
+            return stats.minutes <= EARLY_CS_MINUTES ? stats.cs : undefined;
+        default:
+            return undefined;
+    }
+}
+
+/** In `Role` order. */
 const POSITION_ORDER = ["TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"];
+
+/** The Live Client position as a Role; null when unknown. */
+export function positionRole(position: string | undefined) {
+    return ROLES.find((r) => POSITION_ORDER[r] === position) ?? null;
+}
 
 /**
  * A team's players in scoreboard order: by position when every player has a

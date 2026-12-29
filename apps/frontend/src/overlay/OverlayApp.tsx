@@ -18,6 +18,8 @@ import { targetsFromBenchmark } from "@lockin/core/src/overlay/benchmarks";
 import {
     findSelf,
     itemGoldBoard,
+    liveGoalValue,
+    positionRole,
     selfStats,
 } from "@lockin/core/src/overlay/live-stats";
 import {
@@ -36,7 +38,13 @@ import {
     formatClock,
     objectiveTimers,
 } from "@lockin/core/src/overlay/objectives";
-import { FocusGoal, goalMet } from "@lockin/core/src/progress/progress";
+import {
+    FocusGoal,
+    describeGoal,
+    formatGoalValue,
+    goalAppliesTo,
+    goalMet,
+} from "@lockin/core/src/progress/progress";
 import type { LiveAllGameData } from "@lockin/core/src/client/live-client";
 import type { OverlayPanelMode } from "@lockin/core/src/models/user/Config";
 import { getAllGameData } from "../api/live-client-api";
@@ -274,14 +282,13 @@ export const OverlayApp: Component = () => {
         });
     });
 
-    /** The Focus Goal, unless it is a CS goal and the Player is support. */
+    /** The Focus Goal, unless it says nothing about the Player's position. */
     const goal = createMemo(() => {
         const g = game();
         const self = g && findSelf(g);
         const value = settings().focusGoal;
-        if (value?.metric === "csPerMin" && self?.position === "UTILITY")
-            return null;
-        return value;
+        const role = positionRole(self?.position);
+        return value && goalAppliesTo(value, role) ? value : null;
     });
 
     const championId = createMemo(() => {
@@ -468,10 +475,7 @@ const GoalRow: Component<{
     stats: ReturnType<typeof selfStats>;
 }> = (props) => {
     const value = () =>
-        props.goal.metric === "deaths"
-            ? props.stats?.deaths
-            : props.stats?.csPerMin;
-    const digits = () => (props.goal.metric === "deaths" ? 0 : 1);
+        props.stats && liveGoalValue(props.goal.metric, props.stats);
     const color = () => {
         const v = value();
         if (v === undefined) return C.text;
@@ -479,7 +483,7 @@ const GoalRow: Component<{
     };
     return (
         <div
-            class="mt-1.5 flex items-baseline justify-between pt-1.5 text-[14px]"
+            class="mt-1.5 flex items-baseline justify-between gap-3 pt-1.5 text-[14px]"
             style={{
                 "border-top": "1px solid rgba(255, 255, 255, 0.12)",
                 color: C.muted,
@@ -489,12 +493,16 @@ const GoalRow: Component<{
                 Goal
             </span>
             <span>
-                <span class="text-[16px] font-bold" style={{ color: color() }}>
-                    {value()?.toFixed(digits()) ?? "–"}
-                </span>{" "}
-                {props.goal.metric === "deaths" ? "/ max" : "/ min"}{" "}
-                {props.goal.target.toFixed(digits())}{" "}
-                {props.goal.metric === "deaths" ? "deaths" : "CS"}
+                <Show when={value() !== undefined}>
+                    <span
+                        class="text-[16px] font-bold"
+                        style={{ color: color() }}
+                    >
+                        {formatGoalValue(props.goal.metric, value()!)}
+                    </span>
+                    {" / "}
+                </Show>
+                {describeGoal(props.goal)}
             </span>
         </div>
     );

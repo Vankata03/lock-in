@@ -70,10 +70,12 @@ export async function loadGameRecords(): Promise<GameRecord[]> {
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 /**
- * Reads the client's match history and stores every game not stored yet.
- * Returns the new records. Calls are sequential with a short pause.
+ * Reads the client's match history and stores every game not stored yet, or
+ * stored without details. Returns those records. Calls are sequential with a short pause.
  */
-export async function seedGamesFromClient(storedIds: ReadonlySet<number>) {
+export async function seedGamesFromClient(
+    stored: ReadonlyMap<number, GameRecord>,
+) {
     const summoner = await getCurrentSummoner().catch(() => null);
     const result = await seedGameStore({
         fetchPage: async (beg, end) => {
@@ -81,7 +83,7 @@ export async function seedGamesFromClient(storedIds: ReadonlySet<number>) {
             return history?.games?.games ?? null;
         },
         fetchGame: (gameId) => getMatchHistoryGame(gameId).catch(() => null),
-        storedIds,
+        stored,
         finish: resolveRole,
         write: (record) => writeStore(gameStoreName(record.gameId), record),
         sleep,

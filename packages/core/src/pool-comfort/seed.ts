@@ -20,7 +20,7 @@ import {
  * Whether the list page carries teammates' damage is also unknown (it is
  * expected to list only the Player). When a new game has no team total, the
  * game detail `lol-match-history/v1/games/{gameId}` is read once; games that
- * are already stored are never fetched again.
+ * are already stored with their details are never fetched again.
  */
 
 export type SeedOptions = {
@@ -45,8 +45,8 @@ export type SeedDeps = {
         endIndex: number,
     ) => Promise<MatchHistoryGameInput[] | null>;
     fetchGame: (gameId: number) => Promise<MatchHistoryGameInput | null>;
-    /** Game ids already in the store. */
-    storedIds: ReadonlySet<number>;
+    /** Games already in the store, by id. */
+    stored: ReadonlyMap<number, GameRecord>;
     /** Last change to a new record before it is written and returned. */
     finish?: (record: GameRecord) => Promise<GameRecord>;
     write: (record: GameRecord) => Promise<void>;
@@ -59,6 +59,7 @@ export type SeedDeps = {
 export type SeedStopReason = "end" | "cap" | "unavailable";
 
 export type SeedResult = {
+    /** New games, and stored ones that got their details. */
     added: GameRecord[];
     pages: number;
     detailCalls: number;
@@ -99,11 +100,18 @@ export async function seedGameStore(
 
         for (const game of fresh) {
             seen.add(game.gameId);
-            if (deps.storedIds.has(game.gameId)) continue;
-            let record = normalizeMatchHistoryGame(game, deps.player);
-            if (!record) continue;
+            const old = deps.stored.get(game.gameId);
+            if (old?.details) continue;
+            const listed = normalizeMatchHistoryGame(game, deps.player);
+            if (!listed) continue;
+            // A game stored before details existed gets them once; the rest
+            // of the stored record, such as a corrected role, stays.
+            let record: GameRecord = old
+                ? { ...old, details: listed.details }
+                : listed;
             if (
-                record.teamDamageToChampions === null &&
+                (record.teamDamageToChampions === null ||
+                    record.details?.teamKills === null) &&
                 (deps.wantsTeamTotals?.(record) ?? true)
             ) {
                 await deps.sleep(delayMs);

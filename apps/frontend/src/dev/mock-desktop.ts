@@ -372,6 +372,20 @@ function gameRecords() {
                 teamDamage * (support ? 0.1 : 0.2 + spread(i + 4) * 0.15),
             ),
             teamDamageToChampions: i < 6 ? null : teamDamage,
+            details: {
+                goldEarned: Math.round(
+                    (390 + spread(i + 5) * 90) * (durationSec / 60),
+                ),
+                // Fewer wards in the latest games, so vision is suggested.
+                visionScore: Math.round(
+                    ((i < 16 ? 0.9 : 0.5) + spread(i + 6) * 0.4) *
+                        (durationSec / 60),
+                ),
+                controlWards: Math.round(spread(i + 8) * (i < 16 ? 4 : 2)),
+                turretDamage: Math.round(spread(i + 9) * 8000),
+                earlyCsPerMin: support ? 1 : 6 + spread(i + 10) * 2,
+                teamKills: 34,
+            },
             source: "lcu-match-history",
         };
     });

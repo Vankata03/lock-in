@@ -41,7 +41,9 @@ export function PoolComfortSync() {
         running = true;
         try {
             await loaded;
-            const stored = new Set(storedGameRecords().map((r) => r.gameId));
+            const stored = new Map(
+                storedGameRecords().map((r) => [r.gameId, r]),
+            );
             addGameRecords(await seedGamesFromClient(stored));
             setMasteryPoints(await loadMasteryPoints());
         } catch {

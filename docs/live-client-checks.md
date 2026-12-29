@@ -13,6 +13,7 @@ The client-data features were built and tested against hand-written fixtures onl
 
 ## Pool Comfort (W1)
 
+- [ ] New `games/{gameId}` files hold `details` with real numbers. A null means the client uses another field name than `visionScore`, `visionWardsBoughtInGame`, `damageDealtToTurrets` or `timeline.creepsPerMinDeltas["0-10"]`. Games stored earlier get `details` after the first connection.
 - [ ] How far back `lol-match-history/v1/products/lol/current-summoner/matches?begIndex=&endIndex=` pages. Record the number of games. Expected: roughly 20–100.
 - [ ] The list page holds only the Player's participant, and `lol-match-history/v1/games/{gameId}` holds all ten with `stats.totalDamageDealtToChampions`.
 - [ ] `timeline.lane` / `timeline.role` values (`BOTTOM` with `DUO_CARRY`).

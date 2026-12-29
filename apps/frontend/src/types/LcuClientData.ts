@@ -57,6 +57,10 @@ export type LcuMatchHistoryParticipantStats = {
     neutralMinionsKilled: number;
     totalDamageDealtToChampions: number;
     goldEarned: number;
+    /** The next three need a live check. */
+    visionScore?: number;
+    visionWardsBoughtInGame?: number;
+    damageDealtToTurrets?: number;
     champLevel: number;
     item0: number;
     item1: number;
@@ -77,7 +81,12 @@ export type LcuMatchHistoryParticipant = {
     spell1Id: number;
     spell2Id: number;
     stats: LcuMatchHistoryParticipantStats;
-    timeline: { lane: string; role: string };
+    timeline: {
+        lane: string;
+        role: string;
+        /** Keyed by minutes, e.g. "0-10" (needs live check). */
+        creepsPerMinDeltas?: Record<string, number>;
+    };
 };
 
 export type LcuMatchHistoryParticipantIdentity = {

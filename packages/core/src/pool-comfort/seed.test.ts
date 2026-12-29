@@ -1,7 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import gameDetail from "./fixtures/match-history-game.json";
 import listPage from "./fixtures/match-history-list.json";
-import { GameRecord, MatchHistoryGameInput } from "./game-record";
+import {
+    GameRecord,
+    MatchHistoryGameInput,
+    normalizeMatchHistoryGame,
+} from "./game-record";
 import { SeedDeps, seedGameStore } from "./seed";
 
 const player = { puuid: "player-puuid-0000" };
@@ -30,7 +34,7 @@ function fakeClient(total: number, opts: { ignoreBegIndex?: boolean } = {}) {
                 gameId,
             };
         },
-        storedIds: new Set(),
+        stored: new Map(),
         write: async (r) => {
             written.push(r);
         },
@@ -95,13 +99,37 @@ describe("seedGameStore", () => {
         const first = fakeClient(30);
         await seedGameStore(first.deps);
         const second = fakeClient(32);
-        second.deps.storedIds = new Set(first.written.map((r) => r.gameId));
+        second.deps.stored = new Map(first.written.map((r) => [r.gameId, r]));
         const result = await seedGameStore(second.deps);
         expect(result.added.map((r) => r.gameId)).toEqual([32, 31]);
         expect(second.calls.filter((c) => c.startsWith("game"))).toEqual([
             "game 32",
             "game 31",
         ]);
+    });
+
+    test("adds details once to games stored without them", async () => {
+        const { details: _, ...bare } = normalizeMatchHistoryGame(
+            listGame(1),
+            player,
+        )!;
+        const old: GameRecord = {
+            ...bare,
+            role: 3,
+            roleFromChampSelect: true,
+            teamDamageToChampions: 5,
+        };
+        const run = fakeClient(1);
+        run.deps.stored = new Map([[1, old]]);
+        const { added } = await seedGameStore(run.deps);
+        expect(added).toHaveLength(1);
+        expect(added[0]).toMatchObject({ role: 3, roleFromChampSelect: true });
+        expect(added[0]!.details!.teamKills).toBeGreaterThan(0);
+
+        const again = fakeClient(1);
+        again.deps.stored = new Map([[1, added[0]!]]);
+        expect((await seedGameStore(again.deps)).added).toEqual([]);
+        expect(again.calls.some((c) => c.startsWith("game"))).toBe(false);
     });
 
     test("skips the detail call when not wanted", async () => {

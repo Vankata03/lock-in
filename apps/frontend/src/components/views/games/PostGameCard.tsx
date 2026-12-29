@@ -18,6 +18,9 @@ import {
     countedGames,
     goalAppliesTo,
     goalMet,
+    goalValue,
+    describeGoal,
+    formatGoalValue,
     metricValue,
 } from "@lockin/core/src/progress/progress";
 import { useDataset } from "../../../contexts/DatasetContext";
@@ -62,15 +65,11 @@ export const PostGameCard: Component<{
         const g = config.focusGoal;
         const record = game();
         if (!g || !record || !goalAppliesTo(g, record.role)) return undefined;
-        const value = metricValue(record, g.metric);
+        const value = goalValue(record, g.metric);
         if (value === null) return undefined;
-        const digits = g.metric === "csPerMin" ? 1 : 0;
         return {
             met: goalMet(g, value),
-            text:
-                g.metric === "deaths"
-                    ? `${value} deaths, goal at most ${g.target}`
-                    : `${value.toFixed(digits)} CS/min, goal at least ${g.target.toFixed(digits)}`,
+            text: `${formatGoalValue(g.metric, value)}, goal ${describeGoal(g)}`,
         };
     };
 

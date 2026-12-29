@@ -54,7 +54,7 @@ Describes a champion, item or rune whose stats changed between the patch the dat
 
 ## Focus Goal
 
-The one target the Player works on across games: at most N deaths, or at least N CS per minute. It is set in the My games view and shown in the overlay. It never affects advice.
+The one target the Player works on across games: at most N deaths, or at least N of another stat, such as CS per minute, vision score or kill participation. It is set in the My games view and shown in the overlay. My games can suggest up to three, from the stats that got worse in the Player's latest games in their main role, but only the Player sets it. It never affects advice.
 
 ## Enemy Fit
 

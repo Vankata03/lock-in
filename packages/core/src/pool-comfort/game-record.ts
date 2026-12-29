@@ -10,12 +10,29 @@ import { ROLES, Role } from "../models/Role";
  * the same file and never duplicates it. There is no index file: listing the
  * `games/` prefix is the index, so there is nothing to get out of sync.
  *
- * Privacy: a record holds only the Player's own numbers plus one aggregate
- * team total (damage to champions). Names, puuids, summoner ids and other
+ * Privacy: a record holds only the Player's own numbers plus two aggregate
+ * team totals (damage to champions and kills). Names, puuids, summoner ids and other
  * players' champions or stats are never stored.
  */
 
 export const GAME_RECORD_VERSION = 1;
+
+/**
+ * More of the Player's numbers, for progress and Focus Goals. Each is null
+ * when the client did not send it. Field names follow Riot's match format and
+ * still need a check against a running client.
+ */
+export type GameDetails = {
+    goldEarned: number | null;
+    visionScore: number | null;
+    /** Control wards bought. */
+    controlWards: number | null;
+    turretDamage: number | null;
+    /** Lane minions per minute from 0 to 10 minutes. */
+    earlyCsPerMin: number | null;
+    /** Kills of the Player's whole team. */
+    teamKills: number | null;
+};
 
 export type GameRecord = {
     version: typeof GAME_RECORD_VERSION;
@@ -49,6 +66,8 @@ export type GameRecord = {
      * included. Null when the source only listed the Player.
      */
     teamDamageToChampions: number | null;
+    /** Absent on games stored before 5.3.0 until the client lists them again. */
+    details?: GameDetails;
     source: "lcu-match-history";
 };
 
@@ -69,8 +88,17 @@ export type MatchHistoryParticipantInput = {
         totalMinionsKilled: number;
         neutralMinionsKilled: number;
         totalDamageDealtToChampions?: number;
+        goldEarned?: number;
+        visionScore?: number;
+        visionWardsBoughtInGame?: number;
+        damageDealtToTurrets?: number;
     };
-    timeline?: { lane?: string; role?: string };
+    timeline?: {
+        lane?: string;
+        role?: string;
+        /** Keyed by minutes: "0-10", "10-20", ... */
+        creepsPerMinDeltas?: Record<string, number>;
+    };
 };
 
 export type MatchHistoryGameInput = {
@@ -157,18 +185,25 @@ function findPlayer(
     return game.participants.length === 1 ? game.participants[0]! : null;
 }
 
-/** Sum of damage to champions over the team, or null when teammates are missing. */
-function teamDamage(game: MatchHistoryGameInput, teamId: number) {
+/** Sum of a stat over the team, or null when teammates are missing. */
+function teamTotal(
+    game: MatchHistoryGameInput,
+    teamId: number,
+    stat: "totalDamageDealtToChampions" | "kills",
+) {
     const team = game.participants.filter((p) => p.teamId === teamId);
     if (team.length < 2) return null;
     let total = 0;
     for (const p of team) {
-        const damage = p.stats.totalDamageDealtToChampions;
-        if (typeof damage !== "number") return null;
-        total += damage;
+        const value = p.stats[stat];
+        if (typeof value !== "number") return null;
+        total += value;
     }
     return total;
 }
+
+const numberOrNull = (value: unknown) =>
+    typeof value === "number" && Number.isFinite(value) ? value : null;
 
 /**
  * The Player's compact record for one match-history game, from either the
@@ -201,7 +236,21 @@ export function normalizeMatchHistoryGame(
         assists: s.assists ?? 0,
         cs: (s.totalMinionsKilled ?? 0) + (s.neutralMinionsKilled ?? 0),
         damageToChampions: s.totalDamageDealtToChampions ?? 0,
-        teamDamageToChampions: teamDamage(game, me.teamId),
+        teamDamageToChampions: teamTotal(
+            game,
+            me.teamId,
+            "totalDamageDealtToChampions",
+        ),
+        details: {
+            goldEarned: numberOrNull(s.goldEarned),
+            visionScore: numberOrNull(s.visionScore),
+            controlWards: numberOrNull(s.visionWardsBoughtInGame),
+            turretDamage: numberOrNull(s.damageDealtToTurrets),
+            earlyCsPerMin: numberOrNull(
+                me.timeline?.creepsPerMinDeltas?.["0-10"],
+            ),
+            teamKills: teamTotal(game, me.teamId, "kills"),
+        },
         source: "lcu-match-history",
     };
 }
@@ -219,7 +268,16 @@ export function withChampSelectRole(
     return { ...record, role: known, roleFromChampSelect: true };
 }
 
-/** Fills the team damage total of `record` from the game detail, if it has one. */
+/** Adds what `more` knows; a known number is never replaced by null. */
+function mergeDetails(base?: GameDetails, more?: GameDetails) {
+    if (!base || !more) return base ?? more;
+    const merged = { ...base };
+    for (const key of Object.keys(merged) as (keyof GameDetails)[])
+        merged[key] ??= more[key];
+    return merged;
+}
+
+/** Fills the team totals of `record` from the game detail, if it has them. */
 export function withTeamTotals(
     record: GameRecord,
     detail: MatchHistoryGameInput | null,
@@ -227,18 +285,21 @@ export function withTeamTotals(
 ): GameRecord {
     if (!detail || detail.gameId !== record.gameId) return record;
     const full = normalizeMatchHistoryGame(detail, player);
-    if (!full || full.teamDamageToChampions === null) return record;
+    if (!full) return record;
     return {
         ...record,
+        details: mergeDetails(record.details, full.details),
         // The list page may lack the Player's own damage field too.
         damageToChampions: record.damageToChampions || full.damageToChampions,
-        teamDamageToChampions: full.teamDamageToChampions,
+        teamDamageToChampions:
+            full.teamDamageToChampions ?? record.teamDamageToChampions,
     };
 }
 
 /**
  * Merges `incoming` records into `existing`, keyed by gameId. A stored record
- * is only replaced when the incoming one adds the team damage total it lacked,
+ * is only replaced when the incoming one adds the team damage total or the
+ * details it lacked,
  * so re-seeding never duplicates or downgrades a game. Returns the merged
  * list (newest first) and the records that need writing.
  */
@@ -256,7 +317,8 @@ export function mergeGameRecords(
             !(
                 old.teamDamageToChampions === null &&
                 r.teamDamageToChampions !== null
-            )
+            ) &&
+            !(!old.details && r.details)
         )
             continue;
         byId.set(r.gameId, r);

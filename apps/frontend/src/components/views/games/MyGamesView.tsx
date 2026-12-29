@@ -1,23 +1,29 @@
 import { Component, For, Show, createMemo, createSignal } from "solid-js";
 import {
-    FocusGoal,
-    GOAL_LIMITS,
+    GOAL_METRICS,
+    GOAL_METRIC_NAMES,
+    type GoalMetric,
+    type GoalSuggestion,
     ProgressAverages,
     RECENT_GAMES,
     TREND_WINDOW,
     WIN_RATE_WINDOW,
+    describeGoal,
+    formatGoalValue,
     goalResults,
+    moveTarget,
     progressByChampion,
     recentVersusEarlier,
+    suggestGoals,
     suggestedTarget,
     trend,
 } from "@lockin/core/src/progress/progress";
+import { displayNameByRole } from "@lockin/core/src/models/Role";
 import { useDataset } from "../../../contexts/DatasetContext";
 import { useUser } from "../../../contexts/UserContext";
 import { storedGameRecords } from "../../../pool-comfort/pool-comfort";
 import { championName } from "../../../utils/i18n";
 import { cn } from "../../../utils/style";
-import { ButtonGroup } from "../../common/ButtonGroup";
 import { Button } from "../../common/Button";
 import { ChampionIcon } from "../../icons/ChampionIcon";
 import { PostGameCard } from "./PostGameCard";
@@ -65,10 +71,15 @@ export const MyGamesView: Component = () => {
         return c ? championName(c, config) : `Champion ${id}`;
     };
     const comparison = createMemo(() => recentVersusEarlier(games()));
-    const reference = (metric: FocusGoal["metric"]) => {
+    const reference = (metric: GoalMetric) => {
         const goal = config.focusGoal;
         return goal?.metric === metric
-            ? { value: goal.target, label: "Goal" }
+            ? {
+                  value: GOAL_METRICS[metric].percent
+                      ? goal.target / 100
+                      : goal.target,
+                  label: "Goal",
+              }
             : undefined;
     };
 
@@ -131,6 +142,7 @@ export const MyGamesView: Component = () => {
                             points={trend(games(), "damageShare")}
                             format={percent}
                             championName={nameOf}
+                            reference={reference("damageShare")}
                             dots
                         />
                         <TrendChart
@@ -302,20 +314,11 @@ const Comparison: Component<{
     </Show>
 );
 
-const GOAL_OPTIONS = [
-    { label: "None", value: "none" },
-    { label: "Deaths", value: "deaths" },
-    { label: "CS per minute", value: "csPerMin" },
-] as const;
-
 /** Sets the one Focus Goal and shows which of the latest games met it. */
 const GoalCard: Component = () => {
     const { config, setConfig } = useUser();
     const goal = () => config.focusGoal;
-    const digits = () => (goal()?.metric === "csPerMin" ? 1 : 0);
-
-    const choose = (metric: (typeof GOAL_OPTIONS)[number]["value"]) => {
-        if (metric === (goal()?.metric ?? "none")) return;
+    const choose = (metric: GoalMetric | "none") =>
         setConfig(
             "focusGoal",
             metric === "none"
@@ -325,17 +328,17 @@ const GoalCard: Component = () => {
                       target: suggestedTarget(metric, storedGameRecords()),
                   },
         );
-    };
     const change = (direction: 1 | -1) => {
         const g = goal();
-        if (!g) return;
-        const { min, max, step } = GOAL_LIMITS[g.metric];
-        const target = Math.min(
-            max,
-            Math.max(min, g.target + direction * step),
-        );
-        setConfig("focusGoal", { metric: g.metric, target });
+        if (g)
+            setConfig("focusGoal", {
+                metric: g.metric,
+                target: moveTarget(g, direction),
+            });
     };
+    const suggestions = createMemo(() =>
+        suggestGoals(storedGameRecords(), goal()),
+    );
     const results = createMemo(() => {
         const g = goal();
         return g
@@ -355,20 +358,32 @@ const GoalCard: Component = () => {
                         during the game.
                     </p>
                 </div>
-                <ButtonGroup
+                <select
+                    class="h-8 cursor-pointer rounded-full bg-white/[0.1] px-3 text-sm text-neutral-100"
                     aria-label="Focus goal"
-                    size="sm"
-                    options={GOAL_OPTIONS}
-                    selected={goal()?.metric ?? "none"}
-                    onChange={choose}
-                />
+                    value={goal()?.metric ?? "none"}
+                    onChange={(e) =>
+                        choose(e.currentTarget.value as GoalMetric | "none")
+                    }
+                >
+                    <option value="none" class="bg-neutral-900">
+                        No goal
+                    </option>
+                    <For each={GOAL_METRIC_NAMES}>
+                        {(metric) => (
+                            <option value={metric} class="bg-neutral-900">
+                                {GOAL_METRICS[metric].label}
+                            </option>
+                        )}
+                    </For>
+                </select>
             </div>
             <Show when={goal()}>
                 {(g) => (
                     <div class="mt-3 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line pt-3">
                         <div class="flex items-center gap-2">
                             <span class="text-base text-neutral-300">
-                                {g().metric === "deaths"
+                                {GOAL_METRICS[g().metric].lowerIsBetter
                                     ? "At most"
                                     : "At least"}
                             </span>
@@ -383,7 +398,7 @@ const GoalCard: Component = () => {
                                 class="display tnum min-w-10 text-center text-2xl text-neutral-50"
                                 aria-live="polite"
                             >
-                                {g().target.toFixed(digits())}
+                                {formatGoalValue(g().metric, g().target)}
                             </span>
                             <Button
                                 variant="secondary"
@@ -393,9 +408,7 @@ const GoalCard: Component = () => {
                                 +
                             </Button>
                             <span class="text-base text-neutral-300">
-                                {g().metric === "deaths"
-                                    ? "deaths per game"
-                                    : "CS per minute"}
+                                {GOAL_METRICS[g().metric].unit.trim()}
                             </span>
                         </div>
                         <div class="flex items-center gap-3">
@@ -414,7 +427,10 @@ const GoalCard: Component = () => {
                                             )}
                                             title={r.met ? "Met" : "Missed"}
                                         >
-                                            {r.value.toFixed(digits())}
+                                            {formatGoalValue(
+                                                g().metric,
+                                                r.value,
+                                            )}
                                         </li>
                                     )}
                                 </For>
@@ -427,6 +443,53 @@ const GoalCard: Component = () => {
                     </div>
                 )}
             </Show>
+            <Show when={suggestions().length > 0}>
+                <div
+                    class="mt-3 border-t border-line pt-3"
+                    data-goal-suggestions
+                >
+                    <h3 class="eyebrow">
+                        {goal() ? "Next step" : "Suggested"}
+                    </h3>
+                    <ul class="mt-2 space-y-3">
+                        <For each={suggestions()}>
+                            {(s) => (
+                                <li class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                                    <div>
+                                        <p class="text-base text-neutral-100 first-letter:uppercase">
+                                            {describeGoal(s.goal)}
+                                        </p>
+                                        <p class="tnum text-sm text-neutral-400">
+                                            {suggestionReason(s)}
+                                        </p>
+                                    </div>
+                                    <Button
+                                        variant="secondary"
+                                        onClick={() =>
+                                            setConfig("focusGoal", s.goal)
+                                        }
+                                    >
+                                        Use this goal
+                                    </Button>
+                                </li>
+                            )}
+                        </For>
+                    </ul>
+                </div>
+            </Show>
         </section>
     );
 };
+
+/** The Player's own numbers behind a suggestion; no claim about winning. */
+function suggestionReason(s: GoalSuggestion) {
+    const { digits, percent } = GOAL_METRICS[s.goal.metric];
+    // One digit more than whole numbers show, or 1.4 and 0.8 wards look equal.
+    const show = (value: number) =>
+        `${value.toFixed(digits === 0 && s.average < 20 ? 1 : digits === 1 ? 2 : 0)}${percent ? "%" : ""}`;
+    const before =
+        s.earlierAverage === null
+            ? ""
+            : `, ${show(s.earlierAverage)} before that`;
+    return `Your last ${s.games} ${displayNameByRole[s.role]} games average ${show(s.average)}${before}. You met this target in ${s.met} of them.`;
+}
