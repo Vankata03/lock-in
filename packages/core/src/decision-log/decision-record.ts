@@ -436,7 +436,7 @@ export function buildDecisionRecord({
     const actual = actualFromEog(found.player);
     const recommended = usable ? recommendedFromSnapshot(usable) : null;
     const championId = positive(found.player.championId);
-    return {
+    const record: DecisionRecord = {
         version: DECISION_RECORD_VERSION,
         gameId: eog.gameId,
         recordedAt: now,
@@ -455,15 +455,18 @@ export function buildDecisionRecord({
         actual,
         comparison: compareDecision(recommended, actual, items),
         ...(usable?.prediction ? { prediction: usable.prediction } : {}),
-        ...(itemOrder?.gameId === eog.gameId
-            ? {
-                  itemOrder: {
-                      complete: itemOrder.complete,
-                      items: itemOrder.items,
-                  },
-              }
-            : {}),
     };
+    return withItemOrder(record, itemOrder ?? null);
+}
+
+/** Adds the item order the overlay recorded for the same game. */
+export function withItemOrder(
+    record: DecisionRecord,
+    order: ItemOrder | null,
+): DecisionRecord {
+    if (order?.gameId !== record.gameId) return record;
+    const { complete, items } = order;
+    return { ...record, itemOrder: { complete, items } };
 }
 
 /** Fills what the record lacks (win, duration, queue, champion) from W1's game record. */

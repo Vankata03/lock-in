@@ -57,7 +57,6 @@ export type LcuMatchHistoryParticipantStats = {
     neutralMinionsKilled: number;
     totalDamageDealtToChampions: number;
     goldEarned: number;
-    /** The next three need a live check. */
     visionScore?: number;
     visionWardsBoughtInGame?: number;
     damageDealtToTurrets?: number;
@@ -84,8 +83,6 @@ export type LcuMatchHistoryParticipant = {
     timeline: {
         lane: string;
         role: string;
-        /** Keyed by minutes, e.g. "0-10" (needs live check). */
-        creepsPerMinDeltas?: Record<string, number>;
     };
 };
 

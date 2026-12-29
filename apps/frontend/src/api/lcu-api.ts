@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import type { GameTimelineInput } from "@lockin/core/src/pool-comfort/game-record";
 import {
     LolChampSelectChampSelectSession,
     LolChampSelectGridChampions,
@@ -81,6 +82,12 @@ export async function getMatchHistory(begIndex: number, endIndex: number) {
 export async function getMatchHistoryGame(gameId: number) {
     return lcuGet<LcuMatchHistoryGame>(
         `lol-match-history/v1/games/${Math.trunc(gameId)}`,
+    );
+}
+
+export async function getGameTimeline(gameId: number) {
+    return lcuGet<GameTimelineInput>(
+        `lol-match-history/v1/game-timelines/${Math.trunc(gameId)}`,
     );
 }
 

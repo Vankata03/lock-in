@@ -19,8 +19,7 @@ export const GAME_RECORD_VERSION = 1;
 
 /**
  * More of the Player's numbers, for progress and Focus Goals. Each is null
- * when the client did not send it. Field names follow Riot's match format and
- * still need a check against a running client.
+ * when the client did not send it.
  */
 export type GameDetails = {
     goldEarned: number | null;
@@ -28,7 +27,10 @@ export type GameDetails = {
     /** Control wards bought. */
     controlWards: number | null;
     turretDamage: number | null;
-    /** Lane minions per minute from 0 to 10 minutes. */
+    /**
+     * Lane minions per minute from 0 to 10 minutes, read from the game
+     * timeline: the client leaves `creepsPerMinDeltas` empty.
+     */
     earlyCsPerMin: number | null;
     /** Kills of the Player's whole team. */
     teamKills: number | null;
@@ -96,8 +98,6 @@ export type MatchHistoryParticipantInput = {
     timeline?: {
         lane?: string;
         role?: string;
-        /** Keyed by minutes: "0-10", "10-20", ... */
-        creepsPerMinDeltas?: Record<string, number>;
     };
 };
 
@@ -114,8 +114,25 @@ export type MatchHistoryGameInput = {
     }[];
 };
 
+/** `lol-match-history/v1/game-timelines/{gameId}`: one frame per minute. */
+export type GameTimelineInput = {
+    frames?: {
+        /** Milliseconds into the game. */
+        timestamp: number;
+        participantFrames?: Record<
+            string,
+            { participantId: number; minionsKilled?: number }
+        >;
+    }[];
+};
+
 /** How to find the Player in a game. */
-export type PlayerIdentity = { puuid?: string; summonerId?: number };
+export type PlayerIdentity = {
+    puuid?: string;
+    summonerId?: number;
+    /** The Player's number in this one game, when already known. */
+    participantId?: number;
+};
 
 export function gameStoreName(gameId: number) {
     return `games/${Math.trunc(gameId)}`;
@@ -169,6 +186,10 @@ function findPlayer(
     game: MatchHistoryGameInput,
     player: PlayerIdentity | undefined,
 ) {
+    const known = game.participants.find(
+        (p) => p.participantId === player?.participantId,
+    );
+    if (known) return known;
     const identity = game.participantIdentities?.find(
         (i) =>
             (player?.puuid !== undefined && i.player?.puuid === player.puuid) ||
@@ -183,6 +204,62 @@ function findPlayer(
     }
     // The current-summoner list only carries the Player.
     return game.participants.length === 1 ? game.participants[0]! : null;
+}
+
+/**
+ * Finds the Player of a stored record in the game detail by champion and
+ * score. The game may be from another account than the one logged in now.
+ * Undefined unless exactly one participant fits.
+ */
+export function playerOfRecord(
+    record: GameRecord,
+    game: MatchHistoryGameInput,
+): PlayerIdentity | undefined {
+    const fits = game.participants.filter(
+        ({ championId, stats }) =>
+            championId === record.championId &&
+            stats.kills === record.kills &&
+            stats.deaths === record.deaths &&
+            stats.assists === record.assists,
+    );
+    return fits.length === 1
+        ? { participantId: fits[0]!.participantId }
+        : undefined;
+}
+
+const EARLY_CS_MINUTES = 10;
+
+/** Whether the game's timeline can still add the Player's early CS. */
+export function lacksEarlyCs(record: GameRecord) {
+    return (
+        record.details?.earlyCsPerMin === null &&
+        record.durationSec >= EARLY_CS_MINUTES * 60
+    );
+}
+
+/** Adds the Player's lane minions at 10 minutes from the game's timeline. */
+export function withEarlyCs(
+    record: GameRecord,
+    game: MatchHistoryGameInput,
+    timeline: GameTimelineInput | null,
+    player?: PlayerIdentity,
+): GameRecord {
+    const me = findPlayer(game, player);
+    const frame = timeline?.frames?.find(
+        (f) => f.timestamp >= EARLY_CS_MINUTES * 60_000,
+    );
+    const mine = Object.values(frame?.participantFrames ?? {}).find(
+        (p) => p.participantId === me?.participantId,
+    );
+    const minions = numberOrNull(mine?.minionsKilled);
+    if (!record.details || minions === null) return record;
+    return {
+        ...record,
+        details: {
+            ...record.details,
+            earlyCsPerMin: minions / EARLY_CS_MINUTES,
+        },
+    };
 }
 
 /** Sum of a stat over the team, or null when teammates are missing. */
@@ -246,9 +323,7 @@ export function normalizeMatchHistoryGame(
             visionScore: numberOrNull(s.visionScore),
             controlWards: numberOrNull(s.visionWardsBoughtInGame),
             turretDamage: numberOrNull(s.damageDealtToTurrets),
-            earlyCsPerMin: numberOrNull(
-                me.timeline?.creepsPerMinDeltas?.["0-10"],
-            ),
+            earlyCsPerMin: null,
             teamKills: teamTotal(game, me.teamId, "kills"),
         },
         source: "lcu-match-history",
@@ -298,8 +373,8 @@ export function withTeamTotals(
 
 /**
  * Merges `incoming` records into `existing`, keyed by gameId. A stored record
- * is only replaced when the incoming one adds the team damage total or the
- * details it lacked,
+ * is only replaced when the incoming one adds the team damage total, the
+ * details or the early CS it lacked,
  * so re-seeding never duplicates or downgrades a game. Returns the merged
  * list (newest first) and the records that need writing.
  */
@@ -318,7 +393,11 @@ export function mergeGameRecords(
                 old.teamDamageToChampions === null &&
                 r.teamDamageToChampions !== null
             ) &&
-            !(!old.details && r.details)
+            !(!old.details && r.details) &&
+            !(
+                old.details?.earlyCsPerMin === null &&
+                typeof r.details?.earlyCsPerMin === "number"
+            )
         )
             continue;
         byId.set(r.gameId, r);

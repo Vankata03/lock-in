@@ -12,6 +12,7 @@ import {
     gameIdFromDecisionStoreName,
     isDecisionRecord,
     mergeDecisionRecords,
+    withItemOrder,
     recommendedFromSnapshot,
     withGameRecord,
 } from "./decision-record";
@@ -402,6 +403,13 @@ describe("item order", () => {
         items: [{ id: 6672, time: 700 }],
     };
     const stored = { complete: true, items: itemOrder.items };
+
+    test("can be added to a record that missed it", () => {
+        const record = build()!;
+        expect(withItemOrder(record, itemOrder).itemOrder).toEqual(stored);
+        expect(withItemOrder(record, { ...itemOrder, gameId: 1 })).toBe(record);
+        expect(withItemOrder(record, null)).toBe(record);
+    });
 
     test("is copied for the same game only and survives a merge", () => {
         const withIt = build({ itemOrder })!;

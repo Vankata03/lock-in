@@ -1,26 +1,31 @@
 import {
     GameRecord,
+    GameTimelineInput,
     MatchHistoryGameInput,
     PlayerIdentity,
+    lacksEarlyCs,
     normalizeMatchHistoryGame,
+    playerOfRecord,
+    withEarlyCs,
     withTeamTotals,
 } from "./game-record";
 
 /*
  * Seeds the local game store from the client's match history.
  *
- * How far back paging works is not verified against a live client. Community
- * LCU docs say `lol-match-history/v1/products/lol/current-summoner/matches`
- * serves only recent games, roughly the last 20 to 100, and that indexes past
- * that return an empty list or the same window again. The loop therefore
+ * `lol-match-history/v1/products/lol/current-summoner/matches` serves only
+ * recent games: a client seen on 2026-12-29 returned the same 21 for every
+ * index. Games of another account are not in it. The loop therefore
  * stops at the first page that is empty or brings no game it has not already
  * seen in this run, and never asks past `maxGames`. Running the seed after
  * every game lets the stored history grow past the client's window.
  *
- * Whether the list page carries teammates' damage is also unknown (it is
- * expected to list only the Player). When a new game has no team total, the
+ * The list page carries only the Player. When a new game has no team total, the
  * game detail `lol-match-history/v1/games/{gameId}` is read once; games that
- * are already stored with their details are never fetched again.
+ * are already stored with their details are never fetched again. The early CS
+ * needs the game's timeline, read until it has given the number once. Stored
+ * games the list leaves out are read one by one (`fillStoredGames`), which the
+ * client serves for games months old.
  */
 
 export type SeedOptions = {
@@ -45,6 +50,7 @@ export type SeedDeps = {
         endIndex: number,
     ) => Promise<MatchHistoryGameInput[] | null>;
     fetchGame: (gameId: number) => Promise<MatchHistoryGameInput | null>;
+    fetchTimeline: (gameId: number) => Promise<GameTimelineInput | null>;
     /** Games already in the store, by id. */
     stored: ReadonlyMap<number, GameRecord>;
     /** Last change to a new record before it is written and returned. */
@@ -52,7 +58,7 @@ export type SeedDeps = {
     write: (record: GameRecord) => Promise<void>;
     sleep: (ms: number) => Promise<void>;
     player?: PlayerIdentity;
-    /** Whether a game is worth a detail call for its team total. */
+    /** Whether a game is worth the calls for its team total and timeline. */
     wantsTeamTotals?: (record: GameRecord) => boolean;
 };
 
@@ -101,24 +107,33 @@ export async function seedGameStore(
         for (const game of fresh) {
             seen.add(game.gameId);
             const old = deps.stored.get(game.gameId);
-            if (old?.details) continue;
+            if (old?.details && !lacksEarlyCs(old)) continue;
             const listed = normalizeMatchHistoryGame(game, deps.player);
             if (!listed) continue;
             // A game stored before details existed gets them once; the rest
             // of the stored record, such as a corrected role, stays.
             let record: GameRecord = old
-                ? { ...old, details: listed.details }
+                ? { ...old, details: old.details ?? listed.details }
                 : listed;
+            const wanted = deps.wantsTeamTotals?.(record) ?? true;
             if (
+                !old?.details &&
                 (record.teamDamageToChampions === null ||
                     record.details?.teamKills === null) &&
-                (deps.wantsTeamTotals?.(record) ?? true)
+                wanted
             ) {
                 await deps.sleep(delayMs);
                 detailCalls++;
                 const detail = await deps.fetchGame(record.gameId);
                 record = withTeamTotals(record, detail, deps.player);
             }
+            if (wanted && lacksEarlyCs(record)) {
+                await deps.sleep(delayMs);
+                const timeline = await deps.fetchTimeline(record.gameId);
+                record = withEarlyCs(record, game, timeline, deps.player);
+            }
+            // Nothing new for a stored game: its timeline is unavailable.
+            if (old?.details && lacksEarlyCs(record)) continue;
             if (deps.finish) record = await deps.finish(record);
             await deps.write(record);
             added.push(record);
@@ -130,4 +145,54 @@ export async function seedGameStore(
     }
 
     return { added, pages, detailCalls, stopReason };
+}
+
+/** Failed games in a row after which the catch-up gives up. */
+const MAX_FAILED_GAMES = 3;
+
+/**
+ * Reads stored games that still lack their details or early CS one by one,
+ * newest first. The list leaves these out mostly because they were played on
+ * another account. Stops when `mayContinue` turns false or the client keeps
+ * failing; the next run goes on with what is left.
+ */
+export async function fillStoredGames(
+    deps: Omit<SeedDeps, "fetchPage" | "player" | "finish"> & {
+        mayContinue: () => boolean;
+    },
+    delayMs = DEFAULT_SEED_OPTIONS.delayMs,
+) {
+    const added: GameRecord[] = [];
+    const missing = [...deps.stored.values()]
+        .filter(
+            (r) =>
+                (!r.details || lacksEarlyCs(r)) &&
+                (deps.wantsTeamTotals?.(r) ?? true),
+        )
+        .sort((a, b) => b.gameCreation - a.gameCreation);
+
+    let failed = 0;
+    for (const old of missing) {
+        await deps.sleep(delayMs);
+        if (failed >= MAX_FAILED_GAMES || !deps.mayContinue()) break;
+        const detail = await deps.fetchGame(old.gameId);
+        if (!detail) {
+            failed++;
+            continue;
+        }
+        failed = 0;
+        const player = playerOfRecord(old, detail);
+        if (!player) continue;
+        let record = withTeamTotals(old, detail, player);
+        if (lacksEarlyCs(record)) {
+            await deps.sleep(delayMs);
+            if (!deps.mayContinue()) break;
+            const timeline = await deps.fetchTimeline(old.gameId);
+            record = withEarlyCs(record, detail, timeline, player);
+        }
+        if (!record.details || (old.details && lacksEarlyCs(record))) continue;
+        await deps.write(record);
+        added.push(record);
+    }
+    return added;
 }

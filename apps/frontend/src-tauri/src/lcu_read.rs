@@ -9,7 +9,7 @@ use crate::{get_lcu_response, AppState};
 
 /// Paths the frontend may read. A prefix matches the path exactly, or is
 /// followed by `/` or `?`. A prefix ending in `/` needs a non-empty rest.
-pub const LCU_READ_PREFIXES: [&str; 19] = [
+pub const LCU_READ_PREFIXES: [&str; 20] = [
     "lol-gameflow/v1/gameflow-phase",
     "lol-gameflow/v1/session",
     "lol-champ-select/v1/session",
@@ -19,6 +19,7 @@ pub const LCU_READ_PREFIXES: [&str; 19] = [
     "lol-summoner/v1/current-summoner",
     "lol-match-history/v1/products/lol/current-summoner/matches",
     "lol-match-history/v1/games/",
+    "lol-match-history/v1/game-timelines/",
     "lol-champion-mastery/v1/local-player/champion-mastery",
     "lol-lobby/v2/lobby",
     "lol-perks/v1/inventory",
@@ -76,6 +77,9 @@ mod tests {
         ));
         assert!(is_read_path_allowed(
             "lol-match-history/v1/games/1234567890"
+        ));
+        assert!(is_read_path_allowed(
+            "lol-match-history/v1/game-timelines/1234567890"
         ));
         assert!(is_read_path_allowed("lol-perks/v1/pages/42"));
         assert!(is_read_path_allowed("lol-lobby/v2/lobby"));

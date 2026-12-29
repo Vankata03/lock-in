@@ -4,9 +4,10 @@ import listPage from "./fixtures/match-history-list.json";
 import {
     GameRecord,
     MatchHistoryGameInput,
+    mergeGameRecords,
     normalizeMatchHistoryGame,
 } from "./game-record";
-import { SeedDeps, seedGameStore } from "./seed";
+import { SeedDeps, fillStoredGames, seedGameStore } from "./seed";
 
 const player = { puuid: "player-puuid-0000" };
 const template = listPage.games.games[0] as MatchHistoryGameInput;
@@ -15,6 +16,25 @@ const template = listPage.games.games[0] as MatchHistoryGameInput;
 function listGame(gameId: number): MatchHistoryGameInput {
     return { ...template, gameId, gameCreation: gameId };
 }
+
+/** 71 lane minions at 10 minutes for the Player, 5 for everyone else. */
+const timeline = {
+    frames: [9, 10, 11].map((minute) => ({
+        timestamp: minute * 60_000 + 130,
+        participantFrames: Object.fromEntries(
+            Array.from({ length: 10 }, (_, i) => [
+                String(i + 1),
+                {
+                    participantId: i + 1,
+                    minionsKilled:
+                        i + 1 === template.participants[0]!.participantId
+                            ? minute * 10 - 29
+                            : 5,
+                },
+            ]),
+        ),
+    })),
+};
 
 /** Fake client holding `total` games; `window` limits how far back it serves. */
 function fakeClient(total: number, opts: { ignoreBegIndex?: boolean } = {}) {
@@ -33,6 +53,10 @@ function fakeClient(total: number, opts: { ignoreBegIndex?: boolean } = {}) {
                 ...(gameDetail as MatchHistoryGameInput),
                 gameId,
             };
+        },
+        fetchTimeline: async (gameId) => {
+            calls.push(`timeline ${gameId}`);
+            return timeline;
         },
         stored: new Map(),
         write: async (r) => {
@@ -148,7 +172,100 @@ describe("seedGameStore", () => {
             sleeps++;
         };
         await seedGameStore(deps, { delayMs: 7 });
-        // 2 list calls + 3 detail calls.
-        expect(sleeps).toBe(5);
+        // 2 list calls + 3 detail calls + 3 timeline calls.
+        expect(sleeps).toBe(8);
+    });
+
+    test("reads early CS from the timeline, also for stored games", async () => {
+        const first = fakeClient(1);
+        first.deps.fetchTimeline = async () => null;
+        const [bare] = (await seedGameStore(first.deps)).added;
+        expect(bare!.details!.earlyCsPerMin).toBeNull();
+
+        const retry = fakeClient(1);
+        retry.deps.stored = new Map([[1, bare!]]);
+        retry.deps.fetchTimeline = async () => null;
+        expect((await seedGameStore(retry.deps)).added).toEqual([]);
+
+        const second = fakeClient(1);
+        second.deps.stored = new Map([[1, bare!]]);
+        const [filled] = (await seedGameStore(second.deps)).added;
+        expect(filled!.details!.earlyCsPerMin).toBe(7.1);
+        expect(second.calls.some((c) => c.startsWith("game"))).toBe(false);
+        expect(mergeGameRecords([bare!], [filled!]).changed).toEqual([filled!]);
+
+        const third = fakeClient(1);
+        third.deps.stored = new Map([[1, filled!]]);
+        await seedGameStore(third.deps);
+        expect(third.calls.some((c) => c.startsWith("timeline"))).toBe(false);
+    });
+
+    test("asks no timeline for a game under 10 minutes", async () => {
+        const { deps, calls } = fakeClient(1);
+        const page = deps.fetchPage;
+        deps.fetchPage = async (beg, end) =>
+            (await page(beg, end))!.map((g) => ({ ...g, gameDuration: 500 }));
+        await seedGameStore(deps);
+        expect(calls.some((c) => c.startsWith("timeline"))).toBe(false);
+    });
+});
+
+describe("fillStoredGames", () => {
+    const bare = (gameId: number) => {
+        const { details: _, ...record } = normalizeMatchHistoryGame(
+            listGame(gameId),
+            player,
+        )!;
+        return record as GameRecord;
+    };
+    const setup = (ids: number[]) => {
+        const run = fakeClient(0);
+        const deps = {
+            ...run.deps,
+            stored: new Map(ids.map((id) => [id, bare(id)])),
+            mayContinue: () => true,
+        };
+        return { ...run, deps };
+    };
+
+    test("fills details and early CS once, newest first", async () => {
+        const { deps } = setup([1, 2]);
+        const added = await fillStoredGames(deps);
+        expect(added.map((r) => r.gameId)).toEqual([2, 1]);
+        expect(added[0]!.details!.teamKills).toBeGreaterThan(0);
+        expect(added[0]!.details!.earlyCsPerMin).not.toBeNull();
+
+        const again = setup([]);
+        again.deps.stored = new Map(added.map((r) => [r.gameId, r]));
+        expect(await fillStoredGames(again.deps)).toEqual([]);
+        expect(again.calls).toEqual([]);
+    });
+
+    test("finds the Player in a game of another account", async () => {
+        const { deps } = setup([1]);
+        deps.player = { puuid: "someone-else" };
+        const [record] = await fillStoredGames(deps);
+        expect(record!.details!.earlyCsPerMin).toBe(7.1);
+
+        const other = setup([1]);
+        other.deps.stored = new Map([[1, { ...bare(1), kills: 99 }]]);
+        expect(await fillStoredGames(other.deps)).toEqual([]);
+    });
+
+    test("gives up after three failed games in a row", async () => {
+        const { deps, written } = setup([1, 2, 3, 4, 5]);
+        let calls = 0;
+        deps.fetchGame = async () => (calls++, null);
+        expect(await fillStoredGames(deps)).toEqual([]);
+        expect(calls).toBe(3);
+        expect(written).toEqual([]);
+    });
+
+    test("stops when it may not continue", async () => {
+        const { deps, written, calls } = setup([1, 2, 3]);
+        deps.mayContinue = () => written.length < 1;
+        const added = await fillStoredGames(deps);
+        expect(added.map((r) => r.gameId)).toEqual([3]);
+        expect(calls).toEqual(["game 3", "timeline 3"]);
     });
 });

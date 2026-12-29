@@ -13,9 +13,10 @@ The client-data features were built and tested against hand-written fixtures onl
 
 ## Pool Comfort (W1)
 
-- [ ] New `games/{gameId}` files hold `details` with real numbers. A null means the client uses another field name than `visionScore`, `visionWardsBoughtInGame`, `damageDealtToTurrets` or `timeline.creepsPerMinDeltas["0-10"]`. Games stored earlier get `details` after the first connection.
-- [ ] How far back `lol-match-history/v1/products/lol/current-summoner/matches?begIndex=&endIndex=` pages. Record the number of games. Expected: roughly 20–100.
-- [ ] The list page holds only the Player's participant, and `lol-match-history/v1/games/{gameId}` holds all ten with `stats.totalDamageDealtToChampions`.
+- [x] New `games/{gameId}` files hold `details` with real numbers (seen 2026-12-29). `timeline.creepsPerMinDeltas` is always empty, so early CS comes from `lol-match-history/v1/game-timelines/{gameId}`: one frame per minute, `participantFrames[].minionsKilled`. Its events hold kills, buildings and monsters, but no item purchases.
+- [ ] Games stored earlier get `details` after the first connection, also those the list leaves out.
+- [x] How far back `lol-match-history/v1/products/lol/current-summoner/matches?begIndex=&endIndex=` pages. Seen 2026-12-29: it does not page. Every index returns the same 21 games of the account that is logged in. `games/{gameId}` still serves games from two months ago.
+- [x] The list page holds only the Player's participant, and `lol-match-history/v1/games/{gameId}` holds all ten with `stats.totalDamageDealtToChampions`.
 - [ ] `timeline.lane` / `timeline.role` values (`BOTTOM` with `DUO_CARRY`).
 - [ ] `gameDuration` is in seconds.
 - [ ] The champion mastery endpoint returns `championPoints`.

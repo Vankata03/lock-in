@@ -20,7 +20,7 @@
                 "platformId": "EUN1",
                 "participants": [
                     {
-                        "participantId": 1,
+                        "participantId": 4,
                         "championId": 222,
                         "teamId": 100,
                         "spell1Id": 4,
@@ -53,7 +53,7 @@
                 ],
                 "participantIdentities": [
                     {
-                        "participantId": 1,
+                        "participantId": 4,
                         "player": {
                             "puuid": "player-puuid-0000",
                             "summonerId": 111,

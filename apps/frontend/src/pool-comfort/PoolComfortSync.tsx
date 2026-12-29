@@ -2,6 +2,7 @@ import { isTauri } from "@tauri-apps/api/core";
 import { createEffect, on, onCleanup, onMount } from "solid-js";
 import { ClientState, useLolClient } from "../contexts/LolClientContext";
 import {
+    fillGamesFromClient,
     loadGameRecords,
     loadMasteryPoints,
     seedGamesFromClient,
@@ -15,6 +16,14 @@ import {
 /** Wait after a game ends before reading match history, so the game is in it. */
 const END_OF_GAME_DEBOUNCE_MS = 15_000;
 const END_OF_GAME_PHASES = new Set(["PreEndOfGame", "EndOfGame"]);
+/** No catch-up here: client calls queue, so it would delay champion select. */
+const BUSY_PHASES = new Set([
+    "ReadyCheck",
+    "ChampSelect",
+    "GameStart",
+    "InProgress",
+    "Reconnect",
+]);
 
 /**
  * Keeps the Pool Comfort game store filled: loads stored games at start,
@@ -33,6 +42,12 @@ export function PoolComfortSync() {
         .then(addGameRecords)
         .catch(() => {});
 
+    // A waiting seed goes first: it brings the game that just ended.
+    const isIdle = () =>
+        !again &&
+        clientState() === ClientState.MainMenu &&
+        !BUSY_PHASES.has(gameflowPhase() ?? "");
+
     const seed = async () => {
         if (running) {
             again = true;
@@ -41,11 +56,11 @@ export function PoolComfortSync() {
         running = true;
         try {
             await loaded;
-            const stored = new Map(
-                storedGameRecords().map((r) => [r.gameId, r]),
-            );
-            addGameRecords(await seedGamesFromClient(stored));
+            const stored = () =>
+                new Map(storedGameRecords().map((r) => [r.gameId, r]));
+            addGameRecords(await seedGamesFromClient(stored()));
             setMasteryPoints(await loadMasteryPoints());
+            addGameRecords(await fillGamesFromClient(stored(), isIdle));
         } catch {
             // Client gone mid-seed; the next connection or game retries.
         } finally {

@@ -6,7 +6,10 @@ import {
     withChampSelectRole,
 } from "@lockin/core/src/pool-comfort/game-record";
 import { isCountedGame } from "@lockin/core/src/pool-comfort/comfort";
-import { seedGameStore } from "@lockin/core/src/pool-comfort/seed";
+import {
+    fillStoredGames,
+    seedGameStore,
+} from "@lockin/core/src/pool-comfort/seed";
 import {
     LockInSnapshot,
     lockInSnapshotStoreName,
@@ -14,6 +17,7 @@ import {
 import {
     getChampionMastery,
     getCurrentSummoner,
+    getGameTimeline,
     getMatchHistory,
     getMatchHistoryGame,
 } from "../api/lcu-api";
@@ -69,31 +73,53 @@ export async function loadGameRecords(): Promise<GameRecord[]> {
 
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
-/**
- * Reads the client's match history and stores every game not stored yet, or
- * stored without details. Returns those records. Calls are sequential with a short pause.
- */
-export async function seedGamesFromClient(
-    stored: ReadonlyMap<number, GameRecord>,
-) {
+/** What both ways of reading games from the client share. */
+async function clientDeps(stored: ReadonlyMap<number, GameRecord>) {
     const summoner = await getCurrentSummoner().catch(() => null);
-    const result = await seedGameStore({
-        fetchPage: async (beg, end) => {
-            const history = await getMatchHistory(beg, end);
-            return history?.games?.games ?? null;
-        },
-        fetchGame: (gameId) => getMatchHistoryGame(gameId).catch(() => null),
+    return {
+        fetchGame: (gameId: number) =>
+            getMatchHistoryGame(gameId).catch(() => null),
+        fetchTimeline: (gameId: number) =>
+            getGameTimeline(gameId).catch(() => null),
         stored,
         finish: resolveRole,
-        write: (record) => writeStore(gameStoreName(record.gameId), record),
+        write: (record: GameRecord) =>
+            writeStore(gameStoreName(record.gameId), record),
         sleep,
         player: summoner
             ? { puuid: summoner.puuid, summonerId: summoner.summonerId }
             : undefined,
-        // Team totals only matter for games Pool Comfort counts.
+        // Details only matter for games Pool Comfort counts.
         wantsTeamTotals: isCountedGame,
+    };
+}
+
+/**
+ * Reads the client's match history and stores every game not stored yet, or
+ * stored without details or early CS. Returns those records. Calls are sequential with a short pause.
+ */
+export async function seedGamesFromClient(
+    stored: ReadonlyMap<number, GameRecord>,
+) {
+    const result = await seedGameStore({
+        ...(await clientDeps(stored)),
+        fetchPage: async (beg, end) => {
+            const history = await getMatchHistory(beg, end);
+            return history?.games?.games ?? null;
+        },
     });
     return result.added;
+}
+
+/** Completes stored games the client's list leaves out; returns those records. */
+export async function fillGamesFromClient(
+    stored: ReadonlyMap<number, GameRecord>,
+    mayContinue: () => boolean,
+) {
+    return await fillStoredGames({
+        ...(await clientDeps(stored)),
+        mayContinue,
+    });
 }
 
 /** Champion mastery points by champion id; empty when unavailable. */

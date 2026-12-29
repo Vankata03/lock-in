@@ -8,6 +8,7 @@ import {
     isDecisionRecord,
     mergeDecisionRecords,
     withGameRecord,
+    withItemOrder,
 } from "@lockin/core/src/decision-log/decision-record";
 import { reviewGame } from "@lockin/core/src/decision-log/game-review";
 import {
@@ -34,6 +35,7 @@ import { fetchDdragonVersions, fetchItems } from "../data-freshness/ddragon";
  */
 
 const DECISIONS_PREFIX = "decisions/";
+const ITEM_ORDERS_PREFIX = "item-orders/";
 
 async function readOrNull<T>(name: string) {
     try {
@@ -125,7 +127,7 @@ export async function loadGameReview(gameId: number) {
  * `games/{gameId}`, written from match history a little after the game).
  * With `gameId`, only that game is checked. It also recomputes comparisons, so
  * records written by an older version, or while Data Dragon was unreachable,
- * are corrected. Without item data the stored comparisons stay.
+ * are corrected, and adds an item order the record missed. Without item data the stored comparisons stay.
  */
 export async function fillDecisionResults(gameId?: number) {
     const ids =
@@ -135,12 +137,23 @@ export async function fillDecisionResults(gameId?: number) {
                   .map(gameIdFromDecisionStoreName)
                   .filter((id): id is number => id !== null);
     const items = await loadItemBook();
+    const orders = new Set(await listStore(ITEM_ORDERS_PREFIX));
     for (const id of ids) {
         const record = await readDecision(id);
         if (!record) continue;
         const complete = record.win !== null && record.durationSec !== null;
         const game = complete ? null : await readGameRecord(id);
-        if (game || items)
-            await mergeAndWrite(withGameRecord(record, game), items);
+        const order =
+            !record.itemOrder && orders.has(itemOrderStoreName(id))
+                ? await readOrNull<unknown>(itemOrderStoreName(id))
+                : null;
+        if (game || items || order)
+            await mergeAndWrite(
+                withItemOrder(
+                    withGameRecord(record, game),
+                    isItemOrder(order) ? order : null,
+                ),
+                items,
+            );
     }
 }
