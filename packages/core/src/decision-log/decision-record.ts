@@ -1,6 +1,7 @@
 import { classifyQueue } from "../champ-select/queue";
 import { gameItemId } from "../coachless/items";
 import { type ItemBook, isBigItem, laterForms } from "../overlay/items";
+import { isExcluded } from "../overlay/next-items";
 import type { GameRecord } from "../pool-comfort/game-record";
 import type {
     DraftPrediction,
@@ -292,11 +293,33 @@ function compareRunes(rec: RunePageIds, act: RunePageIds) {
     return { match, compared };
 }
 
+/**
+ * The big items of a recommended path, as game item ids in build order. Builds
+ * saved before 5.3.0 can hold two items that exclude each other in the shop;
+ * only the one the Player built counts then, or the first when neither was.
+ */
+export function plannedItems(
+    itemPath: number[],
+    built: number[],
+    book?: ItemBook,
+) {
+    const path = [...new Set(itemPath.map(gameItemId))];
+    if (!book) return path;
+    const big = path.filter((id) => isBigItem(id, book));
+    const kept: number[] = [];
+    const builtFirst = [
+        ...big.filter((id) => built.includes(id)),
+        ...big.filter((id) => !built.includes(id)),
+    ];
+    for (const id of builtFirst) if (!isExcluded(id, kept, book)) kept.push(id);
+    return big.filter((id) => kept.includes(id));
+}
+
 /** Recommended versus built items, see `DecisionComparison`. */
 function compareItems(itemPath: number[], items: number[], book?: ItemBook) {
     const big = (id: number) => !book || isBigItem(id, book);
-    const path = [...new Set(itemPath.map(gameItemId))].filter(big);
     const built = [...new Set(items.map(gameItemId))].filter(big);
+    const path = plannedItems(itemPath, built, book);
     // An item that turned into another one (Manamune) still counts as built.
     const forms = (id: number) => laterForms(id, book ?? {});
     const isBuilt = (id: number) => {

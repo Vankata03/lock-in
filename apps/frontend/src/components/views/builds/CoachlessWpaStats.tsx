@@ -62,6 +62,12 @@ import {
     itemTraitsFromDdragon,
 } from "@lockin/core/src/coachless/enemy-fit";
 import { skippedSpells, spellFits } from "@lockin/core/src/coachless/spell-fit";
+import {
+    type DdragonItem,
+    type ItemBook,
+    itemBookFromDdragon,
+} from "@lockin/core/src/overlay/items";
+import { shopExclusions } from "@lockin/core/src/overlay/next-items";
 import { getTeamDamageDistribution } from "@lockin/core/src/damage-distribution/damage-distribution";
 import { cn } from "../../../utils/style";
 import { useLolClient } from "../../../contexts/LolClientContext";
@@ -100,6 +106,7 @@ const TIER_LABELS: Record<CoachlessTierPreset, string> = {
 type DdragonStatic = {
     itemTraits: Record<number, ItemTraits>;
     championTags: Record<string, string[]>;
+    book: ItemBook;
 };
 
 /** Item tags/descriptions and champion classes from Data Dragon, for enemy fit. */
@@ -111,7 +118,7 @@ async function fetchDdragonStatic(version: string): Promise<DdragonStatic> {
     ]);
     const itemTraits: Record<number, ItemTraits> = {};
     for (const [id, item] of Object.entries(
-        items.data as Record<string, { tags?: string[]; description?: string }>,
+        items.data as Record<string, DdragonItem & { description?: string }>,
     )) {
         itemTraits[Number(id)] = itemTraitsFromDdragon(item);
     }
@@ -121,7 +128,11 @@ async function fetchDdragonStatic(version: string): Promise<DdragonStatic> {
     )) {
         championTags[c.key] = c.tags;
     }
-    return { itemTraits, championTags };
+    return {
+        itemTraits,
+        championTags,
+        book: itemBookFromDdragon(items.data),
+    };
 }
 
 /** Item, keystone and summoner spell WPA from Coachless for the champion being viewed. Desktop only. */
@@ -385,7 +396,26 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
         ),
     );
 
-    /** One item per stage, the player's picks first, never the same item twice. */
+    const ddragon = createQuery(() => ({
+        queryKey: ["ddragon-static", dataset()?.version],
+        queryFn: () => fetchDdragonStatic(dataset()!.version),
+        staleTime: Infinity,
+        gcTime: Infinity,
+        get enabled() {
+            return dataset() !== undefined;
+        },
+    }));
+
+    /** Items the shop refuses together. No rule until Data Dragon has loaded. */
+    const excludes = createMemo(() => {
+        const book = ddragon.data?.book;
+        return book ? shopExclusions(book) : undefined;
+    });
+
+    /**
+     * One item per stage, the player's picks first, never the same item twice
+     * or two that exclude each other.
+     */
     const itemPath = createMemo(() =>
         recommendedItemPath(
             {
@@ -400,9 +430,17 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
                 first: path().first,
                 second: path().second,
             },
+            excludes(),
         ),
     );
-    const inBuildBefore = (stage: ItemStage) => itemsBefore(itemPath(), stage);
+    // Same rules as `recommendedItemPath`, so the star matches the summary.
+    const inBuildBefore = (stage: ItemStage) => {
+        const { first, second } = path();
+        const picks = [first, second].filter((id) => id !== undefined);
+        return new Set([...itemsBefore(itemPath(), stage), ...picks]);
+    };
+    const isBlocked = (stage: ItemStage, id: number) =>
+        !!excludes()?.(id, [...inBuildBefore(stage)]);
 
     const firstError = () =>
         patchQuery.error ??
@@ -440,16 +478,6 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
             .filter(Boolean)
             .join(", ");
     };
-
-    const ddragon = createQuery(() => ({
-        queryKey: ["ddragon-static", dataset()?.version],
-        queryFn: () => fetchDdragonStatic(dataset()!.version),
-        staleTime: Infinity,
-        gcTime: Infinity,
-        get enabled() {
-            return dataset() !== undefined;
-        },
-    }));
 
     const profile = createMemo(() => {
         const comp = enemyComp();
@@ -668,6 +696,7 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
                             isOwnPick={isOwnPick()}
                             itemPath={itemPath()}
                             itemBadges={itemBadges}
+                            excludes={excludes()}
                             skipSpells={skippedSpells(spellFit())}
                             runePage={
                                 runeTreesQuery.isPlaceholderData ||
@@ -775,6 +804,7 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
                         stale={stageQueries.first.isPlaceholderData}
                         subtitle={conditionText("first")}
                         takenIds={inBuildBefore("first")}
+                        isBlocked={(id) => isBlocked("first", id)}
                         lookup={item}
                         selectedId={path().first}
                         onSelect={(id) => choose("first", id)}
@@ -796,6 +826,7 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
                         stale={stageQueries.second.isPlaceholderData}
                         subtitle={conditionText("second")}
                         takenIds={inBuildBefore("second")}
+                        isBlocked={(id) => isBlocked("second", id)}
                         lookup={item}
                         selectedId={path().second}
                         onSelect={(id) => choose("second", id)}
@@ -808,6 +839,7 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
                         stale={stageQueries.third.isPlaceholderData}
                         subtitle={conditionText("third")}
                         takenIds={inBuildBefore("third")}
+                        isBlocked={(id) => isBlocked("third", id)}
                         lookup={item}
                     />
                     <WpaCard
@@ -817,6 +849,7 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
                         stale={stageQueries.late.isPlaceholderData}
                         subtitle={conditionText("late")}
                         takenIds={inBuildBefore("late")}
+                        isBlocked={(id) => isBlocked("late", id)}
                         lookup={item}
                     />
                 </div>
@@ -946,8 +979,10 @@ const WpaCard: Component<{
     selectedId?: number;
     /** Showing the previous pick's numbers while the new ones load. */
     stale?: boolean;
-    /** Items already earlier in the recommended build: listed last, never starred. */
+    /** Items already in the recommended build: listed last, never starred. */
     takenIds?: Set<number>;
+    /** Items the shop refuses next to that build: treated the same way. */
+    isBlocked?: (id: number) => boolean;
 }> = (props) => {
     const stats = () => props.stats ?? [];
     const [sortKey, setSortKey] = createSignal<SortKey>("wpa");
@@ -958,21 +993,20 @@ const WpaCard: Component<{
             patchChanged: false,
             displayConfidence: s.confidence,
         };
+    const isTaken = (id: number) =>
+        props.selectedId !== id &&
+        !!(props.takenIds?.has(id) || props.isBlocked?.(id));
     const rows = createMemo(() => {
         const key = sortKey();
         const sorted = [...stats()].sort((a, b) =>
             key === "wpa" ? b.wpa - a.wpa : b.occurrence - a.occurrence,
         );
-        const taken = (id: number) =>
-            props.takenIds?.has(id) && props.selectedId !== id;
         const ordered = reliableFirst(sorted);
         return [
-            ...ordered.filter((r) => !taken(r.id)),
-            ...ordered.filter((r) => taken(r.id)),
+            ...ordered.filter((r) => !isTaken(r.id)),
+            ...ordered.filter((r) => isTaken(r.id)),
         ];
     });
-    const isTaken = (id: number) =>
-        !!props.takenIds?.has(id) && props.selectedId !== id;
     const [expanded, setExpanded] = createSignal(false);
     const visible = () =>
         expanded() ? rows() : rows().slice(0, ROWS_COLLAPSED);
@@ -1115,9 +1149,19 @@ const WpaCard: Component<{
                                                 <Show when={isTaken(s.id)}>
                                                     <span
                                                         class="font-body rounded-full bg-neutral-700/60 text-neutral-300 px-1.5 text-[11px] leading-4"
-                                                        title="Already earlier in the recommended build"
+                                                        title={
+                                                            props.takenIds?.has(
+                                                                s.id,
+                                                            )
+                                                                ? "Already in the recommended build"
+                                                                : "The shop does not sell this together with an item in the build"
+                                                        }
                                                     >
-                                                        In build
+                                                        {props.takenIds?.has(
+                                                            s.id,
+                                                        )
+                                                            ? "In build"
+                                                            : "Excluded"}
                                                     </span>
                                                 </Show>
                                                 <For each={badges(s.id)}>

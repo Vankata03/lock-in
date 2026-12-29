@@ -1,4 +1,6 @@
 import { describe, expect, test } from "bun:test";
+import { itemBookFromDdragon } from "../overlay/items";
+import { shopExclusions } from "../overlay/next-items";
 import { Role } from "../models/Role";
 import {
     FLASH,
@@ -234,6 +236,61 @@ describe("recommendedItemPath", () => {
             { second: IE },
         );
         expect(path.second).toEqual({ stat: g(IE, 1.9), chosen: true });
+    });
+
+    describe("items the shop refuses together", () => {
+        const DOMINIK = 3036;
+        const MORTAL = 3033;
+        const lastWhisper = { gold: { total: 3000 }, from: ["3035"] };
+        const excludes = shopExclusions(
+            itemBookFromDdragon({
+                [DOMINIK]: lastWhisper,
+                [MORTAL]: lastWhisper,
+                [IE]: { gold: { total: 3500 } },
+            }),
+        );
+        const second = [g(MORTAL, 1.8), g(DOMINIK, 1.3), g(IE, 1)];
+        const third = [g(MORTAL, 0.7), g(DOMINIK, 0.6), g(IE, 0.2)];
+
+        test("are never both recommended", () => {
+            const path = recommendedItemPath({ second, third }, {}, excludes);
+            expect(itemPathIds(path)).toEqual([MORTAL, IE]);
+        });
+
+        test("an earlier stage gives way to the player's pick", () => {
+            const path = recommendedItemPath(
+                { first: second, second },
+                { second: DOMINIK },
+                excludes,
+            );
+            expect(itemPathIds(path)).toEqual([IE, DOMINIK]);
+        });
+
+        test("the item set offers the other one only as a swap for it", () => {
+            const items = {
+                starter: [],
+                first: [],
+                boots: [],
+                second,
+                third: [g(IE, 0.7), g(DOMINIK, 0.6)],
+                late: [g(DOMINIK, 2), g(KRAKEN, 1)],
+            };
+            const ids = (stage: string, all: ItemWpaByStage) =>
+                buildItemSet(
+                    {
+                        path: recommendedItemPath(all, {}, excludes),
+                        items: all,
+                        excludes,
+                    },
+                    { championId: 1, championName: "X", patchLabel: "1" },
+                )
+                    .blocks.find((b) => b.type.startsWith(stage))
+                    ?.items.map((i) => Number(i.id));
+            expect(ids("2nd", items)).toEqual([DOMINIK]);
+            const close = { ...items, second: [g(MORTAL, 2), g(DOMINIK, 1)] };
+            expect(ids("3rd", close)).toBeUndefined();
+            expect(ids("4th+", close)).toEqual([KRAKEN]);
+        });
     });
 
     test("skips low-sample items when a reliable one is left", () => {

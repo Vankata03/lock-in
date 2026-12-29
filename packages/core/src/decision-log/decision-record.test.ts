@@ -5,6 +5,7 @@ import {
     EogStatsInput,
     buildDecisionRecord,
     compareDecision,
+    plannedItems,
     decisionStoreName,
     eogRunePage,
     findEogPlayer,
@@ -16,7 +17,7 @@ import {
 } from "./decision-record";
 import type { LockInSnapshot } from "../snapshot/lockin-snapshot";
 import type { RuneSlot } from "../coachless/runes";
-import type { ItemBook } from "../overlay/items";
+import { type ItemBook, itemBookFromDdragon } from "../overlay/items";
 import type { GameRecord } from "../pool-comfort/game-record";
 
 // Hand-written fixture; the real eog-stats-block shape needs a live check.
@@ -366,6 +367,30 @@ describe("prediction", () => {
             record: { prediction },
             changed: true,
         });
+    });
+});
+
+describe("plannedItems", () => {
+    const DOMINIK = 3036;
+    const MORTAL = 3033;
+    const penetration = { gold: { total: 3000 }, from: ["3035"] };
+    const shop = itemBookFromDdragon({
+        [DOMINIK]: penetration,
+        [MORTAL]: penetration,
+        3031: { gold: { total: 3500 } },
+    });
+    const path = [3031, DOMINIK, MORTAL];
+
+    test("keeps one of two items that exclude each other, the built one first", () => {
+        expect(plannedItems(path, [], shop)).toEqual([3031, DOMINIK]);
+        expect(plannedItems(path, [MORTAL], shop)).toEqual([3031, MORTAL]);
+    });
+
+    test("an alternative the build did not name is still a difference", () => {
+        expect(plannedItems([3031, MORTAL], [DOMINIK], shop)).toEqual([
+            3031,
+            MORTAL,
+        ]);
     });
 });
 

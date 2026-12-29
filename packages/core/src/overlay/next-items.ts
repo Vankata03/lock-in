@@ -71,6 +71,12 @@ export function isExcluded(id: number, inventory: number[], book: ItemBook) {
     );
 }
 
+/** `isExcluded` for Coachless item ids, as `recommendedItemPath` needs it. */
+export function shopExclusions(book: ItemBook) {
+    return (id: number, others: number[]) =>
+        isExcluded(gameItemId(id), others.map(gameItemId), book);
+}
+
 /**
  * Gold still needed for `id`, crediting held items from `pool` (consumed as
  * they are credited). An item held outright costs 0; otherwise its combine

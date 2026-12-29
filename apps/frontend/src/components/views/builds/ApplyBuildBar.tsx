@@ -10,6 +10,7 @@ import { Role } from "@lockin/core/src/models/Role";
 import {
     PathPick,
     PathStage,
+    type Excludes,
     buildItemSet,
     chooseSummonerSpells,
     itemPathIds,
@@ -68,6 +69,8 @@ export const ApplyBuildBar: Component<{
     itemPath: Partial<Record<PathStage, PathPick>>;
     /** Summoner spells that do not suit the enemy team, see `spellFits`. */
     skipSpells?: ReadonlySet<number>;
+    /** Items the shop refuses together, kept out of the item set's swaps. */
+    excludes?: Excludes;
     /** Enemy Fit labels for an item, written into the item set's titles. */
     itemBadges?: (id: number) => readonly string[];
 }> = (props) => {
@@ -143,6 +146,7 @@ export const ApplyBuildBar: Component<{
                 path: props.itemPath,
                 items: props.data.items,
                 badges: props.itemBadges,
+                excludes: props.excludes,
             },
             {
                 championId: Number(props.championKey),

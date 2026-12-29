@@ -2,7 +2,7 @@ import { gameItemId } from "../coachless/items";
 import type { BuildWpa, Confidence, RankedWpa } from "../coachless/wpa";
 import { type ItemBook, isBigItem } from "../overlay/items";
 import { isExcluded } from "../overlay/next-items";
-import type { DecisionRecord } from "./decision-record";
+import { type DecisionRecord, plannedItems } from "./decision-record";
 
 /*
  * The post-game card: what the Player built next to what WPA rated best. WPA
@@ -157,7 +157,7 @@ export function reviewGame(
     const { recommended, actual, comparison, itemOrder } = record;
     if (!recommended || !actual || !comparison) return null;
     const big = (id: number) => isBigItem(id, book);
-    const path = [...new Set(recommended.itemPath.map(gameItemId))].filter(big);
+    const path = plannedItems(recommended.itemPath, actual.items, book);
     const missed = new Set(comparison.recommendedNotBuilt);
     const ordered = !!itemOrder?.items.length;
     return {

@@ -61,6 +61,14 @@ export function orderSpellsKeepingFlash(
     return current[1] === FLASH ? [other, FLASH] : [FLASH, other];
 }
 
+/**
+ * Whether the shop refuses item `id` next to one of `others`, for example
+ * Mortal Reminder next to Lord Dominik's Regards. See `shopExclusions`.
+ */
+export type Excludes = (id: number, others: number[]) => boolean;
+
+const NO_EXCLUSIONS: Excludes = () => false;
+
 /** Item ids of a recommended item path, in buy order. */
 export function itemPathIds(
     path: Partial<Record<PathStage, PathPick>>,
@@ -160,6 +168,7 @@ function swapsFor(
  *   order as the items: `2nd alt +0.40 / +0.10 vs AP`.
  * - The 4th+ stage has no pick in the build, so its row lists the best
  *   items with a positive WPA.
+ * No swap is an item the shop refuses next to the rest of the build.
  * Titles stay within `MAX_TITLE` characters; a row drops its last swap
  * rather than run longer.
  */
@@ -169,10 +178,12 @@ export function buildItemSet(
         items: ItemWpaByStage;
         /** Enemy Fit labels for an item; none when the enemy is unknown. */
         badges?: (id: number) => readonly string[];
+        excludes?: Excludes;
     },
     opts: { championId: number; championName: string; patchLabel: string },
 ): LcuItemSet {
     const badges = build.badges ?? (() => []);
+    const excludes = build.excludes ?? NO_EXCLUSIONS;
     const pathIds = itemPathIds(build.path);
     const taken = new Set(pathIds);
 
@@ -188,9 +199,12 @@ export function buildItemSet(
 
     for (const stage of SWAP_STAGES) {
         const late = stage === "late";
+        const pick = late ? undefined : build.path[stage]?.stat;
+        // A swap replaces this stage's pick, so only the others count.
+        const rest = pathIds.filter((id) => id !== pick?.id);
         let list = swapsFor(
-            build.items[stage] ?? [],
-            late ? undefined : build.path[stage]?.stat,
+            (build.items[stage] ?? []).filter((s) => !excludes(s.id, rest)),
+            pick,
             taken,
             badges,
             late ? LATE_ITEMS : SWAPS_PER_STAGE,
@@ -272,13 +286,17 @@ export type PathPick = { stat: RankedWpa; chosen: boolean };
  * otherwise the best item by `pickBest` that is not already earlier in the
  * build. Stages the player has not picked are rated without the earlier
  * choice, so the same item often tops several stages; a build can't hold
- * the same item twice.
+ * the same item twice. Nor can it hold two items that exclude each other, so
+ * an item is also skipped when `excludes` rules it out next to an earlier
+ * item or next to one of the player's picks.
  */
 export function recommendedItemPath(
     items: Partial<Record<ItemStage, RankedWpa[] | undefined>>,
     chosen: Partial<Record<ItemStage, number | undefined>>,
+    excludes: Excludes = NO_EXCLUSIONS,
 ): Partial<Record<PathStage, PathPick>> {
     const taken = new Set<number>();
+    const picks = Object.values(chosen).filter((id) => id !== undefined);
     const result: Partial<Record<PathStage, PathPick>> = {};
     for (const stage of PATH_STAGES) {
         const stats = items[stage];
@@ -291,7 +309,13 @@ export function recommendedItemPath(
         const pick: PathPick | undefined = mine
             ? { stat: mine, chosen: true }
             : (() => {
-                  const best = pickBest(stats.filter((s) => !taken.has(s.id)));
+                  const others = [...taken, ...picks];
+                  const best = pickBest(
+                      stats.filter(
+                          (s) =>
+                              !others.includes(s.id) && !excludes(s.id, others),
+                      ),
+                  );
                   return best && { stat: best.stat, chosen: false };
               })();
         if (!pick) continue;
