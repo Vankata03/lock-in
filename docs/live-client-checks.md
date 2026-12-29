@@ -102,5 +102,6 @@ The owner played Mayhem with the app and reported on 2026-12-29 that it works. T
 - [ ] Stats keys `WIN`/`LOSE`, `PERK0`–`PERK5`, `PERK_PRIMARY_STYLE`, `PERK_SUB_STYLE`, `STAT_PERK_0`–`STAT_PERK_2`; team `isWinningTeam`/`isPlayerTeam`; `gameType`, `queueId`, `gameMode`; `gameLength` in seconds.
 - [ ] The gameflow session still holds the game's `gameData` at `EndOfGame`.
 - [ ] With the overlay on, `item-orders/{gameId}` lists the Player's big items in the order they were finished, an undone purchase is missing from it, and `decisions/{gameId}` holds the same list as `itemOrder`.
+- [ ] After a game with the overlay on, My games opens with that game's card, the item order matches, and each cost names an item that could have been bought.
 - [x] `decisions/{gameId}` is written once per game. Seen in the owner's store on 2026-12-29 (115 records).
 - [x] After a champion select in which all ten picks were locked in, `snapshots/{gameId}` and `decisions/{gameId}` hold a `prediction` with the win chance by game length.

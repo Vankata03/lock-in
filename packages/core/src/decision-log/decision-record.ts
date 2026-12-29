@@ -12,8 +12,8 @@ import type { ItemOrder } from "./item-order";
  * The decision log: one record per game of the Player, `decisions/{gameId}`
  * in the local store. It holds what Build Advice recommended at lock-in (from
  * the lock-in snapshot) next to what the Player actually ended the game with
- * (from `lol-end-of-game/v1/eog-stats-block`), plus a plain comparison. Raw
- * data only: nothing reads it back into the UI.
+ * (from `lol-end-of-game/v1/eog-stats-block`), plus a plain comparison. The
+ * post-game card (`game-review.ts`) reads it.
  *
  * It also keeps the draft score's prediction (win chance overall and by game
  * length), so it can be checked against the result and duration later.

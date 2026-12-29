@@ -377,6 +377,88 @@ function gameRecords() {
     });
 }
 
+const LATEST_GAME_ID = 7_000_000_039;
+
+/**
+ * The post-game card's data: the latest sample game has an item order, the
+ * one before it none, and older games have no decision record.
+ */
+function decision(gameId: number) {
+    if (gameId < LATEST_GAME_ID - 1) return null;
+    const runePage = {
+        keystone: 8008,
+        primaryStyleId: 8000,
+        subStyleId: 8300,
+        perkIds: [8008, 9111, 9104, 8017, 8304, 8345],
+        statPerkIds: [null, null, null],
+    };
+    return {
+        version: 1,
+        gameId,
+        recordedAt: Date.now(),
+        queueId: 420,
+        championKey: "222",
+        win: true,
+        durationSec: 1900,
+        snapshotFound: true,
+        recommended: {
+            runePage,
+            spells: [1, 4],
+            itemPath: [1055, 3097, 3006, 3033, 3031],
+            coachlessPatch: "16.23",
+        },
+        actual: {
+            items: [3095, 3006, 3031, 3036],
+            trinket: 3363,
+            spells: [6, 4],
+            runePage,
+        },
+        comparison: {
+            itemsInBoth: [3095, 3031],
+            recommendedNotBuilt: [3033],
+            builtNotRecommended: [3036],
+            keystoneMatch: true,
+            runesMatch: 6,
+            runesCompared: 9,
+            spellsMatch: false,
+        },
+        ...(gameId === LATEST_GAME_ID && {
+            itemOrder: {
+                complete: true,
+                items: [
+                    { id: 3095, time: 702 },
+                    { id: 3031, time: 1185 },
+                    { id: 3036, time: 1640 },
+                ],
+            },
+        }),
+    };
+}
+
+function decisionSnapshot(gameId: number) {
+    const base = snapshot();
+    return {
+        ...base,
+        gameId,
+        championKey: "222",
+        role: 3,
+        coachlessPatch: "16.23",
+        buildWpa: {
+            ...base.buildWpa,
+            items: {
+                starter: [ranked(1055, 1.02, 36_500)],
+                first: [ranked(3097, 0.51, 52_500), ranked(3031, -0.3, 21_000)],
+                boots: [ranked(3006, -0.01, 76_700)],
+                second: [ranked(3033, 1.79, 1_500), ranked(3031, 0.4, 44_000)],
+                third: [ranked(3033, 0.63, 12_400), ranked(3036, 0.29, 67_700)],
+                late: [],
+            },
+            keystones: [ranked(8008, 0.6, 50_000)],
+            summonerSpells: [ranked(1, 0.49, 30_000), ranked(6, 0.29, 41_000)],
+        },
+    };
+}
+
 function liveGame() {
     const champs = [
         "Garen",
@@ -580,6 +662,10 @@ function handle(cmd: string, args: Record<string, unknown>) {
         case "local_store_read": {
             const name = String(args.name);
             if (name === `snapshots/${GAME_ID}`) return snapshot();
+            const [folder, id] = name.split("/");
+            if (folder === "decisions") return decision(Number(id));
+            if (folder === "snapshots" && Number(id) >= LATEST_GAME_ID - 1)
+                return decisionSnapshot(Number(id));
             return (
                 gameRecords().find((r) => `games/${r.gameId}` === name) ?? null
             );

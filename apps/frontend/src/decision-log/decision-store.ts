@@ -9,6 +9,7 @@ import {
     mergeDecisionRecords,
     withGameRecord,
 } from "@lockin/core/src/decision-log/decision-record";
+import { reviewGame } from "@lockin/core/src/decision-log/game-review";
 import {
     isItemOrder,
     itemOrderStoreName,
@@ -28,8 +29,8 @@ import { fetchDdragonVersions, fetchItems } from "../data-freshness/ddragon";
 
 /*
  * The decision log on disk: `decisions/{gameId}` in the local store, one
- * `DecisionRecord` per game (see `packages/core/src/decision-log`). Raw data
- * only; nothing in the app reads it. Desktop only.
+ * `DecisionRecord` per game (see `packages/core/src/decision-log`). The
+ * post-game card in My games reads it. Desktop only.
  */
 
 const DECISIONS_PREFIX = "decisions/";
@@ -101,6 +102,22 @@ export async function recordDecision(
     });
     if (!built) return null;
     return await mergeAndWrite(withGameRecord(built, game), items);
+}
+
+/**
+ * The post-game review of one game, with the patch its WPA comes from. Null
+ * when the game has no recommended build. Throws without item data.
+ */
+export async function loadGameReview(gameId: number) {
+    const [record, snapshot, items] = await Promise.all([
+        readDecision(gameId),
+        readOrNull<LockInSnapshot>(lockInSnapshotStoreName(gameId)),
+        loadItemBook(),
+    ]);
+    if (!record) return null;
+    if (!items) throw new Error("Item data is unavailable");
+    const review = reviewGame(record, snapshot?.buildWpa, items);
+    return review && { review, patch: snapshot?.coachlessPatch ?? null };
 }
 
 /**

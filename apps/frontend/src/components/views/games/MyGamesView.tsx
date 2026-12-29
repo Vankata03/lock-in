@@ -20,6 +20,7 @@ import { cn } from "../../../utils/style";
 import { ButtonGroup } from "../../common/ButtonGroup";
 import { Button } from "../../common/Button";
 import { ChampionIcon } from "../../icons/ChampionIcon";
+import { PostGameCard } from "./PostGameCard";
 import { TrendChart } from "./TrendChart";
 
 const percent = (v: number) => `${Math.round(v * 100)}%`;
@@ -42,7 +43,8 @@ const AVERAGES: {
 ];
 
 /**
- * The Player's own stored Summoner's Rift games: one Focus Goal, how the
+ * The Player's own stored Summoner's Rift games: the latest game next to its
+ * recommended build, one Focus Goal, how the
  * latest games compare with earlier ones, trends, and averages per champion.
  */
 export const MyGamesView: Component = () => {
@@ -82,6 +84,7 @@ export const MyGamesView: Component = () => {
                 }
             >
                 <div class="max-w-[100rem] space-y-3">
+                    <PostGameCard championName={nameOf} />
                     <GoalCard />
 
                     <div class="flex flex-wrap items-baseline justify-between gap-2 pt-2">
