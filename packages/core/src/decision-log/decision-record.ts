@@ -1,12 +1,12 @@
 import { classifyQueue } from "../champ-select/queue";
 import { gameItemId } from "../coachless/items";
-import { type ItemBook, isBigItem } from "../overlay/items";
-import { upgradesOf } from "../overlay/next-items";
+import { type ItemBook, isBigItem, laterForms } from "../overlay/items";
 import type { GameRecord } from "../pool-comfort/game-record";
 import type {
     DraftPrediction,
     LockInSnapshot,
 } from "../snapshot/lockin-snapshot";
+import type { ItemOrder } from "./item-order";
 
 /*
  * The decision log: one record per game of the Player, `decisions/{gameId}`
@@ -127,6 +127,8 @@ export type DecisionRecord = {
     comparison: DecisionComparison | null;
     /** From the snapshot. Missing when it had none, as in older records. */
     prediction?: DraftPrediction;
+    /** The Player's big items in the order finished, when the overlay ran. */
+    itemOrder?: Pick<ItemOrder, "complete" | "items">;
 };
 
 export function decisionStoreName(gameId: number) {
@@ -296,8 +298,7 @@ function compareItems(itemPath: number[], items: number[], book?: ItemBook) {
     const path = [...new Set(itemPath.map(gameItemId))].filter(big);
     const built = [...new Set(items.map(gameItemId))].filter(big);
     // An item that turned into another one (Manamune) still counts as built.
-    const forms = (id: number) =>
-        new Set([id, ...(book ? upgradesOf(id, book) : [])]);
+    const forms = (id: number) => laterForms(id, book ?? {});
     const isBuilt = (id: number) => {
         const f = forms(id);
         return built.some((b) => f.has(b));
@@ -383,6 +384,7 @@ export type BuildDecisionInput = {
     queue?: QueueContext;
     /** Item data for the comparison, see `compareDecision`. */
     items?: ItemBook;
+    itemOrder?: ItemOrder | null;
     now: number;
 };
 
@@ -397,6 +399,7 @@ export function buildDecisionRecord({
     snapshot,
     queue,
     items,
+    itemOrder,
     now,
 }: BuildDecisionInput): DecisionRecord | null {
     if (!eog || !isNum(eog.gameId) || eog.gameId <= 0) return null;
@@ -429,6 +432,14 @@ export function buildDecisionRecord({
         actual,
         comparison: compareDecision(recommended, actual, items),
         ...(usable?.prediction ? { prediction: usable.prediction } : {}),
+        ...(itemOrder?.gameId === eog.gameId
+            ? {
+                  itemOrder: {
+                      complete: itemOrder.complete,
+                      items: itemOrder.items,
+                  },
+              }
+            : {}),
     };
 }
 
@@ -465,6 +476,7 @@ export function mergeDecisionRecords(
     const recommended = incoming.recommended ?? existing.recommended;
     const actual = incoming.actual ?? existing.actual;
     const prediction = incoming.prediction ?? existing.prediction;
+    const itemOrder = incoming.itemOrder ?? existing.itemOrder;
     const record: DecisionRecord = {
         version: DECISION_RECORD_VERSION,
         gameId: existing.gameId,
@@ -478,6 +490,7 @@ export function mergeDecisionRecords(
         actual,
         comparison: compareDecision(recommended, actual, items),
         ...(prediction ? { prediction } : {}),
+        ...(itemOrder ? { itemOrder } : {}),
     };
     return {
         record,

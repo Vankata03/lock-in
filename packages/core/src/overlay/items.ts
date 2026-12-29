@@ -10,6 +10,8 @@ export type DdragonItem = {
     from?: string[];
     /** Item ids this builds into, as strings. */
     into?: string[];
+    /** The item this one turns from, e.g. Manamune for Muramana. */
+    specialRecipe?: number;
     gold?: { base?: number; total?: number; purchasable?: boolean };
     /** Map availability by map id ("11" is Summoner's Rift). */
     maps?: Record<string, boolean>;
@@ -22,6 +24,8 @@ export type ItemInfo = {
     tags: string[];
     from: number[];
     into: number[];
+    /** Items this turns into without a purchase, e.g. Muramana. */
+    transformsInto?: number[];
     gold: { base: number; total: number };
     purchasable: boolean;
 };
@@ -51,6 +55,14 @@ export function itemBookFromDdragon(
             },
             purchasable: item.gold?.purchasable ?? true,
         };
+    }
+    for (const [key, item] of Object.entries(data)) {
+        const source = item.specialRecipe && book[item.specialRecipe];
+        if (source)
+            source.transformsInto = [
+                ...(source.transformsInto ?? []),
+                Number(key),
+            ];
     }
     return book;
 }
@@ -89,6 +101,20 @@ export function isBigItem(id: number, book: ItemBook) {
     const item = book[id];
     if (!item) return true;
     return !isBoots(item) && item.gold.total >= COMPLETED_ITEM_MIN_GOLD;
+}
+
+/** `id` and everything it can become, by purchase or by transforming. */
+export function laterForms(id: number, book: ItemBook, seen = new Set([id])) {
+    const item = book[id];
+    for (const next of [
+        ...(item?.into ?? []),
+        ...(item?.transformsInto ?? []),
+    ]) {
+        if (seen.has(next)) continue;
+        seen.add(next);
+        laterForms(next, book, seen);
+    }
+    return seen;
 }
 
 export function isBoots(item: ItemInfo | undefined) {

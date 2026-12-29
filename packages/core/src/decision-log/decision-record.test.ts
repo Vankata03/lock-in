@@ -280,7 +280,7 @@ describe("compareDecision with item data", () => {
         3006: item(3006, 1100, { tags: ["Boots"] }),
         3031: item(3031, 3500),
         3095: item(3095, 3200),
-        3004: item(3004, 2900, { into: [3042] }),
+        3004: item(3004, 2900, { transformsInto: [3042] }),
         3042: item(3042, 2900),
     };
     const compare = (itemPath: number[], items: number[]) =>
@@ -366,6 +366,27 @@ describe("prediction", () => {
             record: { prediction },
             changed: true,
         });
+    });
+});
+
+describe("item order", () => {
+    const itemOrder = {
+        version: 1 as const,
+        gameId: 7412345678,
+        complete: true,
+        items: [{ id: 6672, time: 700 }],
+    };
+    const stored = { complete: true, items: itemOrder.items };
+
+    test("is copied for the same game only and survives a merge", () => {
+        const withIt = build({ itemOrder })!;
+        expect(withIt.itemOrder).toEqual(stored);
+        expect(
+            build({ itemOrder: { ...itemOrder, gameId: 1 } }),
+        ).not.toHaveProperty("itemOrder");
+        expect(mergeDecisionRecords(withIt, build()!).record.itemOrder).toEqual(
+            stored,
+        );
     });
 });
 

@@ -10,6 +10,10 @@ import {
     withGameRecord,
 } from "@lockin/core/src/decision-log/decision-record";
 import {
+    isItemOrder,
+    itemOrderStoreName,
+} from "@lockin/core/src/decision-log/item-order";
+import {
     gameStoreName,
     isGameRecord,
 } from "@lockin/core/src/pool-comfort/game-record";
@@ -77,11 +81,12 @@ export async function recordDecision(
     queue: QueueContext | undefined,
 ) {
     if (typeof eog?.gameId !== "number") return null;
-    const [summoner, snapshot, game, items] = await Promise.all([
+    const [summoner, snapshot, game, items, itemOrder] = await Promise.all([
         getCurrentSummoner().catch(() => null),
         readOrNull<LockInSnapshot>(lockInSnapshotStoreName(eog.gameId)),
         readGameRecord(eog.gameId),
         loadItemBook(),
+        readOrNull<unknown>(itemOrderStoreName(eog.gameId)),
     ]);
     const built = buildDecisionRecord({
         eog,
@@ -91,6 +96,7 @@ export async function recordDecision(
         snapshot,
         queue,
         items,
+        itemOrder: isItemOrder(itemOrder) ? itemOrder : null,
         now: Date.now(),
     });
     if (!built) return null;

@@ -25,6 +25,7 @@ import {
     itemFitLabels,
     normalizeChampionName,
 } from "@lockin/core/src/overlay/enemy-fit-items";
+import { inventoryIds } from "@lockin/core/src/overlay/items";
 import {
     NextItemOption,
     nextItemOptions,
@@ -40,6 +41,7 @@ import type { LiveAllGameData } from "@lockin/core/src/client/live-client";
 import type { OverlayPanelMode } from "@lockin/core/src/models/user/Config";
 import { getAllGameData } from "../api/live-client-api";
 import { Lead } from "../components/common/Lead";
+import { createItemOrderRecorder } from "./item-order-recorder";
 import { AugmentTiers } from "./AugmentTiers";
 import {
     fetchGameData,
@@ -229,6 +231,23 @@ export const OverlayApp: Component = () => {
         () => game() !== null || undefined,
         loadCurrentSnapshot,
     );
+    // Own finished items, for the decision log. Only games with a snapshot,
+    // because without a recommended build there is nothing to compare.
+    const recordItemOrder = createItemOrderRecorder();
+    createEffect(() => {
+        const g = game();
+        const self = g && findSelf(g);
+        const book = gameData()?.items;
+        const gameId = snapshot()?.gameId;
+        if (!self || !g.gameData || !book || !gameId) return;
+        recordItemOrder(
+            gameId,
+            inventoryIds(self.items),
+            Math.round(g.gameData.gameTime),
+            book,
+        );
+    });
+
     const nextItems = createMemo(() => {
         const g = game();
         const self = g && findSelf(g);
