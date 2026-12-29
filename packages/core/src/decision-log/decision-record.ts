@@ -1,4 +1,7 @@
 import { classifyQueue } from "../champ-select/queue";
+import { gameItemId } from "../coachless/items";
+import { type ItemBook, isBigItem } from "../overlay/items";
+import { upgradesOf } from "../overlay/next-items";
 import type { GameRecord } from "../pool-comfort/game-record";
 import type {
     DraftPrediction,
@@ -88,6 +91,11 @@ export type DecisionActual = {
     runePage: RunePageIds | null;
 };
 
+/**
+ * Item lists hold the game's item ids, not Coachless ids, and only big items
+ * when item data was available: starting items are sold and components are
+ * leftovers, so neither says whether the Player followed the build.
+ */
 export type DecisionComparison = {
     itemsInBoth: number[];
     recommendedNotBuilt: number[];
@@ -282,23 +290,43 @@ function compareRunes(rec: RunePageIds, act: RunePageIds) {
     return { match, compared };
 }
 
-/** Recommended versus actual, or null when either side is missing. */
+/** Recommended versus built items, see `DecisionComparison`. */
+function compareItems(itemPath: number[], items: number[], book?: ItemBook) {
+    const big = (id: number) => !book || isBigItem(id, book);
+    const path = [...new Set(itemPath.map(gameItemId))].filter(big);
+    const built = [...new Set(items.map(gameItemId))].filter(big);
+    // An item that turned into another one (Manamune) still counts as built.
+    const forms = (id: number) =>
+        new Set([id, ...(book ? upgradesOf(id, book) : [])]);
+    const isBuilt = (id: number) => {
+        const f = forms(id);
+        return built.some((b) => f.has(b));
+    };
+    const planned = new Set(path.flatMap((id) => [...forms(id)]));
+    return {
+        itemsInBoth: path.filter(isBuilt),
+        recommendedNotBuilt: path.filter((id) => !isBuilt(id)),
+        builtNotRecommended: built.filter((id) => !planned.has(id)),
+    };
+}
+
+/**
+ * Recommended versus actual, or null when either side is missing. Without
+ * `book` every item is compared, not only the big ones.
+ */
 export function compareDecision(
     recommended: DecisionRecommended | null,
     actual: DecisionActual | null,
+    book?: ItemBook,
 ): DecisionComparison | null {
     if (!recommended || !actual) return null;
-    const built = new Set(actual.items);
-    const path = new Set(recommended.itemPath);
     const rec = recommended.runePage;
     const act = actual.runePage;
     const runes = rec && act ? compareRunes(rec, act) : null;
     const rs = recommended.spells;
     const as = actual.spells;
     return {
-        itemsInBoth: [...path].filter((id) => built.has(id)),
-        recommendedNotBuilt: [...path].filter((id) => !built.has(id)),
-        builtNotRecommended: [...built].filter((id) => !path.has(id)),
+        ...compareItems(recommended.itemPath, actual.items, book),
         keystoneMatch:
             rec?.keystone && act?.keystone
                 ? rec.keystone === act.keystone
@@ -353,6 +381,8 @@ export type BuildDecisionInput = {
     player?: EogPlayerIdentity;
     snapshot: LockInSnapshot | null;
     queue?: QueueContext;
+    /** Item data for the comparison, see `compareDecision`. */
+    items?: ItemBook;
     now: number;
 };
 
@@ -366,6 +396,7 @@ export function buildDecisionRecord({
     player,
     snapshot,
     queue,
+    items,
     now,
 }: BuildDecisionInput): DecisionRecord | null {
     if (!eog || !isNum(eog.gameId) || eog.gameId <= 0) return null;
@@ -396,7 +427,7 @@ export function buildDecisionRecord({
         snapshotFound: !!usable,
         recommended,
         actual,
-        comparison: compareDecision(recommended, actual),
+        comparison: compareDecision(recommended, actual, items),
         ...(usable?.prediction ? { prediction: usable.prediction } : {}),
     };
 }
@@ -427,6 +458,7 @@ export function withGameRecord(
 export function mergeDecisionRecords(
     existing: DecisionRecord | null,
     incoming: DecisionRecord,
+    items?: ItemBook,
 ) {
     if (!existing || existing.gameId !== incoming.gameId)
         return { record: incoming, changed: true };
@@ -444,7 +476,7 @@ export function mergeDecisionRecords(
         snapshotFound: incoming.snapshotFound || existing.snapshotFound,
         recommended,
         actual,
-        comparison: compareDecision(recommended, actual),
+        comparison: compareDecision(recommended, actual, items),
         ...(prediction ? { prediction } : {}),
     };
     return {

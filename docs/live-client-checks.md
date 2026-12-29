@@ -47,12 +47,12 @@ The client-data features were built and tested against hand-written fixtures onl
 
 - [ ] The overlay opens on `InProgress` and closes on `EndOfGame`, without taking focus from the game.
 - [ ] The overlay covers the client area of `RiotWindowClass` in borderless and windowed mode, at the display's scale factor.
-- [ ] Holding Tab shows the gold panel and the game still opens its scoreboard.
+- [x] Holding Tab shows the gold panel and the game still opens its scoreboard.
 - [ ] On red side the Player's team total sits on the right, matching the scoreboard, and the arrows point at the side that is ahead.
 - [ ] With Tab held, a panel under the cursor can be dragged and resized with the wheel; clicking it does not take focus from the game.
 - [ ] With Tab held, a right click, middle click or Ctrl + wheel over a panel opens no browser menu, does not scroll and does not zoom.
 - [ ] Mouse clicks pass through the overlay everywhere else, and everywhere when Tab is not held.
-- [ ] The gold totals sit above the dragon emblem and each pill at the top of its row, clear of items and spells, at the Player's HUD scale.
+- [x] The gold totals sit above the dragon emblem and each pill at the top of its row, clear of items and spells, at the Player's HUD scale.
 - [ ] Dragging the scoreboard with Tab held works through the gold numbers, and the numbers follow it.
 - [ ] Releasing Tab hides the gold numbers and the panels set to "While Tab is held" at once.
 - [ ] After "Reset positions", the stats sit below the frame rate and ping, the next items at the top left, and the timers above the teammates' portraits, clear of the dead enemies that appear over them.
@@ -83,6 +83,8 @@ Checked by the owner in live games (reported 2026-12-23).
 
 ## ARAM: Mayhem (ADR 0005)
 
+The owner played Mayhem with the app and reported on 2026-12-29 that it works. The points below were not confirmed one by one.
+
 - [ ] A Mayhem champion select reports queue 2400 (or 2401, 2403, 2405) and opens the ARAM view on Mayhem.
 - [ ] `benchChampions` holds `{championId, isPriority}` entries, and the Player's `championId` changes after a swap or reroll. The field name comes from recordings in which the bench was empty.
 - [ ] `lol-lobby-team-builder/champ-select/v1/subset-champion-list` returns the champion cards while they are open.
@@ -99,5 +101,5 @@ Checked by the owner in live games (reported 2026-12-23).
 - [ ] `lol-end-of-game/v1/eog-stats-block`: `localPlayer` and team `players` with `puuid`, `summonerId`, `items` (6 slots plus trinket), `spell1Id`, `spell2Id`.
 - [ ] Stats keys `WIN`/`LOSE`, `PERK0`–`PERK5`, `PERK_PRIMARY_STYLE`, `PERK_SUB_STYLE`, `STAT_PERK_0`–`STAT_PERK_2`; team `isWinningTeam`/`isPlayerTeam`; `gameType`, `queueId`, `gameMode`; `gameLength` in seconds.
 - [ ] The gameflow session still holds the game's `gameData` at `EndOfGame`.
-- [ ] `decisions/{gameId}` is written once per game.
-- [ ] After a champion select in which all ten picks were locked in, `snapshots/{gameId}` and `decisions/{gameId}` hold a `prediction` with the win chance by game length.
+- [x] `decisions/{gameId}` is written once per game. Seen in the owner's store on 2026-12-29 (115 records).
+- [x] After a champion select in which all ten picks were locked in, `snapshots/{gameId}` and `decisions/{gameId}` hold a `prediction` with the win chance by game length.

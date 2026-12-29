@@ -80,6 +80,17 @@ export function isCompletedItem(item: ItemInfo | undefined) {
     );
 }
 
+/**
+ * A full-price item that is not boots. Unlike `isCompletedItem` it also holds
+ * for items that turn into another one, such as Manamune, and for ids the
+ * book does not know (items removed since).
+ */
+export function isBigItem(id: number, book: ItemBook) {
+    const item = book[id];
+    if (!item) return true;
+    return !isBoots(item) && item.gold.total >= COMPLETED_ITEM_MIN_GOLD;
+}
+
 export function isBoots(item: ItemInfo | undefined) {
     return item?.tags.includes("Boots") ?? false;
 }

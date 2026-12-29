@@ -11,6 +11,7 @@ import {
     mergeGameRecords,
     normalizeMatchHistoryGame,
     roleFromTimeline,
+    withChampSelectRole,
     withTeamTotals,
 } from "./game-record";
 import { Role } from "../models/Role";
@@ -115,6 +116,27 @@ describe("helpers", () => {
         );
         expect(isGameRecord({ gameId: 1 })).toBe(false);
         expect(isGameRecord(null)).toBe(false);
+    });
+});
+
+describe("withChampSelectRole", () => {
+    const record = {
+        ...normalizeMatchHistoryGame(detail, player)!,
+        role: Role.Jungle,
+    };
+
+    test("the assigned role wins over match history, also for top (0)", () => {
+        expect(withChampSelectRole(record, Role.Bottom)).toEqual({
+            ...record,
+            role: Role.Bottom,
+            roleFromChampSelect: true,
+        });
+        expect(withChampSelectRole(record, Role.Top).role).toBe(Role.Top);
+    });
+
+    test("no known role leaves the record alone", () => {
+        expect(withChampSelectRole(record, undefined)).toBe(record);
+        expect(withChampSelectRole(record, 9)).toBe(record);
     });
 });
 

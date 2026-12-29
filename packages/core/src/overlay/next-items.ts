@@ -22,7 +22,11 @@ import {
 } from "./items";
 
 /** Every item `id` can be upgraded into, recursively. */
-function upgradesOf(id: number, book: ItemBook, seen = new Set<number>()) {
+export function upgradesOf(
+    id: number,
+    book: ItemBook,
+    seen = new Set<number>(),
+) {
     for (const next of book[id]?.into ?? []) {
         if (seen.has(next)) continue;
         seen.add(next);

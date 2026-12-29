@@ -17,8 +17,10 @@ import {
     LockInSnapshot,
     lockInSnapshotStoreName,
 } from "@lockin/core/src/snapshot/lockin-snapshot";
+import { ItemBook, itemBookFromDdragon } from "@lockin/core/src/overlay/items";
 import { getCurrentSummoner } from "../api/lcu-api";
 import { listStore, readStore, writeStore } from "../api/local-store";
+import { fetchDdragonVersions, fetchItems } from "../data-freshness/ddragon";
 
 /*
  * The decision log on disk: `decisions/{gameId}` in the local store, one
@@ -46,10 +48,21 @@ async function readDecision(gameId: number) {
     return isDecisionRecord(value) ? value : null;
 }
 
+/** Item data of the live patch; undefined when Data Dragon is unreachable. */
+async function loadItemBook() {
+    try {
+        const [version] = await fetchDdragonVersions();
+        if (!version) return undefined;
+        return itemBookFromDdragon((await fetchItems(version)).data);
+    } catch {
+        return undefined;
+    }
+}
+
 /** Merges `incoming` into the stored record and writes it if anything changed. */
-async function mergeAndWrite(incoming: DecisionRecord) {
+async function mergeAndWrite(incoming: DecisionRecord, items?: ItemBook) {
     const existing = await readDecision(incoming.gameId);
-    const { record, changed } = mergeDecisionRecords(existing, incoming);
+    const { record, changed } = mergeDecisionRecords(existing, incoming, items);
     if (changed) await writeStore(decisionStoreName(record.gameId), record);
     return record;
 }
@@ -64,10 +77,11 @@ export async function recordDecision(
     queue: QueueContext | undefined,
 ) {
     if (typeof eog?.gameId !== "number") return null;
-    const [summoner, snapshot, game] = await Promise.all([
+    const [summoner, snapshot, game, items] = await Promise.all([
         getCurrentSummoner().catch(() => null),
         readOrNull<LockInSnapshot>(lockInSnapshotStoreName(eog.gameId)),
         readGameRecord(eog.gameId),
+        loadItemBook(),
     ]);
     const built = buildDecisionRecord({
         eog,
@@ -76,16 +90,19 @@ export async function recordDecision(
             : undefined,
         snapshot,
         queue,
+        items,
         now: Date.now(),
     });
     if (!built) return null;
-    return await mergeAndWrite(withGameRecord(built, game));
+    return await mergeAndWrite(withGameRecord(built, game), items);
 }
 
 /**
  * Fills the result of logged games that lacked it from the game store (W1's
  * `games/{gameId}`, written from match history a little after the game).
- * With `gameId`, only that game is checked.
+ * With `gameId`, only that game is checked. It also recomputes comparisons, so
+ * records written by an older version, or while Data Dragon was unreachable,
+ * are corrected. Without item data the stored comparisons stay.
  */
 export async function fillDecisionResults(gameId?: number) {
     const ids =
@@ -94,11 +111,13 @@ export async function fillDecisionResults(gameId?: number) {
             : (await listStore(DECISIONS_PREFIX))
                   .map(gameIdFromDecisionStoreName)
                   .filter((id): id is number => id !== null);
+    const items = await loadItemBook();
     for (const id of ids) {
         const record = await readDecision(id);
-        if (!record || (record.win !== null && record.durationSec !== null))
-            continue;
-        const game = await readGameRecord(id);
-        if (game) await mergeAndWrite(withGameRecord(record, game));
+        if (!record) continue;
+        const complete = record.win !== null && record.durationSec !== null;
+        const game = complete ? null : await readGameRecord(id);
+        if (game || items)
+            await mergeAndWrite(withGameRecord(record, game), items);
     }
 }

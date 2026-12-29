@@ -47,6 +47,8 @@ export type SeedDeps = {
     fetchGame: (gameId: number) => Promise<MatchHistoryGameInput | null>;
     /** Game ids already in the store. */
     storedIds: ReadonlySet<number>;
+    /** Last change to a new record before it is written and returned. */
+    finish?: (record: GameRecord) => Promise<GameRecord>;
     write: (record: GameRecord) => Promise<void>;
     sleep: (ms: number) => Promise<void>;
     player?: PlayerIdentity;
@@ -109,6 +111,7 @@ export async function seedGameStore(
                 const detail = await deps.fetchGame(record.gameId);
                 record = withTeamTotals(record, detail, deps.player);
             }
+            if (deps.finish) record = await deps.finish(record);
             await deps.write(record);
             added.push(record);
         }

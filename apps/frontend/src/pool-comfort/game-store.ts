@@ -3,9 +3,14 @@ import {
     gameIdFromStoreName,
     gameStoreName,
     isGameRecord,
+    withChampSelectRole,
 } from "@lockin/core/src/pool-comfort/game-record";
 import { isCountedGame } from "@lockin/core/src/pool-comfort/comfort";
 import { seedGameStore } from "@lockin/core/src/pool-comfort/seed";
+import {
+    LockInSnapshot,
+    lockInSnapshotStoreName,
+} from "@lockin/core/src/snapshot/lockin-snapshot";
 import {
     getChampionMastery,
     getCurrentSummoner,
@@ -22,16 +27,39 @@ import { listStore, readStore, writeStore } from "../api/local-store";
  */
 
 const GAMES_PREFIX = "games/";
+const SNAPSHOTS_PREFIX = "snapshots/";
 
-/** Every stored game record, newest first. Unreadable files are skipped. */
+/** The record with its champion select role, when a lock-in snapshot has one. */
+async function resolveRole(record: GameRecord) {
+    try {
+        const snapshot = await readStore<LockInSnapshot>(
+            lockInSnapshotStoreName(record.gameId),
+        );
+        return withChampSelectRole(record, snapshot?.role);
+    } catch {
+        return record;
+    }
+}
+
+/**
+ * Every stored game record, newest first. Unreadable files are skipped.
+ * Records stored before the champion select role was used are repaired.
+ */
 export async function loadGameRecords(): Promise<GameRecord[]> {
     const names = await listStore(GAMES_PREFIX);
+    const snapshots = new Set(await listStore(SNAPSHOTS_PREFIX));
     const records: GameRecord[] = [];
     for (const name of names) {
         if (gameIdFromStoreName(name) === null) continue;
         try {
             const value = await readStore<unknown>(name);
-            if (isGameRecord(value)) records.push(value);
+            if (!isGameRecord(value)) continue;
+            const known =
+                value.roleFromChampSelect ||
+                !snapshots.has(lockInSnapshotStoreName(value.gameId));
+            const record = known ? value : await resolveRole(value);
+            records.push(record);
+            if (record !== value) await writeStore(name, record);
         } catch {
             // A broken file must not hide the other games.
         }
@@ -54,6 +82,7 @@ export async function seedGamesFromClient(storedIds: ReadonlySet<number>) {
         },
         fetchGame: (gameId) => getMatchHistoryGame(gameId).catch(() => null),
         storedIds,
+        finish: resolveRole,
         write: (record) => writeStore(gameStoreName(record.gameId), record),
         sleep,
         player: summoner

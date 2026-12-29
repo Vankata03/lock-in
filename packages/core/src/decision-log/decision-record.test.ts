@@ -16,6 +16,7 @@ import {
 } from "./decision-record";
 import type { LockInSnapshot } from "../snapshot/lockin-snapshot";
 import type { RuneSlot } from "../coachless/runes";
+import type { ItemBook } from "../overlay/items";
 import type { GameRecord } from "../pool-comfort/game-record";
 
 // Hand-written fixture; the real eog-stats-block shape needs a live check.
@@ -254,6 +255,87 @@ describe("compareDecision", () => {
     test("null without either side", () => {
         expect(compareDecision(null, build()!.actual)).toBeNull();
         expect(compareDecision(rec, null)).toBeNull();
+    });
+});
+
+describe("compareDecision with item data", () => {
+    const item = (
+        id: number,
+        total: number,
+        over: Partial<ItemBook[number]> = {},
+    ) => ({
+        id,
+        name: `Item ${id}`,
+        description: "",
+        tags: [],
+        from: [],
+        into: [],
+        gold: { base: 0, total },
+        purchasable: true,
+        ...over,
+    });
+    const book: ItemBook = {
+        1018: item(1018, 600),
+        1055: item(1055, 450),
+        3006: item(3006, 1100, { tags: ["Boots"] }),
+        3031: item(3031, 3500),
+        3095: item(3095, 3200),
+        3004: item(3004, 2900, { into: [3042] }),
+        3042: item(3042, 2900),
+    };
+    const compare = (itemPath: number[], items: number[]) =>
+        compareDecision(
+            { runePage: null, spells: null, itemPath, coachlessPatch: null },
+            { items, trinket: null, spells: null, runePage: null },
+            book,
+        );
+
+    test("Coachless's Stormrazor id matches the game's, also without item data", () => {
+        expect(compare([3097], [3095])).toMatchObject({
+            itemsInBoth: [3095],
+            recommendedNotBuilt: [],
+            builtNotRecommended: [],
+        });
+        const c = compareDecision(
+            {
+                runePage: null,
+                spells: null,
+                itemPath: [3097],
+                coachlessPatch: null,
+            },
+            { items: [3095], trinket: null, spells: null, runePage: null },
+        );
+        expect(c?.itemsInBoth).toEqual([3095]);
+    });
+
+    test("only big items count: no starting items, boots or components", () => {
+        expect(compare([1055, 3006, 3031], [1018, 3095])).toMatchObject({
+            itemsInBoth: [],
+            recommendedNotBuilt: [3031],
+            builtNotRecommended: [3095],
+        });
+    });
+
+    test("an item that turned into another one counts as built", () => {
+        expect(compare([3004], [3042])).toMatchObject({
+            itemsInBoth: [3004],
+            recommendedNotBuilt: [],
+            builtNotRecommended: [],
+        });
+    });
+
+    test("items missing from the data still count", () => {
+        expect(compare([9999], [])?.recommendedNotBuilt).toEqual([9999]);
+    });
+
+    test("a merge corrects a stored comparison once", () => {
+        const old = build()!;
+        const fixed = mergeDecisionRecords(old, old, book);
+        expect(fixed.changed).toBe(true);
+        expect(fixed.record.comparison?.itemsInBoth).not.toContain(1055);
+        expect(
+            mergeDecisionRecords(fixed.record, fixed.record, book).changed,
+        ).toBe(false);
     });
 });
 

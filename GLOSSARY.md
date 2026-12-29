@@ -2,7 +2,7 @@
 
 ## Player
 
-The one person the helper serves: an EUNE ADC player around Platinum 2. Every recommendation is made for the Player, not for a generic user.
+The one person the helper serves: an EUNE player around Platinum 2 who mainly plays ADC and sometimes other roles. Every recommendation is made for the Player, not for a generic user. The Player's games are compared only with their other games in the same role.
 
 ## Champion Pool
 

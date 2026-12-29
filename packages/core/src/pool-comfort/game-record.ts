@@ -1,4 +1,4 @@
-import { Role } from "../models/Role";
+import { ROLES, Role } from "../models/Role";
 
 /*
  * The local game store: one compact record per game of the Player, built from
@@ -26,8 +26,13 @@ export type GameRecord = {
     mapId: number;
     /** Data Dragon numeric champion key, e.g. 222 for Jinx. */
     championId: number;
-    /** DraftGap Role derived from the client's lane/role; null when unknown. */
+    /**
+     * DraftGap Role: the one assigned in champion select when known, else
+     * derived from the client's lane/role. Null when unknown.
+     */
     role: Role | null;
+    /** True when `role` comes from champion select (the lock-in snapshot). */
+    roleFromChampSelect?: true;
     /** Raw `timeline.lane` / `timeline.role` from the client, e.g. "BOTTOM" / "DUO_CARRY". */
     lane: string | null;
     laneRole: string | null;
@@ -199,6 +204,19 @@ export function normalizeMatchHistoryGame(
         teamDamageToChampions: teamDamage(game, me.teamId),
         source: "lcu-match-history",
     };
+}
+
+/**
+ * Uses the role assigned in champion select. Match history guesses the lane
+ * afterwards and is often wrong or empty (bot lane games listed as jungle).
+ */
+export function withChampSelectRole(
+    record: GameRecord,
+    role: number | undefined,
+): GameRecord {
+    const known = ROLES.find((r) => r === role);
+    if (known === undefined) return record;
+    return { ...record, role: known, roleFromChampSelect: true };
 }
 
 /** Fills the team damage total of `record` from the game detail, if it has one. */
