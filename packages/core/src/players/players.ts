@@ -230,6 +230,13 @@ export type PlayerGame = {
     assists: number;
 };
 
+/**
+ * Latest games read per player. The client needs about 0.5 s plus 0.1 s per
+ * game and answers one player at a time: 10 games of ten players take 16 s,
+ * 20 games 27 s, which many loading screens do not last.
+ */
+export const HISTORY_GAMES = 10;
+
 /** Shorter games are remakes. */
 const MIN_GAME_SEC = 300;
 

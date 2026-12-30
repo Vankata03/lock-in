@@ -16,7 +16,7 @@ export function PlayersSync() {
     if (!isTauri()) return null;
     const seen = useSeenPlayers();
     const { dataset } = useDataset();
-    const { gameflowSession } = useLolClient();
+    const { gameflowSession, currentSummoner } = useLolClient();
     useRiotLookup();
     const { allyTeam, opponentTeam, pickChampion } = useDraft();
     let completedGame: number | undefined;
@@ -36,7 +36,10 @@ export function PlayersSync() {
     }, "");
     createEffect(
         on(ids, (list) => {
-            void loadPlayerStats(list ? list.split(" ") : []);
+            loadPlayerStats(
+                list ? list.split(" ") : [],
+                currentSummoner.puuid || undefined,
+            );
         }),
     );
 

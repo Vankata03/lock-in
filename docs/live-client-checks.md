@@ -102,10 +102,10 @@ The owner played Mayhem with the app and reported on 2026-12-29 that it works. T
 
 - [ ] `lol-summoner/v2/summoners/puuid/{puuid}` returns `gameName`, `tagLine` and `privacy` for another player, and the value of `privacy` for a hidden profile.
 - [ ] `lol-ranked/v1/ranked-stats/{puuid}` returns `queueMap.RANKED_SOLO_5x5` with `tier`, `division` and `wins`. Note whether `losses` is 0 for other players.
-- [ ] `lol-match-history/v1/products/lol/{puuid}/matches?begIndex=20&endIndex=39` returns the second page of another player's games.
+- [x] `lol-match-history/v1/products/lol/{puuid}/matches?begIndex=20&endIndex=39` does not return a second page: the client repeats its first answer for that player. Seen on 2026-12-30.
 - [ ] Ranked champion select shows the other nine as hidden; all ten appear on the loading screen, each on the right champion.
 - [ ] In ARAM the enemy slots fill in when the game starts, without a Rift win chance.
-- [ ] How long it takes until all ten cards are filled.
+- [ ] All ten cards are filled about 16 s after the loading screen starts, ranks after about 3 s.
 
 ## Loading screen board (ADR 0007)
 

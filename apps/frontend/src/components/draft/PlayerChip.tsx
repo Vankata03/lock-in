@@ -2,6 +2,7 @@ import { Component, Show, createMemo } from "solid-js";
 import { classifyQueue } from "@lockin/core/src/champ-select/queue";
 import type { Team } from "@lockin/core/src/models/Team";
 import {
+    HISTORY_GAMES,
     WinLoss,
     gamesIn,
     playerInSlot,
@@ -11,11 +12,8 @@ import {
 } from "@lockin/core/src/players/players";
 import { useLolClient } from "../../contexts/LolClientContext";
 import { tooltip } from "../../directives/tooltip";
-import {
-    HISTORY_GAMES,
-    PlayerStats,
-    shownStats,
-} from "../../players/player-stats";
+import type { PlayerStats } from "../../players/player-loader";
+import { shownStats } from "../../players/player-stats";
 import { useSeenPlayers } from "../../players/useSeenPlayers";
 import { cn } from "../../utils/style";
 // eslint-disable-next-line
@@ -121,7 +119,7 @@ export const PlayerChip: Component<{
                         <p>On this champion: {describe(onChampion())}</p>
                     </Show>
                     <p class="mt-1 text-xs text-neutral-400">
-                        From up to {HISTORY_GAMES} latest games, this map only
+                        From the {HISTORY_GAMES} latest games, this map only
                     </p>
                 </Show>
             </Show>

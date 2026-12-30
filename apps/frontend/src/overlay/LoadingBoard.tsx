@@ -17,6 +17,7 @@ import type {
     LoadingBoard,
 } from "@lockin/core/src/players/loading-board";
 import {
+    HISTORY_GAMES,
     PlayerRank,
     WinLoss,
     gamesIn,
@@ -159,8 +160,8 @@ export const LoadingBoardView: Component<{
                 class="mt-2.5 text-center text-[14px]"
                 style={{ color: C.muted }}
             >
-                Recent games and champion records: up to 40 latest games, this
-                map only, newest on the right.
+                Recent games and champion records: the {HISTORY_GAMES} latest
+                games, this map only, newest on the right.
                 <Show when={hasParties()}>
                     {" "}
                     Tags of one color queued together.
