@@ -227,6 +227,18 @@ export function sanitizeEventData(raw: unknown): LiveGameEvent[] {
         .filter((e): e is LiveGameEvent => e !== null);
 }
 
+/**
+ * False on the loading screen, where the API answers nothing or an empty
+ * game whose clock stands still (needs live check).
+ */
+export function hasGameStarted(data: LiveAllGameData | null) {
+    if (!data) return false;
+    return (
+        data.events.some((e) => e.name === "GameStart") ||
+        (data.gameData?.gameTime ?? 0) > 1
+    );
+}
+
 /** `allgamedata`. `null` when no game is running. */
 export function sanitizeAllGameData(raw: unknown): LiveAllGameData | null {
     if (!isObject(raw)) return null;

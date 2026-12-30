@@ -13,6 +13,7 @@ import {
     LcuMatchHistory,
     LcuMatchHistoryGame,
     LcuPerkInventory,
+    LcuPlayerProfile,
     LcuRankedStats,
     LcuRunePage,
 } from "../types/LcuClientData";
@@ -76,6 +77,37 @@ export async function getLobby() {
 export async function getMatchHistory(begIndex: number, endIndex: number) {
     return lcuGet<LcuMatchHistory>(
         `lol-match-history/v1/products/lol/current-summoner/matches?begIndex=${Math.trunc(begIndex)}&endIndex=${Math.trunc(endIndex)}`,
+    );
+}
+
+/** Games `begIndex` to `endIndex` (inclusive) of any player, newest first. */
+export async function getPlayerMatchHistory(
+    puuid: string,
+    begIndex: number,
+    endIndex: number,
+) {
+    return lcuGet<LcuMatchHistory>(
+        `lol-match-history/v1/products/lol/${encodeURIComponent(puuid)}/matches?begIndex=${Math.trunc(begIndex)}&endIndex=${Math.trunc(endIndex)}`,
+    );
+}
+
+/** Any player's ranked stats; `losses` is 0 when the client withholds it. */
+export async function getPlayerRankedStats(puuid: string) {
+    return lcuGet<LcuRankedStats>(
+        `lol-ranked/v1/ranked-stats/${encodeURIComponent(puuid)}`,
+    );
+}
+
+/** Any player's mastery of every champion they played. */
+export async function getPlayerMastery(puuid: string) {
+    return lcuGet<LcuChampionMastery[]>(
+        `lol-champion-mastery/v1/${encodeURIComponent(puuid)}/champion-mastery`,
+    );
+}
+
+export async function getPlayerProfile(puuid: string) {
+    return lcuGet<LcuPlayerProfile>(
+        `lol-summoner/v2/summoners/puuid/${encodeURIComponent(puuid)}`,
     );
 }
 

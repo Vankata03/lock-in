@@ -3,6 +3,7 @@ import { ButtonGroup } from "../../common/ButtonGroup";
 import { DuoResultTable } from "./DuoResultTable";
 import { GamePlanPanel } from "./GamePlanPanel";
 import { IndividualChampionsResultTable } from "./IndividualChampionsResultTable";
+import { LaneMatchup } from "../matchup/LaneMatchup";
 import { MatchupResultTable } from "./MatchupResultTable";
 import { DraftSummaryCards } from "./SummaryCards";
 import { TotalChampionContributionTable } from "./TotalChampionContributionTable";
@@ -29,6 +30,7 @@ export default function AnalysisView() {
     return (
         <div class="@container">
             <GamePlanPanel />
+            <LaneMatchup />
             <DraftSummaryCards team="ally" />
             <DraftSummaryCards team="opponent" class="mb-6 mt-1.5" />
 

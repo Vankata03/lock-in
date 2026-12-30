@@ -4,9 +4,10 @@ import {
     cog_6Tooth,
     globeAlt,
     heart,
+    map,
     questionMarkCircle,
 } from "solid-heroicons/solid-mini";
-import { Component } from "solid-js";
+import { Component, Show } from "solid-js";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -23,6 +24,8 @@ import { buttonVariants } from "./common/Button";
 type Props = {
     setShowSettings: (show: boolean) => void;
     setShowFAQ: (show: boolean) => void;
+    /** Undefined in the browser, where the ARAM data is unavailable. */
+    onOpenAram?: () => void;
 };
 
 export const OptionsDropdownMenu: Component<Props> = (props) => {
@@ -31,7 +34,10 @@ export const OptionsDropdownMenu: Component<Props> = (props) => {
             <DropdownMenuTrigger>
                 <button
                     class={cn(
-                        buttonVariants({ variant: "transparent", size: "icon" }),
+                        buttonVariants({
+                            variant: "transparent",
+                            size: "icon",
+                        }),
                     )}
                 >
                     <Icon path={ellipsisVertical} class="w-5" />
@@ -41,6 +47,12 @@ export const OptionsDropdownMenu: Component<Props> = (props) => {
                 <DropdownMenuLabel>Lock-In</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
+                    <Show when={props.onOpenAram}>
+                        <DropdownMenuItem onSelect={() => props.onOpenAram?.()}>
+                            <DropdownMenuIcon path={map} />
+                            <span>ARAM</span>
+                        </DropdownMenuItem>
+                    </Show>
                     <DropdownMenuItem
                         onSelect={() => props.setShowSettings(true)}
                     >

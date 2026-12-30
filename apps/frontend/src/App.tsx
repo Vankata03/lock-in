@@ -4,11 +4,15 @@ import { OverlayLauncher } from "./overlay/OverlayLauncher";
 import { ChampSelectPanel } from "./champ-select/ChampSelectPanel";
 import { DataFreshnessSync } from "./data-freshness/DataFreshnessSync";
 import { AramSync } from "./aram/AramSync";
+import { useAbyssLive } from "./aram/useAram";
+import { LoadingBoardSync } from "./players/LoadingBoardSync";
+import { PlayersSync } from "./players/PlayersSync";
 import { DecisionLogSync } from "./decision-log/DecisionLogSync";
 import { Icon } from "solid-heroicons";
 import {
     Component,
     createEffect,
+    createMemo,
     createSignal,
     For,
     Match,
@@ -33,7 +37,6 @@ import { ClientState, useLolClient } from "./contexts/LolClientContext";
 import { FilterMenu } from "./components/draft/FilterMenu";
 import { formatDistance } from "date-fns";
 import { BuildsView } from "./components/views/builds/BuildsView";
-import { MatchupView } from "./components/views/matchup/MatchupView";
 import { MyGamesView } from "./components/views/games/MyGamesView";
 import { AramView } from "./components/views/aram/AramView";
 import { useDraftView } from "./contexts/DraftViewContext";
@@ -206,11 +209,6 @@ const App: Component = () => {
                                     <BuildsView />
                                 </Match>
                                 <Match
-                                    when={currentDraftView().type === "matchup"}
-                                >
-                                    <MatchupView />
-                                </Match>
-                                <Match
                                     when={currentDraftView().type === "games"}
                                 >
                                     <MyGamesView />
@@ -228,19 +226,24 @@ const App: Component = () => {
         );
     };
 
+    // Only while it is of use: in an ARAM lobby, champion select or game, or
+    // when opened from the menu.
+    const abyssLive = useAbyssLive();
+    const aramTabShown = createMemo(
+        () => abyssLive() || currentDraftView().type === "aram",
+    );
     const viewTabs = () =>
         [
             { label: "Draft", value: "draft" },
             { label: "Analysis", value: "analysis" },
             // Fork: builds hold the Coachless WPA panel, so always show them.
             { label: "Builds", value: "builds" },
-            { label: "Matchup", value: "matchup" },
             // The game store and the ARAM data need the desktop app.
             ...(isDesktop
-                ? ([
-                      { label: "My games", value: "games" },
-                      { label: "ARAM", value: "aram" },
-                  ] as const)
+                ? ([{ label: "My games", value: "games" }] as const)
+                : []),
+            ...(isDesktop && aramTabShown()
+                ? ([{ label: "ARAM", value: "aram" }] as const)
                 : []),
         ] as const;
 
@@ -274,6 +277,8 @@ const App: Component = () => {
             <DataFreshnessSync />
             <DecisionLogSync />
             <AramSync />
+            <PlayersSync />
+            <LoadingBoardSync />
             <Dialog open={showFAQ()} onOpenChange={setShowFAQ}>
                 <FAQDialog />
             </Dialog>
@@ -357,6 +362,12 @@ const App: Component = () => {
                         <OptionsDropdownMenu
                             setShowSettings={setShowSettings}
                             setShowFAQ={setShowFAQ}
+                            onOpenAram={
+                                isDesktop
+                                    ? () =>
+                                          setCurrentDraftView({ type: "aram" })
+                                    : undefined
+                            }
                         />
                     </div>
                 </div>

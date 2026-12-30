@@ -21,6 +21,7 @@ import { Button } from "../common/Button";
 import { Dialog, DialogTrigger } from "../common/Dialog";
 import { FAQDialog } from "../dialogs/FAQDialog";
 import { CoachlessAccount } from "../CoachlessAccount";
+import { RiotKey } from "./RiotKey";
 import {
     SettingsGroup,
     SettingsPane,
@@ -308,6 +309,7 @@ export function ConnectionsPane() {
             </SettingsGroup>
             <SettingsGroup title="Accounts">
                 <CoachlessAccount />
+                <RiotKey />
             </SettingsGroup>
         </SettingsPane>
     );
@@ -315,6 +317,12 @@ export function ConnectionsPane() {
 
 /** Rows nested under "Show the overlay"; it also matches their text. */
 const OVERLAY_ROWS = {
+    loading: {
+        label: "Players on the loading screen",
+        description:
+            "While the game loads, show the rank, recent games and champion record of all ten players. Hold Tab to see the game's own loading screen.",
+        keywords: "loading screen rank win rate mastery duo players hud",
+    },
     stats: {
         label: "Stats panel",
         description:
@@ -388,6 +396,21 @@ export function OverlayPane() {
             </SettingsGroup>
             <Show when={config.overlayEnabled}>
                 <SettingsGroup title="Panels">
+                    <SettingsRow inline {...OVERLAY_ROWS.loading}>
+                        {(ids) => (
+                            <Switch
+                                aria-labelledby={ids.labelId}
+                                aria-describedby={ids.descriptionId}
+                                checked={config.overlayShowLoading}
+                                onChange={() =>
+                                    setConfig({
+                                        overlayShowLoading:
+                                            !config.overlayShowLoading,
+                                    })
+                                }
+                            />
+                        )}
+                    </SettingsRow>
                     <SettingsRow {...OVERLAY_ROWS.stats}>
                         {(ids) => (
                             <ButtonGroup

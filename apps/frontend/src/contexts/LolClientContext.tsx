@@ -599,6 +599,7 @@ export const createLolClientContext = () => {
         stopLolClientIntegration,
         clientError,
         /** Gameflow phase ("Lobby", "ChampSelect", "InProgress", ...); undefined when unknown. */
+        currentSummoner,
         gameflowPhase,
         gameflowSession,
         lobby,

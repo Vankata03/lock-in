@@ -54,7 +54,7 @@ const PLAY_STYLE_TEXT: Record<PlayStyle, string> = {
  * How to play the lane: tips against each lane opponent of the draft. The
  * role follows the Player in champion select and can be changed by hand.
  */
-export const MatchupView: Component = () => {
+export const LaneMatchup: Component = () => {
     const { champSelectSession, clientState } = useLolClient();
     const { allyTeamComp, opponentTeamComp } = useDraftAnalysis();
     const [role, setRole] = createSignal<Role>(Role.Bottom);
@@ -73,50 +73,44 @@ export const MatchupView: Component = () => {
     );
 
     return (
-        <div class="h-full overflow-y-auto px-2 py-3 lg:p-0">
-            <div class="max-w-[100rem]">
-                <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-                    <h2 class="text-lg font-semibold text-neutral-100">
-                        Lane matchup
-                    </h2>
-                    <ButtonGroup
-                        aria-label="Your role"
-                        size="sm"
-                        options={ROLES.map((value) => ({
-                            value,
-                            label: (
-                                <span title={displayNameByRole[value]}>
-                                    <RoleIcon
-                                        role={value}
-                                        class="h-4 w-4"
-                                        aria-hidden="true"
-                                    />
-                                    <span class="sr-only">
-                                        {displayNameByRole[value]}
-                                    </span>
+        <section class="mb-6" aria-label="Lane matchup">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-lg font-semibold">Lane matchup</h3>
+                <ButtonGroup
+                    aria-label="Your role"
+                    size="sm"
+                    options={ROLES.map((value) => ({
+                        value,
+                        label: (
+                            <span title={displayNameByRole[value]}>
+                                <RoleIcon
+                                    role={value}
+                                    class="h-4 w-4"
+                                    aria-hidden="true"
+                                />
+                                <span class="sr-only">
+                                    {displayNameByRole[value]}
                                 </span>
-                            ),
-                        }))}
-                        selected={role()}
-                        onChange={setRole}
-                    />
-                </div>
-                <div class="grid gap-3 @4xl:grid-cols-2">
-                    <For each={LANE_OPPONENTS[role()]}>
-                        {(opponentRole) => (
-                            <OpponentCard
-                                role={role()}
-                                opponentRole={opponentRole}
-                                ownKey={allyTeamComp().get(role())}
-                                opponentKey={opponentTeamComp().get(
-                                    opponentRole,
-                                )}
-                            />
-                        )}
-                    </For>
-                </div>
+                            </span>
+                        ),
+                    }))}
+                    selected={role()}
+                    onChange={setRole}
+                />
             </div>
-        </div>
+            <div class="grid gap-3 @4xl:grid-cols-2">
+                <For each={LANE_OPPONENTS[role()]}>
+                    {(opponentRole) => (
+                        <OpponentCard
+                            role={role()}
+                            opponentRole={opponentRole}
+                            ownKey={allyTeamComp().get(role())}
+                            opponentKey={opponentTeamComp().get(opponentRole)}
+                        />
+                    )}
+                </For>
+            </div>
+        </section>
     );
 };
 
@@ -212,9 +206,9 @@ const OpponentTips: Component<{
             <div class="flex items-center gap-3">
                 <ChampionIcon championKey={props.opponentKey} size={44} />
                 <div class="min-w-0">
-                    <h3 class="display truncate text-xl text-neutral-50">
+                    <h4 class="display truncate text-xl text-neutral-50">
                         {championName(opponent(), config)}
-                    </h3>
+                    </h4>
                     <p class="text-sm text-neutral-400">{subtitle()}</p>
                 </div>
             </div>

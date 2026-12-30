@@ -45,12 +45,17 @@ import {
     goalAppliesTo,
     goalMet,
 } from "@lockin/core/src/progress/progress";
-import type { LiveAllGameData } from "@lockin/core/src/client/live-client";
+import {
+    type LiveAllGameData,
+    hasGameStarted,
+} from "@lockin/core/src/client/live-client";
 import type { OverlayPanelMode } from "@lockin/core/src/models/user/Config";
 import { getAllGameData } from "../api/live-client-api";
 import { Lead } from "../components/common/Lead";
 import { createItemOrderRecorder } from "./item-order-recorder";
 import { AugmentTiers } from "./AugmentTiers";
+import { LoadingBoardView, useLoadingBoard } from "./LoadingBoard";
+import { createLoadingPhase } from "./loading-phase";
 import {
     fetchGameData,
     fetchSoloTier,
@@ -73,28 +78,14 @@ import {
     defaultLayout,
     panelSize,
 } from "./panel-layout";
+import { C, surface } from "./overlay-style";
 import { Scoreboard, useScoreboard } from "./scoreboard";
 import { formatWpa } from "../utils/wpa-format";
 
 const POLL_MS = 1000;
+/** While the game loads, so the board goes away as soon as it starts. */
+const LOADING_POLL_MS = 400;
 
-/** Text colors, light enough to read on the see-through surface. */
-const C = {
-    text: "#ffffff",
-    label: "#eceef2",
-    muted: "#c6cfdb",
-    ahead: "#6fe3cf",
-    behind: "#ff8d87",
-    ally: "#7cc4ff",
-    enemy: "#ff8d87",
-    soon: "#ffdc85",
-};
-
-/** The see-through surface under every pill and panel. */
-const surface = (shadow: string): JSX.CSSProperties => ({
-    background: "linear-gradient(rgba(42, 52, 66, 0.8), rgba(20, 27, 37, 0.8))",
-    "box-shadow": `inset 0 1px 0 rgba(255, 255, 255, 0.27), inset 0 0 0 1px rgba(255, 255, 255, 0.1), ${shadow}`,
-});
 const PILL = surface("0 3px 9px rgba(0, 0, 0, 0.45)");
 const PANEL = surface("0 6px 18px rgba(0, 0, 0, 0.42)");
 
@@ -175,23 +166,29 @@ export const OverlayApp: Component = () => {
         requestAnimationFrame(reportRects);
     });
 
+    const loadingBoard = useLoadingBoard();
+    const [loading, setLoading] = createSignal(false);
+    const loadingPhase = createLoadingPhase();
+
     let timer: number | undefined;
     const poll = async () => {
-        try {
-            const data = await getAllGameData();
-            setGame(
-                data && (data.activePlayer || data.allPlayers.length)
-                    ? data
-                    : null,
-            );
-        } catch {
-            setGame(null);
-        }
+        const data = await getAllGameData().catch(() => null);
+        setLoading(loadingPhase.update(data, Date.now()));
+        setGame(
+            data &&
+                hasGameStarted(data) &&
+                (data.activePlayer || data.allPlayers.length)
+                ? data
+                : null,
+        );
         const next = readOverlaySettings();
         if (JSON.stringify(next) !== JSON.stringify(settings()))
             setSettings(next);
         reportRects();
-        timer = window.setTimeout(poll, POLL_MS);
+        timer = window.setTimeout(
+            poll,
+            loadingPhase.over() ? POLL_MS : LOADING_POLL_MS,
+        );
     };
     onMount(() => void poll());
     onCleanup(() => window.clearTimeout(timer));
@@ -301,8 +298,11 @@ export const OverlayApp: Component = () => {
     });
 
     const show = () => status.visible && game() !== null;
+    /** Tab uncovers the game's own loading screen. */
+    const showBoard = () =>
+        status.visible && !status.tab && loading() && !!loadingBoard();
     const shows = (mode: OverlayPanelMode) =>
-        mode === "always" || (mode === "tab" && status.tab);
+        show() && (mode === "always" || (mode === "tab" && status.tab));
 
     /** Where the panels sit until the Player moves them. */
     const [minimapScale] = createResource(loadMinimapScale);
@@ -340,9 +340,15 @@ export const OverlayApp: Component = () => {
     return (
         <div
             class="fixed inset-0 select-none font-medium tabular-nums"
-            classList={{ invisible: !show() }}
+            classList={{ invisible: !show() && !showBoard() }}
             style={{ "font-family": '"Figtree Variable", sans-serif' }}
         >
+            <Show when={loading() && loadingBoard()}>
+                {(board) => (
+                    <LoadingBoardView board={board()} hidden={!showBoard()} />
+                )}
+            </Show>
+
             <Show when={game() !== null}>
                 <AugmentTiers
                     active={status.visible && settings().overlayShowAugments}

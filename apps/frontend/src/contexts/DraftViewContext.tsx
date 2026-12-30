@@ -1,7 +1,7 @@
 import { JSXElement, createContext, createSignal, useContext } from "solid-js";
 
 type DraftView = {
-    type: "draft" | "analysis" | "builds" | "matchup" | "games" | "aram";
+    type: "draft" | "analysis" | "builds" | "games" | "aram";
 };
 
 function createDraftViewContext() {

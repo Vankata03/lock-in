@@ -98,6 +98,33 @@ The owner played Mayhem with the app and reported on 2026-12-29 that it works. T
 - [ ] The "Augment tiers" switch in Settings turns the tiers off during a game.
 - [ ] The frame rate does not drop while the titles are read.
 
+## Player stats on the pick cards (ADR 0006)
+
+- [ ] `lol-summoner/v2/summoners/puuid/{puuid}` returns `gameName`, `tagLine` and `privacy` for another player, and the value of `privacy` for a hidden profile.
+- [ ] `lol-ranked/v1/ranked-stats/{puuid}` returns `queueMap.RANKED_SOLO_5x5` with `tier`, `division` and `wins`. Note whether `losses` is 0 for other players.
+- [ ] `lol-match-history/v1/products/lol/{puuid}/matches?begIndex=20&endIndex=39` returns the second page of another player's games.
+- [ ] Ranked champion select shows the other nine as hidden; all ten appear on the loading screen, each on the right champion.
+- [ ] In ARAM the enemy slots fill in when the game starts, without a Rift win chance.
+- [ ] How long it takes until all ten cards are filled.
+
+## Loading screen board (ADR 0007)
+
+- [ ] The board shows on the loading screen in borderless mode and goes away when the game starts.
+- [ ] What `liveclientdata/allgamedata` answers during loading: nothing, or a game with a standing clock and no `GameStart` event.
+- [ ] Holding Tab uncovers the game's loading screen.
+- [ ] Starting Lock-In in the middle of a game never shows the board.
+- [ ] `lol-champion-mastery/v1/{puuid}/champion-mastery` returns another player's `championLevel` and `championPoints`.
+- [ ] The Duo and Trio tags match who queued together (`teamParticipantId`).
+- [ ] How a player with "Hide My Name" appears in `teamOne`/`teamTwo`: without a PUUID, or like everyone else. If like everyone else, find another mark for them and show no stats.
+- [ ] How much of the board is filled before loading ends.
+
+## Riot API key (ADR 0008)
+
+- [x] spectator-v5 gives no id for hidden players, and league-v4 has other players' losses. Seen on 2026-12-30.
+- [ ] Riot lists the game while it is still loading, early enough to fill the board.
+- [ ] The `gameId` of the gameflow session equals Riot's, and `gameName`/`tagLine` of the client's profile find the account.
+- [ ] Players Riot hides show as "Hidden player", and everyone else is matched by champion.
+
 ## Decision log (W6)
 
 - [ ] `lol-end-of-game/v1/eog-stats-block`: `localPlayer` and team `players` with `puuid`, `summonerId`, `items` (6 slots plus trinket), `spell1Id`, `spell2Id`.

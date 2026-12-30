@@ -18,12 +18,27 @@ export type LcuQueue = {
     mapId: number;
 };
 
+/** A player of the running game. Names are empty; other fields are left out. */
+export type LcuGameflowPlayer = {
+    puuid: string;
+    championId: number;
+    /** "TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY" or empty. */
+    selectedPosition: string;
+};
+
 export type LcuGameflowSession = {
     phase: LcuGameflowPhase;
     gameData: {
         gameId: number;
         isCustomGame: boolean;
         queue: LcuQueue;
+        /**
+         * Also filled in champion select, at first with the teams of the game
+         * before, and with players the client hides there. Read it only
+         * through `seenPlayers`.
+         */
+        teamOne?: LcuGameflowPlayer[];
+        teamTwo?: LcuGameflowPlayer[];
     };
     map: { id: number };
 };
@@ -187,6 +202,15 @@ export type LcuRankedQueueStats = {
     leaguePoints: number;
     wins: number;
     losses: number;
+};
+
+/** `lol-summoner/v2/summoners/puuid/{puuid}` */
+export type LcuPlayerProfile = {
+    gameName: string;
+    tagLine: string;
+    summonerLevel: number;
+    /** "PUBLIC" or "PRIVATE" (needs live check). */
+    privacy: string;
 };
 
 /** `lol-ranked/v1/current-ranked-stats` */

@@ -3,7 +3,14 @@
 // when the dev server runs and the URL carries `?mock`. Never bundled into a
 // production build. Every value here is made-up sample data, except in the
 // ARAM view: its statistics are downloaded from OP.GG and AramHex.
+import { emit, listen } from "@tauri-apps/api/event";
 import { mockIPC } from "@tauri-apps/api/mocks";
+import { buildLoadingBoard } from "@lockin/core/src/players/loading-board";
+import { playerGames, seenPlayers } from "@lockin/core/src/players/players";
+import {
+    LOADING_BOARD_EVENT,
+    LOADING_BOARD_REQUEST_EVENT,
+} from "../players/loading-board-events";
 import { startReplay } from "./replay";
 
 const GAME_ID = 7_100_000_001;
@@ -93,10 +100,11 @@ function champSelectSession() {
         championId,
         championPickIntent: 0,
         entitledFeatureType: "",
-        nameVisibilityType: "VISIBLE",
+        // Like the client: enemies are always hidden, teammates in ranked.
+        nameVisibilityType: team === 2 ? "HIDDEN" : "VISIBLE",
         obfuscatedPuuid: "",
         obfuscatedSummonerId: 0,
-        puuid: `mock-${cellId}`,
+        puuid: team === 2 ? "" : `mock-${cellId}`,
         selectedSkinId: championId * 1000,
         spell1Id: 4,
         spell2Id: 14,
@@ -559,6 +567,110 @@ function liveGame() {
     };
 }
 
+/** Ranks, names and histories of the sample players, by their mock number. */
+function playerData(path: string) {
+    const n = Number(/mock-(\d+)/.exec(path)?.[1] ?? 0);
+    if (path.startsWith("lol-summoner/"))
+        return {
+            gameName: n === LOCAL_CELL ? "Mock" : `Sample player ${n}`,
+            tagLine: "EUW",
+            summonerLevel: 60 + n * 37,
+            privacy: n === 7 ? "PRIVATE" : "PUBLIC",
+        };
+    if (path.startsWith("lol-ranked/")) {
+        const tiers = ["GOLD", "PLATINUM", "EMERALD", "MASTER"];
+        const tier = n === 4 ? "NONE" : tiers[n % 4]!;
+        return {
+            queueMap: {
+                RANKED_SOLO_5x5: {
+                    tier,
+                    division:
+                        tier === "MASTER" || tier === "NONE"
+                            ? "NA"
+                            : ["I", "II", "III", "IV"][(n * 3) % 4],
+                    leaguePoints: (n * 23) % 100,
+                    wins: 40 + n * 9,
+                    // Real clients report 0 for other players.
+                    losses: n === LOCAL_CELL ? 51 : 0,
+                },
+            },
+        };
+    }
+    if (path.startsWith("lol-champion-mastery/"))
+        return [
+            {
+                championId: [...ALLY, ...ENEMY][n],
+                championLevel: 4 + n * 3,
+                championPoints: 18_400 * (n * n + 1),
+                lastPlayTime: Date.now(),
+            },
+        ];
+    // The client does not answer for one player.
+    if (n === 6) throw new Error("mock: no match history");
+    const beg = Number(/begIndex=(\d+)/.exec(path)?.[1] ?? 0);
+    const main = [...ALLY, ...ENEMY][n]!;
+    return {
+        games: {
+            games: Array.from({ length: 20 }, (_, k) => {
+                const i = beg + k;
+                return {
+                    gameId: 6_000_000_000 - i,
+                    gameCreation: Date.now() - i * 7_200_000,
+                    gameDuration: 1800,
+                    queueId: 420,
+                    mapId: 11,
+                    participants: [
+                        {
+                            participantId: 1,
+                            teamId: 100,
+                            championId:
+                                n !== 8 && i % (2 + (n % 4)) === 0 ? main : 51,
+                            stats: {
+                                win: (i * 7 + n * 3) % 11 < 6,
+                                kills: (i * 5 + n) % 12,
+                                deaths: (i * 3 + n) % 8,
+                                assists: (i * 7 + n) % 14,
+                            },
+                        },
+                    ],
+                };
+            }),
+        },
+    };
+}
+
+/** Riot's web API does report the losses of other players. */
+function riotRanks(puuid: string) {
+    const { queueMap } = playerData(`lol-ranked/${puuid}`) as {
+        queueMap: { RANKED_SOLO_5x5: { wins: number } };
+    };
+    const solo = queueMap.RANKED_SOLO_5x5;
+    return { queueMap: { RANKED_SOLO_5x5: { ...solo, losses: 51 } } };
+}
+
+/** Scene "players": the running game of the ten sample players. */
+function playersSession() {
+    const team = (champions: number[], first: number) =>
+        champions.map((championId, i) => ({
+            championId,
+            puuid: `mock-${first + i}`,
+            // Bottom and support queued together, on both sides.
+            teamParticipantId: first + Math.min(i, 3) + 1,
+            selectedPosition: POSITIONS[i]!.toUpperCase(),
+        }));
+    return {
+        phase: "InProgress",
+        gameData: {
+            gameId: GAME_ID,
+            isCustomGame: false,
+            queue: { id: 420, mapId: 11 },
+            teamOne: team(ALLY, 0),
+            teamTwo: team(ENEMY, 5),
+        },
+        map: { id: 11 },
+    };
+}
+
 function handle(cmd: string, args: Record<string, unknown>) {
     const scene = sceneName() === "myturn" ? "champselect" : sceneName();
     switch (cmd) {
@@ -566,6 +678,7 @@ function handle(cmd: string, args: Record<string, unknown>) {
             if (inAbyss(scene)) return abyssSession();
             return scene === "champselect" ? champSelectSession() : null;
         case "get_gameflow_phase":
+            if (scene === "players" || scene === "loading") return "InProgress";
             return scene === "champselect" || inAbyss(scene)
                 ? "ChampSelect"
                 : "None";
@@ -618,6 +731,13 @@ function handle(cmd: string, args: Record<string, unknown>) {
                 if (path.endsWith("subset-champion-list")) return [222, 10];
                 return null;
             }
+            if (String(args.path).includes("mock-"))
+                return playerData(String(args.path));
+            if (
+                scene === "players" &&
+                String(args.path) === "lol-gameflow/v1/session"
+            )
+                return playersSession();
             if (String(args.path) === "lol-game-settings/v1/game-settings")
                 return { HUD: { MinimapScale: 1.53 } };
             return scene === "ingame" &&
@@ -639,7 +759,27 @@ function handle(cmd: string, args: Record<string, unknown>) {
             return { x: 0.5, y: 0.282, row: 0.07 };
         case "overlay_status":
             // Tab held, so every overlay panel shows.
-            return { visible: scene === "ingame", tab: true };
+            // On the loading screen Tab would hide the board.
+            return {
+                visible: scene === "ingame" || scene === "loading",
+                tab: scene === "ingame",
+            };
+        // `&riot` stands in for a saved Riot key.
+        case "riot_key_saved":
+            return new URLSearchParams(location.search).has("riot");
+        case "riot_live_game": {
+            const { teamOne, teamTwo } = playersSession().gameData;
+            return {
+                gameId: args.gameId,
+                players: [...teamOne, ...teamTwo].map((p, n) => ({
+                    championId: p.championId,
+                    teamId: n < 5 ? 100 : 200,
+                    isMe: n === LOCAL_CELL,
+                    hidden: n === 1,
+                    ranked: n === 1 ? null : riotRanks(p.puuid),
+                })),
+            };
+        }
         case "opgg_matchup":
             return JSON.stringify({
                 position: args.position,
@@ -703,14 +843,77 @@ function handle(cmd: string, args: Record<string, unknown>) {
     }
 }
 
+/**
+ * Scene "loading" (overlay page): stands in for the main window and sends the
+ * board of the ten sample players. One player is hidden, one still loads.
+ */
+async function sendLoadingBoard() {
+    const session = playersSession();
+    const names = liveGame().allPlayers.map((p) => p.championName);
+    const champions = [...ALLY, ...ENEMY];
+    const seen = seenPlayers({
+        phase: session.phase,
+        ownPuuid: `mock-${LOCAL_CELL}`,
+        champSelect: undefined,
+        gameflow: session,
+    });
+    seen!.opponent[3]!.puuid = null;
+    const board = buildLoadingBoard({
+        seen,
+        gameId: GAME_ID,
+        mapId: 11,
+        queue: "solo",
+        championName: (id) => names[champions.indexOf(id)],
+        facts: ({ puuid }) => {
+            if (!puuid) return undefined;
+            if (puuid === "mock-9") return undefined;
+            const read = <T>(path: string) => {
+                try {
+                    return playerData(path) as T;
+                } catch {
+                    return null;
+                }
+            };
+            const profile = read<{ summonerLevel: number; privacy: string }>(
+                `lol-summoner/${puuid}`,
+            )!;
+            const history = read<{ games: { games: never[] } }>(
+                `history/${puuid}?begIndex=0`,
+            );
+            return {
+                level: profile.summonerLevel,
+                isPrivate: profile.privacy === "PRIVATE",
+                ranked: read(`lol-ranked/${puuid}`),
+                mastery: read(`lol-champion-mastery/${puuid}`),
+                games: history && playerGames(history.games.games, puuid),
+            };
+        },
+        plan: { winrate: 0.53, early: 0.56, late: 0.49, timing: "early" },
+        lane: {
+            champion: "Ahri",
+            opponent: "Syndra",
+            advantage: "Syndra",
+            playStyle: "defensive",
+            tip: "Sample tip: step back while the enemy's main ability is up.",
+        },
+    });
+    await listen(LOADING_BOARD_REQUEST_EVENT, () =>
+        emit(LOADING_BOARD_EVENT, board),
+    );
+}
+
 export async function installDesktopMocks() {
     (window as unknown as { isTauri: boolean }).isTauri = true;
     if (sceneName() !== "replay") {
         mockIPC(
             (cmd, args) => handle(cmd, (args ?? {}) as Record<string, unknown>),
             // The overlay reads its state only after its listeners are set.
-            { shouldMockEvents: sceneName() === "ingame" },
+            {
+                shouldMockEvents:
+                    sceneName() === "ingame" || sceneName() === "loading",
+            },
         );
+        if (sceneName() === "loading") await sendLoadingBoard();
         return;
     }
     // `?mock=replay`: a recorded champion select drives the client state;

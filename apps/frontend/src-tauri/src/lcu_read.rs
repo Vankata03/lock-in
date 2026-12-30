@@ -9,7 +9,7 @@ use crate::{get_lcu_response, AppState};
 
 /// Paths the frontend may read. A prefix matches the path exactly, or is
 /// followed by `/` or `?`. A prefix ending in `/` needs a non-empty rest.
-pub const LCU_READ_PREFIXES: [&str; 20] = [
+pub const LCU_READ_PREFIXES: [&str; 23] = [
     "lol-gameflow/v1/gameflow-phase",
     "lol-gameflow/v1/session",
     "lol-champ-select/v1/session",
@@ -20,13 +20,18 @@ pub const LCU_READ_PREFIXES: [&str; 20] = [
     "lol-match-history/v1/products/lol/current-summoner/matches",
     "lol-match-history/v1/games/",
     "lol-match-history/v1/game-timelines/",
-    "lol-champion-mastery/v1/local-player/champion-mastery",
+    // The Player's mastery as `local-player`, other players' by PUUID (ADR 0006).
+    "lol-champion-mastery/v1/",
     "lol-lobby/v2/lobby",
     "lol-perks/v1/inventory",
     "lol-perks/v1/pages",
     "lol-perks/v1/currentpage",
     "lol-end-of-game/v1/eog-stats-block",
     "lol-ranked/v1/current-ranked-stats",
+    // Other players, by PUUID: name, rank and match history (ADR 0006).
+    "lol-ranked/v1/ranked-stats/",
+    "lol-summoner/v2/summoners/puuid/",
+    "lol-match-history/v1/products/lol/",
     "lol-patch/v1/game-version",
     "lol-game-settings/v1/game-settings",
     "lol-game-data/assets/v1/cherry-augments.json",
@@ -81,6 +86,19 @@ mod tests {
         assert!(is_read_path_allowed(
             "lol-match-history/v1/game-timelines/1234567890"
         ));
+        assert!(is_read_path_allowed("lol-ranked/v1/ranked-stats/ab-12"));
+        assert!(is_read_path_allowed(
+            "lol-champion-mastery/v1/local-player/champion-mastery"
+        ));
+        assert!(is_read_path_allowed(
+            "lol-champion-mastery/v1/ab-12/champion-mastery"
+        ));
+        assert!(is_read_path_allowed(
+            "lol-summoner/v2/summoners/puuid/ab-12"
+        ));
+        assert!(is_read_path_allowed(
+            "lol-match-history/v1/products/lol/ab-12/matches?begIndex=0&endIndex=19"
+        ));
         assert!(is_read_path_allowed("lol-perks/v1/pages/42"));
         assert!(is_read_path_allowed("lol-lobby/v2/lobby"));
         assert!(is_read_path_allowed("lol-game-settings/v1/game-settings"));
@@ -102,6 +120,7 @@ mod tests {
             "lol-lobby/v2/lobby/../../riotclient/auth"
         ));
         assert!(!is_read_path_allowed("lol-match-history/v1/games/"));
+        assert!(!is_read_path_allowed("lol-ranked/v1/ranked-stats/"));
         assert!(!is_read_path_allowed("lol-perks/v1/pages\\x"));
         assert!(!is_read_path_allowed("lol-lobby/v2/lobby x"));
         assert!(!is_read_path_allowed(""));

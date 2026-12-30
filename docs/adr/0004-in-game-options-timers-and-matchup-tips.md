@@ -10,7 +10,7 @@ A comparison with other League tools gave a list of missing features. The owner 
 
 **Objective timers (overlay, always visible).** One countdown for the dragon pit and one for the Baron pit. They use fixed spawn times and kills that the game announces to both teams. The Live Client sanitizer now keeps the killer, the assisters and the dragon type of those kills. ADR 0002 still holds: respawn timers of players, summoner spells and enemy cooldowns never reach the UI. Riot's published policy bans timers for enemy abilities; we found no rule about objectives. The panel can be turned off in Settings. The logic is in `packages/core/src/overlay/objectives.ts`.
 
-**Lane tips (Matchup view).** Three sources, each named next to its tips:
+**Lane tips (first a Matchup view, since 2026-12-29 a section of the Analysis view).** Three sources, each named next to its tips:
 
 1. OP.GG's public MCP server (`https://mcp-api.op.gg/mcp`, tool `lol_get_lane_matchup_guide`) gives one tip for the exact pair, who usually wins the lane and a play style. The Rust command `opgg_matchup` calls only that tool with two validated champion names and a position. It sends nothing about the Player. Parsed answers are cached in `matchups/{champion}-{opponent}-{position}` for seven days.
 2. `packages/core/src/matchup/lane-tips.ts` holds short tips against 34 bot lane carries and the common supports, written in our own words from two YouTube guides by TheRealRaven and linked in the UI.

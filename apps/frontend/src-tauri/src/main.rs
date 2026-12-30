@@ -16,6 +16,7 @@ mod local_store;
 mod mayhem;
 mod opgg;
 mod overlay;
+mod riot_api;
 mod scoreboard;
 #[cfg(target_os = "windows")]
 mod screen;
@@ -30,7 +31,7 @@ struct AppState {
     client: Client,
 }
 
-#[derive(Serialize, Debug)]
+#[derive(Serialize, Debug, Clone)]
 struct LcuData {
     port: u16,
     password: String,
@@ -102,14 +103,19 @@ async fn get_lcu_response(
     state: &tauri::State<'_, AppState>,
     path: &str,
 ) -> Result<serde_json::Value, String> {
-    let mut lcu_data_mutex = state.lcu_data.lock().await;
-
-    if lcu_data_mutex.is_none() {
-        let new_lcu_data =
-            get_league_lcu_data().map_err(|e| "Could not get lcu data: ".to_owned() + &e)?;
-        *lcu_data_mutex = Some(new_lcu_data);
-    }
-    let lcu_data = lcu_data_mutex.as_ref().unwrap();
+    // The lock covers only the credentials, not the request: a slow match
+    // history call must not hold up champion select.
+    let lcu_data = {
+        let mut cached = state.lcu_data.lock().await;
+        match cached.as_ref() {
+            Some(data) => data.clone(),
+            None => {
+                let data =
+                    get_league_lcu_data().map_err(|e| "Could not get lcu data: ".to_owned() + &e)?;
+                cached.insert(data).clone()
+            }
+        }
+    };
 
     let res = state
         .client
@@ -121,7 +127,7 @@ async fn get_lcu_response(
     let res = match res {
         Ok(res) => res,
         Err(e) => {
-            *lcu_data_mutex = None;
+            *state.lcu_data.lock().await = None;
             return Err("Could not get response: ".to_owned() + &e.to_string());
         }
     };
@@ -143,7 +149,7 @@ async fn get_lcu_response(
     }
 
     if status == reqwest::StatusCode::UNAUTHORIZED {
-        *lcu_data_mutex = None;
+        *state.lcu_data.lock().await = None;
         return Err("Unauthorized".to_owned());
     }
 
@@ -269,6 +275,7 @@ fn main() {
         .manage(coachless::CoachlessState::new())
         .manage(lcu_ws::LcuWsState::default())
         .manage(overlay::OverlayState::default())
+        .manage(riot_api::RiotState::default())
         .setup(|app| {
             lcu_ws::start(app.handle().clone());
             Ok(())
@@ -297,6 +304,10 @@ fn main() {
             augment_ocr::mayhem_read_titles,
             mayhem::mayhem_latest,
             mayhem::mayhem_table,
+            riot_api::riot_key_saved,
+            riot_api::riot_key_save,
+            riot_api::riot_key_remove,
+            riot_api::riot_live_game,
             overlay::overlay_open,
             overlay::overlay_close,
             scoreboard::scoreboard_find,

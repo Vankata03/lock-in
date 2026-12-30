@@ -41,6 +41,8 @@ export type LockInConfig = {
 
     // IN-GAME OVERLAY
     overlayEnabled: boolean;
+    /** Ranks and win rates of all ten players over the loading screen. */
+    overlayShowLoading: boolean;
     /** CS/min, gold/min, KP, KDA and level. */
     overlayStats: OverlayPanelMode;
     /** Gold in items while Tab is held. */

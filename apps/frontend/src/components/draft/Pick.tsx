@@ -8,6 +8,7 @@ import {
 } from "../../contexts/DraftContext";
 import { RoleIcon } from "../icons/roles/RoleIcon";
 import { PickOptions, PickOptionsContextMenuContent } from "./PickOptions";
+import { PlayerChip } from "./PlayerChip";
 import { ContextMenu, ContextMenuTrigger } from "../common/ContextMenu";
 import { lockOpen, lockClosed } from "solid-heroicons/solid-mini";
 import { Role } from "@lockin/core/src/models/Role";
@@ -149,7 +150,13 @@ export function Pick(props: Props) {
                         ),
                     }}
                 >
-                    <div class="drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
+                    <div
+                        class="flex items-center gap-1 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
+                        classList={{
+                            "rounded-full bg-neutral-950/70 py-0.5 pl-2 pr-1.5 transition-colors group-hover:bg-neutral-950/90":
+                                pick().role !== undefined,
+                        }}
+                    >
                         <RoleIcon
                             role={role}
                             class="h-5"
@@ -157,6 +164,12 @@ export function Pick(props: Props) {
                                 "opacity-50": teamCompRole() !== role,
                             }}
                         />
+                        <Show when={pick().role !== undefined}>
+                            <Icon
+                                path={lockClosed}
+                                class="h-3 w-3 text-neutral-300"
+                            />
+                        </Show>
                     </div>
                     <Show when={pick().role === undefined}>
                         <div
@@ -178,20 +191,15 @@ export function Pick(props: Props) {
                             <span class="text-[0.7em] opacity-70">%</span>
                         </div>
                     </Show>
-                    <Icon
-                        path={pick().role === undefined ? lockOpen : lockClosed}
-                        class="absolute -top-1 -right-1.5 w-[14px]"
-                        classList={{
-                            "opacity-0 group-hover:opacity-100 group-hover:text-neutral-300":
-                                pick().role === undefined,
-                        }}
-                        style={{
-                            filter:
-                                pick().role !== undefined
-                                    ? "drop-shadow(2px 0 0 #141b25) drop-shadow(-2px 0 0 #141b25) drop-shadow(0 2px 0 #141b25) drop-shadow(0 -2px 0 #141b25)"
-                                    : undefined,
-                        }}
-                    />
+                    {/* Inside the box: the row around it clips what sticks out. */}
+                    <Show when={pick().role === undefined}>
+                        <span class="absolute right-0 top-0 grid h-4 w-4 place-items-center rounded-full bg-neutral-950/90 opacity-0 transition-opacity group-hover:opacity-100">
+                            <Icon
+                                path={lockOpen}
+                                class="h-2.5 w-2.5 text-neutral-200"
+                            />
+                        </span>
+                    </Show>
                 </div>
             )}
         </For>
@@ -369,6 +377,18 @@ export function Pick(props: Props) {
                     </Show>
                 </Show>
 
+                <PlayerChip
+                    team={props.team}
+                    index={props.index}
+                    championKey={getVisibleChampionKey(pick(), true)}
+                    stacked={props.variant === "strip"}
+                    mirror={props.mirror}
+                    class={
+                        props.variant === "strip" && pick().hover
+                            ? "top-6"
+                            : undefined
+                    }
+                />
                 <PickOptions team={props.team} index={props.index} />
             </ContextMenuTrigger>
             <PickOptionsContextMenuContent

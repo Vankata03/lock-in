@@ -52,6 +52,10 @@ How well the Player plays each champion in the Champion Pool, taken from the Pla
 
 Describes a champion, item or rune whose stats changed between the patch the data comes from and the live patch. A recommendation that involves anything Patch-Changed gets lower Confidence.
 
+## Seen Player
+
+A player the League client shows by name at that moment: visible teammates in champion select, everyone from the loading screen on. The pick cards show rank and win rates of Seen Players only. A player the client hides is never identified, and Seen Players never affect advice.
+
 ## Focus Goal
 
 The one target the Player works on across games: at most N deaths, or at least N of another stat, such as CS per minute, vision score or kill participation. It is set in the My games view and shown in the overlay. My games can suggest up to three, from the stats that got worse in the Player's latest games in their main role, but only the Player sets it. It never affects advice.

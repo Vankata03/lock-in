@@ -38,6 +38,7 @@ const DEFAULT_CONFIG: LockInConfig = {
 
     // IN-GAME OVERLAY
     overlayEnabled: true,
+    overlayShowLoading: true,
     overlayShowGold: true,
     overlayShowAugments: true,
     ...readPanelModes({}),

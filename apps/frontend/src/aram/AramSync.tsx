@@ -1,11 +1,10 @@
 import { Component, createEffect, createMemo, on } from "solid-js";
 import { ownChampionId } from "@lockin/core/src/mayhem/bench";
-import { classifyQueue } from "@lockin/core/src/champ-select/queue";
 import { useDraftView } from "../contexts/DraftViewContext";
 import { useLolClient } from "../contexts/LolClientContext";
 import {
-    abyssMode,
     setShownMode,
+    useAbyssLobby,
     useAbyssSelect,
     useAramStats,
     useMayhemStats,
@@ -17,19 +16,11 @@ import {
  * each time the Player's champion changes. Renders nothing.
  */
 export const AramSync: Component = () => {
-    const { champSelectSession, lobby } = useLolClient();
+    const { champSelectSession } = useLolClient();
     const { setCurrentDraftView } = useDraftView();
     const selectMode = useAbyssSelect();
-    const mode = () => {
-        const config = lobby()?.gameConfig;
-        return (
-            selectMode() ??
-            abyssMode(
-                classifyQueue(config?.queueId, undefined, !!config?.isCustom)
-                    .kind,
-            )
-        );
-    };
+    const lobbyMode = useAbyssLobby();
+    const mode = () => selectMode() ?? lobbyMode();
     useMayhemStats(() => mode() === "mayhem");
     useAramStats(() => mode() === "aram");
 

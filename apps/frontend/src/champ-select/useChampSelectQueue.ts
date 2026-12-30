@@ -25,13 +25,32 @@ export function useChampSelectQueue() {
     return queue;
 }
 
+/** The queue kind of the current champion select or running game. */
+export function useQueueKind() {
+    const { gameflowPhase, gameflowSession } = useLolClient();
+    const queue = useChampSelectQueue();
+    const kind = createMemo(() => {
+        const phase = gameflowPhase();
+        const inGame = phase === "GameStart" || phase === "InProgress";
+        const g = gameflowSession();
+        return inGame
+            ? classifyQueue(
+                  g?.gameData?.queue?.id,
+                  g?.map?.id ?? g?.gameData?.queue?.mapId,
+                  g?.gameData?.isCustomGame === true,
+              ).kind
+            : queue()?.kind;
+    });
+    return kind;
+}
+
 /**
- * False in an ARAM or ARAM: Mayhem champion select: the estimated win chance
- * comes from Summoner's Rift lanes and means nothing there.
+ * False in an ARAM or ARAM: Mayhem champion select or game: the estimated win
+ * chance comes from Summoner's Rift lanes and means nothing there.
  */
 export function useWinChanceShown() {
-    const queue = useChampSelectQueue();
-    return () => queue()?.kind !== "aram" && queue()?.kind !== "mayhem";
+    const kind = useQueueKind();
+    return () => kind() !== "aram" && kind() !== "mayhem";
 }
 
 /** False only in a champion select where advice is off (ARAM, Arena, custom games). */
