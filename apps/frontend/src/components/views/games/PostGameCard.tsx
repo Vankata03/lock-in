@@ -29,7 +29,6 @@ import { loadGameReview } from "../../../decision-log/decision-store";
 import { storedGameRecords } from "../../../pool-comfort/pool-comfort";
 import { cn } from "../../../utils/style";
 import { formatWpa, wpaTextClass } from "../../../utils/wpa-format";
-import { Button } from "../../common/Button";
 import { ChampionIcon } from "../../icons/ChampionIcon";
 
 const SLOT_LABELS = ["1st item", "2nd item", "3rd item"];
@@ -55,10 +54,9 @@ export const PostGameCard: Component<{
             games().findIndex((g) => g.gameId === chosenId()),
         );
     const game = () => games()[index()];
-    const step = (by: number) => {
-        const next = index() + by;
-        setChosenId(next <= 0 ? undefined : games()[next]?.gameId);
-    };
+    // The latest game stays unpinned, so the card moves on to the next one.
+    const choose = (at: number) =>
+        setChosenId(at <= 0 ? undefined : games()[at]?.gameId);
     const [review] = createResource(() => game()?.gameId, loadGameReview);
 
     const goal = () => {
@@ -98,6 +96,12 @@ export const PostGameCard: Component<{
         <Show when={game()}>
             {(g) => (
                 <section class="card p-4" data-post-game>
+                    <GameStrip
+                        games={games()}
+                        index={index()}
+                        championName={props.championName}
+                        onChoose={choose}
+                    />
                     <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
                         <Show
                             when={
@@ -141,22 +145,6 @@ export const PostGameCard: Component<{
                                 </span>
                             )}
                         </Show>
-                        <div class="ml-auto flex gap-2">
-                            <Button
-                                variant="secondary"
-                                disabled={index() >= games().length - 1}
-                                onClick={() => step(1)}
-                            >
-                                Older
-                            </Button>
-                            <Button
-                                variant="secondary"
-                                disabled={index() === 0}
-                                onClick={() => step(-1)}
-                            >
-                                Newer
-                            </Button>
-                        </div>
                     </div>
 
                     <div class="mt-3 border-t border-line pt-3">
@@ -189,6 +177,93 @@ export const PostGameCard: Component<{
                 </section>
             )}
         </Show>
+    );
+};
+
+/** All games as tiles, newest first. Arrow keys move between them. */
+const GameStrip: Component<{
+    games: GameRecord[];
+    index: number;
+    championName: (id: number) => string;
+    onChoose: (index: number) => void;
+}> = (props) => {
+    const { dataset } = useDataset();
+    let list!: HTMLUListElement;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+        const last = props.games.length - 1;
+        const target = {
+            ArrowLeft: Math.max(0, props.index - 1),
+            ArrowRight: Math.min(last, props.index + 1),
+            Home: 0,
+            End: last,
+        }[e.key];
+        if (target === undefined) return;
+        e.preventDefault();
+        props.onChoose(target);
+        // Focusing the tile also scrolls it into view.
+        list.querySelectorAll("button")[target]?.focus();
+    };
+
+    return (
+        <ul
+            ref={list}
+            aria-label="Games, newest first"
+            class="mb-3 flex gap-1.5 overflow-x-auto border-b border-line pb-3"
+            onKeyDown={onKeyDown}
+        >
+            <For each={props.games}>
+                {(game, i) => {
+                    const chosen = () => i() === props.index;
+                    const label = () =>
+                        `${props.championName(game.championId)}, ${game.win ? "win" : "loss"}, ${gameFacts(game)}`;
+                    return (
+                        <li class="shrink-0">
+                            <button
+                                type="button"
+                                aria-label={label()}
+                                aria-current={chosen() ? "true" : undefined}
+                                title={label()}
+                                tabIndex={chosen() ? 0 : -1}
+                                onClick={() => props.onChoose(i())}
+                                class={cn(
+                                    "flex w-16 flex-col items-center gap-1 rounded-lg border px-1 py-1.5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-neutral-100",
+                                    chosen()
+                                        ? "border-neutral-300 bg-neutral-700/60"
+                                        : "border-transparent hover:bg-neutral-700/40",
+                                )}
+                            >
+                                <Show
+                                    when={
+                                        dataset()?.championData[
+                                            String(game.championId)
+                                        ]
+                                    }
+                                    fallback={<span class="h-9 w-9" />}
+                                >
+                                    <ChampionIcon
+                                        championKey={String(game.championId)}
+                                        size={36}
+                                        class="rounded-md"
+                                    />
+                                </Show>
+                                <span
+                                    class={cn(
+                                        "text-xs font-semibold leading-none",
+                                        game.win ? "text-pos" : "text-neg",
+                                    )}
+                                >
+                                    {game.win ? "Win" : "Loss"}
+                                </span>
+                                <span class="tnum whitespace-nowrap text-xs leading-none text-neutral-300">
+                                    {game.kills}/{game.deaths}/{game.assists}
+                                </span>
+                            </button>
+                        </li>
+                    );
+                }}
+            </For>
+        </ul>
     );
 };
 
