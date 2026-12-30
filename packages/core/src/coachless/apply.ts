@@ -5,6 +5,7 @@ import { Role } from "../models/Role";
 import { ItemStage, ItemWpaByStage, RankedWpa } from "./wpa";
 import { pickBest } from "./runes";
 import { gameItemId } from "./items";
+import { type SkipsItem, skippedItems } from "./item-fit";
 
 export const FLASH = 4;
 export const SMITE = 11;
@@ -68,6 +69,7 @@ export function orderSpellsKeepingFlash(
 export type Excludes = (id: number, others: number[]) => boolean;
 
 const NO_EXCLUSIONS: Excludes = () => false;
+const NO_SKIPS: SkipsItem = () => undefined;
 
 /** Item ids of a recommended item path, in buy order. */
 export function itemPathIds(
@@ -179,11 +181,14 @@ export function buildItemSet(
         /** Enemy Fit labels for an item; none when the enemy is unknown. */
         badges?: (id: number) => readonly string[];
         excludes?: Excludes;
+        /** Items that do not suit the draft; they are no swaps either. */
+        skips?: SkipsItem;
     },
     opts: { championId: number; championName: string; patchLabel: string },
 ): LcuItemSet {
     const badges = build.badges ?? (() => []);
     const excludes = build.excludes ?? NO_EXCLUSIONS;
+    const skips = build.skips ?? NO_SKIPS;
     const pathIds = itemPathIds(build.path);
     const taken = new Set(pathIds);
 
@@ -203,7 +208,9 @@ export function buildItemSet(
         // A swap replaces this stage's pick, so only the others count.
         const rest = pathIds.filter((id) => id !== pick?.id);
         let list = swapsFor(
-            (build.items[stage] ?? []).filter((s) => !excludes(s.id, rest)),
+            (build.items[stage] ?? []).filter(
+                (s) => !excludes(s.id, rest) && !skips(s.id, stage),
+            ),
             pick,
             taken,
             badges,
@@ -279,7 +286,15 @@ export const PATH_STAGES = [
 
 export type PathStage = (typeof PATH_STAGES)[number];
 
-export type PathPick = { stat: RankedWpa; chosen: boolean };
+/** An item with a better WPA that does not suit the draft, see `itemFit`. */
+export type SkippedPick = { stat: RankedWpa; reason: string };
+
+export type PathPick = {
+    stat: RankedWpa;
+    chosen: boolean;
+    /** Items this pick replaced, best WPA first. */
+    skipped?: SkippedPick[];
+};
 
 /**
  * One item per stage for the recommended build. The player's pick wins;
@@ -288,12 +303,15 @@ export type PathPick = { stat: RankedWpa; chosen: boolean };
  * choice, so the same item often tops several stages; a build can't hold
  * the same item twice. Nor can it hold two items that exclude each other, so
  * an item is also skipped when `excludes` rules it out next to an earlier
- * item or next to one of the player's picks.
+ * item or next to one of the player's picks. An item that does not suit the
+ * draft is passed over for the next best one (`skips`); the player's picks
+ * never are.
  */
 export function recommendedItemPath(
     items: Partial<Record<ItemStage, RankedWpa[] | undefined>>,
     chosen: Partial<Record<ItemStage, number | undefined>>,
     excludes: Excludes = NO_EXCLUSIONS,
+    skips: SkipsItem = NO_SKIPS,
 ): Partial<Record<PathStage, PathPick>> {
     const taken = new Set<number>();
     const picks = Object.values(chosen).filter((id) => id !== undefined);
@@ -310,13 +328,23 @@ export function recommendedItemPath(
             ? { stat: mine, chosen: true }
             : (() => {
                   const others = [...taken, ...picks];
-                  const best = pickBest(
-                      stats.filter(
-                          (s) =>
-                              !others.includes(s.id) && !excludes(s.id, others),
-                      ),
+                  const available = stats.filter(
+                      (s) => !others.includes(s.id) && !excludes(s.id, others),
                   );
-                  return best && { stat: best.stat, chosen: false };
+                  const unfit = skippedItems(available, stage, skips);
+                  const best = pickBest(
+                      available.filter((s) => !unfit.has(s.id)),
+                  );
+                  if (!best) return undefined;
+                  const skipped = reliable(available)
+                      .filter((s) => unfit.has(s.id) && s.wpa > best.stat.wpa)
+                      .sort((a, b) => b.wpa - a.wpa)
+                      .map((stat) => ({ stat, reason: unfit.get(stat.id)! }));
+                  return {
+                      stat: best.stat,
+                      chosen: false,
+                      ...(skipped.length > 0 ? { skipped } : {}),
+                  };
               })();
         if (!pick) continue;
         taken.add(pick.stat.id);

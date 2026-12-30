@@ -61,6 +61,13 @@ import {
     fitBadges,
     itemTraitsFromDdragon,
 } from "@lockin/core/src/coachless/enemy-fit";
+import {
+    type ItemFitLabel,
+    type SkipsItem,
+    draftFit,
+    itemFit,
+    skippedItems,
+} from "@lockin/core/src/coachless/item-fit";
 import { skippedSpells, spellFits } from "@lockin/core/src/coachless/spell-fit";
 import {
     type DdragonItem,
@@ -412,9 +419,55 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
         return book ? shopExclusions(book) : undefined;
     });
 
+    const ownComp = () =>
+        buildPick()?.team === "ally" ? allyTeamComp() : opponentTeamComp();
+
+    const profile = createMemo(() => {
+        const comp = enemyComp();
+        if (!comp || !dataset() || !ddragon.data) return undefined;
+        return enemyProfile(
+            getTeamDamageDistribution(dataset()!, comp),
+            [...comp.values()].map(
+                (key) => ddragon.data!.championTags[key] ?? [],
+            ),
+        );
+    });
+
+    /** Both teams as the item rules see them. */
+    const draft = createMemo(() => {
+        const key = championKey();
+        const role = championRole();
+        const enemyDamage = profile();
+        const d = dataset();
+        if (key === undefined || role === undefined || !enemyDamage || !d)
+            return undefined;
+        return draftFit({
+            championKey: key,
+            role,
+            ownTeam: ownComp(),
+            enemyTeam: enemyComp(),
+            enemyDamage,
+            damageOf: (champion, championRole) =>
+                d.championData[champion]?.statsByRole[championRole]
+                    ?.damageProfile,
+            tagsOf: (champion) => ddragon.data?.championTags[champion] ?? [],
+        });
+    });
+
+    const fitOf = (id: number, stage: ItemStage) => {
+        const d = draft();
+        const tags = ddragon.data?.book[gameItemId(id)]?.tags;
+        return d && tags ? itemFit(gameItemId(id), tags, d, stage) : undefined;
+    };
+    const skips: SkipsItem = (id, stage) => {
+        const fit = fitOf(id, stage);
+        return fit?.verdict === "skip" ? fit : undefined;
+    };
+
     /**
      * One item per stage, the player's picks first, never the same item twice
-     * or two that exclude each other.
+     * or two that exclude each other. Items that do not suit the draft make
+     * way for the next best one.
      */
     const itemPath = createMemo(() =>
         recommendedItemPath(
@@ -431,6 +484,7 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
                 second: path().second,
             },
             excludes(),
+            skips,
         ),
     );
     // Same rules as `recommendedItemPath`, so the star matches the summary.
@@ -441,6 +495,17 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
     };
     const isBlocked = (stage: ItemStage, id: number) =>
         !!excludes()?.(id, [...inBuildBefore(stage)]);
+    /** Items of a stage that do not suit the draft, with the reason. */
+    const skippedAt = (stage: ItemStage) => {
+        const before = inBuildBefore(stage);
+        return skippedItems(
+            (stageQueries[stage].data ?? []).filter(
+                (s) => !before.has(s.id) && !isBlocked(stage, s.id),
+            ),
+            stage,
+            skips,
+        );
+    };
 
     const firstError = () =>
         patchQuery.error ??
@@ -479,17 +544,6 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
             .join(", ");
     };
 
-    const profile = createMemo(() => {
-        const comp = enemyComp();
-        if (!comp || !dataset() || !ddragon.data) return undefined;
-        return enemyProfile(
-            getTeamDamageDistribution(dataset()!, comp),
-            [...comp.values()].map(
-                (key) => ddragon.data!.championTags[key] ?? [],
-            ),
-        );
-    });
-
     // Only for the Player's side: the advice is about facing the enemy team.
     const spellFit = createMemo(() => {
         const role = championRole();
@@ -499,10 +553,18 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
         return spellFits(role, comp);
     });
 
-    const itemBadges = (id: number): FitBadge[] => {
+    const itemBadges = (id: number): ItemBadge[] => {
         const traits = ddragon.data?.itemTraits[gameItemId(id)];
         const p = profile();
-        return traits && p ? fitBadges(traits, p) : [];
+        // The latest stage has no lane exception, so it shows the plain verdict.
+        const fit = fitOf(id, "late");
+        if (!traits || !p || fit?.verdict === "skip") return [];
+        return [
+            ...new Set<ItemBadge>([
+                ...(fit ? [fit.label] : []),
+                ...fitBadges(traits, p),
+            ]),
+        ];
     };
 
     const version = () => dataset()!.version;
@@ -697,6 +759,7 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
                             itemPath={itemPath()}
                             itemBadges={itemBadges}
                             excludes={excludes()}
+                            skipItems={skips}
                             skipSpells={skippedSpells(spellFit())}
                             runePage={
                                 runeTreesQuery.isPlaceholderData ||
@@ -804,6 +867,7 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
                         stale={stageQueries.first.isPlaceholderData}
                         subtitle={conditionText("first")}
                         takenIds={inBuildBefore("first")}
+                        skipped={skippedAt("first")}
                         isBlocked={(id) => isBlocked("first", id)}
                         lookup={item}
                         selectedId={path().first}
@@ -817,6 +881,7 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
                         stale={stageQueries.boots.isPlaceholderData}
                         subtitle={conditionText("boots")}
                         takenIds={inBuildBefore("boots")}
+                        skipped={skippedAt("boots")}
                         lookup={item}
                     />
                     <WpaCard
@@ -826,6 +891,7 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
                         stale={stageQueries.second.isPlaceholderData}
                         subtitle={conditionText("second")}
                         takenIds={inBuildBefore("second")}
+                        skipped={skippedAt("second")}
                         isBlocked={(id) => isBlocked("second", id)}
                         lookup={item}
                         selectedId={path().second}
@@ -839,6 +905,7 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
                         stale={stageQueries.third.isPlaceholderData}
                         subtitle={conditionText("third")}
                         takenIds={inBuildBefore("third")}
+                        skipped={skippedAt("third")}
                         isBlocked={(id) => isBlocked("third", id)}
                         lookup={item}
                     />
@@ -849,6 +916,7 @@ const WpaContent: Component<{ subscribed: boolean }> = (props) => {
                         stale={stageQueries.late.isPlaceholderData}
                         subtitle={conditionText("late")}
                         takenIds={inBuildBefore("late")}
+                        skipped={skippedAt("late")}
                         isBlocked={(id) => isBlocked("late", id)}
                         lookup={item}
                     />
@@ -928,7 +996,7 @@ const EnemyProfileBar: Component<{
                 {props.tanks} tank{props.tanks === 1 ? "" : "s"}
             </span>
             <span class="text-neutral-500">
-                Blue tags on items mark a good fit against this team.
+                Blue tags mark items that suit this draft. Skipped items do not.
             </span>
         </div>
     );
@@ -954,10 +1022,12 @@ const Legend: Component = () => (
 type EntityLookup = {
     name: (id: number) => string;
     icon: (id: number) => string;
-    badges?: (id: number) => FitBadge[];
+    badges?: (id: number) => ItemBadge[];
     /** Patch-Changed tag and the Confidence to show. Absent for spells. */
     tag?: (stat: RankedWpa) => PatchTag;
 };
+
+type ItemBadge = FitBadge | ItemFitLabel;
 
 type SortKey = "wpa" | "occurrence";
 
@@ -983,6 +1053,8 @@ const WpaCard: Component<{
     takenIds?: Set<number>;
     /** Items the shop refuses next to that build: treated the same way. */
     isBlocked?: (id: number) => boolean;
+    /** Items that do not suit the draft, with the reason: never starred. */
+    skipped?: Map<number, string>;
 }> = (props) => {
     const stats = () => props.stats ?? [];
     const [sortKey, setSortKey] = createSignal<SortKey>("wpa");
@@ -1025,7 +1097,12 @@ const WpaCard: Component<{
     );
     /** The recommended row: best WPA among reliable rows. */
     const bestId = createMemo(
-        () => pickBest(stats().filter((s) => !isTaken(s.id)))?.stat.id,
+        () =>
+            pickBest(
+                stats().filter(
+                    (s) => !isTaken(s.id) && !props.skipped?.has(s.id),
+                ),
+            )?.stat.id,
     );
 
     return (
@@ -1129,6 +1206,7 @@ const WpaCard: Component<{
                                             when={
                                                 badges(s.id).length > 0 ||
                                                 isTaken(s.id) ||
+                                                props.skipped?.has(s.id) ||
                                                 tagOf(s).patchChanged
                                             }
                                         >
@@ -1163,6 +1241,21 @@ const WpaCard: Component<{
                                                             ? "In build"
                                                             : "Excluded"}
                                                     </span>
+                                                </Show>
+                                                <Show
+                                                    when={
+                                                        !isTaken(s.id) &&
+                                                        props.skipped?.get(s.id)
+                                                    }
+                                                >
+                                                    {(reason) => (
+                                                        <span
+                                                            class="font-body rounded-full bg-amber-300/15 text-amber-300 px-1.5 text-[11px] leading-4"
+                                                            title={`Skipped: ${reason()}`}
+                                                        >
+                                                            Skipped
+                                                        </span>
+                                                    )}
                                                 </Show>
                                                 <For each={badges(s.id)}>
                                                     {(b) => (

@@ -15,6 +15,7 @@ import {
     chooseSummonerSpells,
     itemPathIds,
 } from "@lockin/core/src/coachless/apply";
+import type { SkipsItem } from "@lockin/core/src/coachless/item-fit";
 import { useLolClient } from "../../../contexts/LolClientContext";
 import { useDataset } from "../../../contexts/DatasetContext";
 import {
@@ -71,7 +72,9 @@ export const ApplyBuildBar: Component<{
     skipSpells?: ReadonlySet<number>;
     /** Items the shop refuses together, kept out of the item set's swaps. */
     excludes?: Excludes;
-    /** Enemy Fit labels for an item, written into the item set's titles. */
+    /** Items that do not suit the draft, also kept out of the swaps. */
+    skipItems?: SkipsItem;
+    /** Enemy Fit and Item Fit labels for an item, written into the item set's titles. */
     itemBadges?: (id: number) => readonly string[];
 }> = (props) => {
     const { clientState, champSelectSession } = useLolClient();
@@ -147,6 +150,7 @@ export const ApplyBuildBar: Component<{
                 items: props.data.items,
                 badges: props.itemBadges,
                 excludes: props.excludes,
+                skips: props.skipItems,
             },
             {
                 championId: Number(props.championKey),

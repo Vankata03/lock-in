@@ -18,7 +18,9 @@ export type EnemyProfile = {
 export type ItemTraits = {
     armor: boolean;
     magicResist: boolean;
+    /** Percentage penetration. Lethality does little against high armor. */
     armorPen: boolean;
+    /** Percentage penetration, not a flat amount. */
     magicPen: boolean;
     antiHeal: boolean;
 };
@@ -50,12 +52,15 @@ export function itemTraitsFromDdragon(item: {
     description?: string;
 }): ItemTraits {
     const tags = item.tags ?? [];
-    const text = item.description ?? "";
+    const text = (item.description ?? "").replace(/<[^>]+>/g, "");
     return {
         armor: tags.includes("Armor"),
         magicResist: tags.includes("SpellBlock"),
-        armorPen: tags.includes("ArmorPenetration"),
-        magicPen: tags.includes("MagicPenetration"),
+        armorPen:
+            tags.includes("ArmorPenetration") && !/\d\s*Lethality/.test(text),
+        magicPen:
+            tags.includes("MagicPenetration") &&
+            !/\d\s*Magic Penetration/.test(text),
         antiHeal: /Grievous Wounds/i.test(text),
     };
 }

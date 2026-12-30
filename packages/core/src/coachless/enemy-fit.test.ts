@@ -71,3 +71,21 @@ describe("fitBadges", () => {
         ).toEqual([]);
     });
 });
+
+test("flat penetration does not count against tanks", () => {
+    const lethality = itemTraitsFromDdragon({
+        tags: ["ArmorPenetration"],
+        description: "<attention>18</attention> Lethality",
+    });
+    const flatMagic = itemTraitsFromDdragon({
+        tags: ["MagicPenetration"],
+        description: "<attention>15</attention> Magic Penetration",
+    });
+    const percent = itemTraitsFromDdragon({
+        tags: ["MagicPenetration"],
+        description: "<attention>40%</attention> Magic Penetration",
+    });
+    expect(lethality.armorPen).toBe(false);
+    expect(flatMagic.magicPen).toBe(false);
+    expect(percent.magicPen).toBe(true);
+});

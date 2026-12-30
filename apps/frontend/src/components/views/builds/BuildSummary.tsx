@@ -87,6 +87,13 @@ export const BuildSummary: Component<{
         return `${name} skipped${stat ? ` (${formatWpa(stat.wpa)})` : ""}`;
     };
 
+    /** Items passed over because they do not suit the draft, by stage. */
+    const itemSkips = () =>
+        SUMMARY_ITEM_STAGES.flatMap(({ stage, label }) => {
+            const pick = props.itemPath[stage];
+            return (pick?.skipped ?? []).map((s) => ({ ...s, label, pick }));
+        });
+
     return (
         <section class="card">
             <div class="flex flex-wrap items-center gap-x-6 gap-y-3 px-3 pt-4 sm:px-5 sm:pt-5">
@@ -229,6 +236,26 @@ export const BuildSummary: Component<{
                                     {spellFitTitle(fit)}
                                 </span>
                                 : {fit.reason}.
+                            </li>
+                        )}
+                    </For>
+                </ul>
+            </Show>
+
+            <Show when={itemSkips().length > 0}>
+                <ul
+                    class="flex flex-col gap-1 px-5 pb-4 font-body text-xs text-neutral-400"
+                    data-item-fits
+                >
+                    <For each={itemSkips()}>
+                        {(s) => (
+                            <li>
+                                <span class="font-semibold text-amber-300">
+                                    {s.label}: {props.item.name(s.stat.id)}{" "}
+                                    skipped ({formatWpa(s.stat.wpa)})
+                                </span>
+                                : {s.reason}. {props.item.name(s.pick!.stat.id)}{" "}
+                                ({formatWpa(s.pick!.stat.wpa)}) takes its place.
                             </li>
                         )}
                     </For>

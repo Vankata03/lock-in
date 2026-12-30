@@ -125,6 +125,12 @@ The owner played Mayhem with the app and reported on 2026-12-29 that it works. T
 - [ ] The `gameId` of the gameflow session equals Riot's, and `gameName`/`tagLine` of the client's profile find the account.
 - [ ] Players Riot hides show as "Hidden player", and everyone else is matched by champion.
 
+## Item Fit (ADR 0009)
+
+- [ ] In a real champion select, a skip appears only once the team in question is complete, and the reason matches the draft.
+- [ ] "Save item set" holds the replacement and not the skipped item.
+- [ ] While Tab is held in game, the build's next item is the replacement.
+
 ## Decision log (W6)
 
 - [ ] `lol-end-of-game/v1/eog-stats-block`: `localPlayer` and team `players` with `puuid`, `summonerId`, `items` (6 slots plus trinket), `spell1Id`, `spell2Id`.
